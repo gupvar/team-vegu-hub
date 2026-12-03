@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --primary: #1270da;
@@ -460,18 +461,49 @@
     }
 
     @media print {
-      @page { size: letter landscape; margin: 0.28in; }
-      .top-header, .nav-bar, .bottom-team-bar, .readonly-banner, .no-print, .studio-controls, .ai-creator-hero, .series-nav-strip {
+      @page { size: letter landscape; margin: 0.25in; }
+      html, body {
+        width: 10.5in; margin: 0 !important; padding: 0 !important;
+        background: #fff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      .top-header, .nav-bar, .bottom-team-bar, .readonly-banner, .no-print, .studio-controls, .ai-creator-hero, .series-nav-strip, .notif-drawer, .modal-backdrop, .toast-msg {
         display: none !important;
       }
-      body { background: #fff; padding: 0; }
       .main-container { max-width: 100%; margin: 0; padding: 0; }
       .studio-layout { display: block; }
-      .printable-canvas { box-shadow: none; min-height: 7.4in; page-break-inside: avoid; }
       body.printing-pack .main-container { display: none !important; }
-      body.printing-pack #printPackHost { display: block !important; }
-      .pack-print-page { page-break-after: always; break-after: page; }
+      body.printing-pack #printPackHost { display: block !important; width: 10.5in !important; margin: 0 !important; padding: 0 !important; }
+      .pack-print-page {
+        width: 10.5in !important;
+        height: 7.9in !important;
+        max-height: 7.9in !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
       .pack-print-page:last-child { page-break-after: auto; break-after: auto; }
+      .printable-canvas {
+        width: 10.5in !important;
+        min-height: 0 !important;
+        box-shadow: none !important;
+        border-radius: 12px !important;
+        padding: 12px 15px !important;
+        margin: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .ws-live-header { padding: 7px 12px !important; margin-bottom: 6px !important; }
+      .ws-plan-box { padding: 5px 10px !important; margin-bottom: 6px !important; font-size: 9.8px !important; }
+      .ws-live-grid { gap: 9px !important; margin: 6px 0 !important; }
+      .ws-live-card { padding: 8px !important; }
+      .paper-tracker-strip { padding: 5px 8px !important; margin-top: 6px !important; font-size: 9.2px !important; }
+      .ws-live-footer { padding: 5px 12px !important; margin-top: 6px !important; }
     }
   </style>
 </head>
@@ -544,6 +576,9 @@
           <span>👤</span>
           <select id="activePersonSelect" onchange="updateActivePerson(this.value)"></select>
         </div>
+        <button type="button" class="control-pill" onclick="openHowToModal()" title="Role-Based How-To Guide & Videos" style="background:rgba(255,255,255,0.2);">
+          <span>📖 How-To</span>
+        </button>
         <div class="notif-bell-wrap">
           <button type="button" class="control-pill" onclick="toggleNotifDrawer()" title="Notifications & Alert Preferences" style="background:rgba(255,255,255,0.2);">
             <span>🔔</span>
@@ -853,7 +888,8 @@
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" id="seriesPillsContainer"></div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
           <button type="button" class="btn-primary edit-only" style="padding:6px 12px; font-size:11.5px; background:#16a34a;" onclick="saveEntirePackToHistory()">💾 Save Entire Pack</button>
-          <button type="button" class="btn-primary" style="padding:6px 12px; font-size:11.5px; background:#0f766e;" onclick="printEntirePack()">🖨️ Print All Sheets (PDF Pack)</button>
+          <button type="button" class="btn-primary" style="padding:6px 12px; font-size:11.5px; background:#1270da;" onclick="downloadWorksheetPDF(true)">⬇️ Download Pack PDF</button>
+          <button type="button" class="btn-primary" style="padding:6px 12px; font-size:11.5px; background:#0f766e;" onclick="printEntirePack()">🖨️ Print All Sheets (US Letter)</button>
         </div>
       </div>
 
@@ -999,9 +1035,14 @@
             <button class="btn-outline edit-only" style="width:100%; justify-content:center; border-color:#2563eb; color:#1d4ed8;" onclick="saveCurrentWorksheetToHistory(true)">
               ✉️ Save &amp; Notify Team by Email
             </button>
-            <button class="btn-primary" style="width:100%; justify-content:center;" onclick="printSingleWorksheet()">
-              🖨️ Print This Worksheet (Landscape PDF)
-            </button>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px;">
+              <button class="btn-primary" id="btnDownloadSinglePdf" style="justify-content:center; background:#0f766e; font-size:12px;" onclick="downloadWorksheetPDF(false)">
+                ⬇️ Download PDF
+              </button>
+              <button class="btn-primary" style="justify-content:center; font-size:12px;" onclick="printSingleWorksheet()">
+                🖨️ Print (1-Pg Letter)
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1440,6 +1481,25 @@
         <button type="button" class="btn-outline" onclick="closeModal('notifySettingsModal')">Cancel</button>
         <button type="button" class="btn-primary" onclick="saveMyNotifyPrefs()">💾 Save My Alert Settings</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ROLE-BASED HOW-TO GUIDE & VIDEO WALKTHROUGHS -->
+  <div class="modal-backdrop no-print" id="howToGuideModal" onclick="if(event.target===this) closeModal('howToGuideModal')">
+    <div class="modal-card" style="max-width:720px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <span class="tag-pill tag-teal">TEAM VeGu · QUICK-START &amp; HOW-TO GUIDE</span>
+          <h3 style="font-size:19px; font-weight:900; margin-top:3px;">📖 How to Use Team VeGu Hub (By Role)</h3>
+        </div>
+        <button type="button" class="btn-outline" style="padding:4px 9px;" onclick="closeModal('howToGuideModal')">✕</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;" id="howToRoleTabs">
+        <button type="button" class="phase-chip active" onclick="switchHowToTab('parents', this)">🏡 Parents (VaGu &amp; ShGu)</button>
+        <button type="button" class="phase-chip" onclick="switchHowToTab('aba', this)">🧩 BCBA (StMa) &amp; RBTs</button>
+        <button type="button" class="phase-chip" onclick="switchHowToTab('videos', this)">🎬 How-To Videos</button>
+      </div>
+      <div id="howToContentBody" style="font-size:12.5px; line-height:1.55; color:#1e293b;"></div>
     </div>
   </div>
 
@@ -3270,28 +3330,193 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       renderSheetPaperTracker();
     }
 
-    function printSingleWorksheet() {
-      document.body.classList.remove("printing-pack");
-      window.print();
-    }
-
-    function printEntirePack() {
-      const list = (appState.currentSeries && appState.currentSeries.length) ? appState.currentSeries : [appState.currentWorksheet];
+    function buildFittedPrintHost(list) {
       const host = document.getElementById("printPackHost");
       const theme = document.getElementById("studioThemeSelect").value;
+      // Measure off-screen at exact US Letter Landscape printable width (10.5in = 1008px at 96dpi)
+      host.style.display = "block";
+      host.style.position = "fixed";
+      host.style.left = "-9999px";
+      host.style.top = "0";
+      host.style.width = "1008px";
       host.innerHTML = list.map(ws => `
-        <div class="pack-print-page">
-          <div class="printable-canvas ${theme}">${buildWorksheetInnerHtml(ws, true)}</div>
+        <div class="pack-print-page" style="width:1008px; height:748px; overflow:hidden; box-sizing:border-box; display:flex; align-items:flex-start; justify-content:center; background:#fff;">
+          <div class="printable-canvas ${theme} print-fit-inner" style="width:1008px; min-height:0; padding:12px 15px; box-shadow:none;">${buildWorksheetInnerHtml(ws, true)}</div>
         </div>
       `).join("");
+
+      // Auto-scale each sheet if content exceeds 736px (~7.66in) so 1 sheet ALWAYS fits strictly on 1 US Letter page
+      const maxPrintablePx = 736;
+      host.querySelectorAll(".print-fit-inner").forEach(inner => {
+        const naturalH = inner.scrollHeight;
+        if (naturalH > maxPrintablePx) {
+          const scale = Math.max(0.68, (maxPrintablePx / naturalH) * 0.985);
+          inner.style.transformOrigin = "top center";
+          inner.style.transform = `scale(${scale.toFixed(4)})`;
+          inner.style.width = `${Math.round(1008 / scale)}px`;
+        }
+      });
+      return host;
+    }
+
+    function printWorksheetList(list) {
+      const host = buildFittedPrintHost(list);
+      host.style.position = "";
+      host.style.left = "";
+      host.style.top = "";
+      host.style.width = "";
+      host.style.display = "";
       document.body.classList.add("printing-pack");
       setTimeout(() => {
         window.print();
         setTimeout(() => {
           document.body.classList.remove("printing-pack");
           host.innerHTML = "";
-        }, 500);
-      }, 250);
+        }, 600);
+      }, 280);
+    }
+
+    function printSingleWorksheet() {
+      printWorksheetList([appState.currentWorksheet || DEFAULT_WORKSHEET]);
+    }
+
+    function printEntirePack() {
+      const list = (appState.currentSeries && appState.currentSeries.length) ? appState.currentSeries : [appState.currentWorksheet || DEFAULT_WORKSHEET];
+      printWorksheetList(list);
+    }
+
+    async function downloadWorksheetPDF(allInPack = false) {
+      const list = allInPack
+        ? ((appState.currentSeries && appState.currentSeries.length) ? appState.currentSeries : [appState.currentWorksheet || DEFAULT_WORKSHEET])
+        : [appState.currentWorksheet || DEFAULT_WORKSHEET];
+      const lead = list[0];
+      const safeName = (lead.title || "VeGu_Worksheet").replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "").slice(0, 48);
+      const filename = `Team_VeGu_${safeName}${list.length > 1 ? '_' + list.length + 'Pages' : ''}.pdf`;
+
+      if (typeof window.html2pdf !== "function") {
+        showToast("Offline PDF fallback: In the print popup, pick 'Save as PDF' (US Letter Landscape — 1 page fit)!");
+        printWorksheetList(list);
+        return;
+      }
+
+      const btn = document.getElementById("btnDownloadSinglePdf");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Building PDF..."; }
+      showToast(`📄 Building US Letter PDF (${list.length} page${list.length > 1 ? 's' : ''})...`);
+
+      const host = buildFittedPrintHost(list);
+      try {
+        // Wait briefly for SVG images to settle
+        await new Promise(r => setTimeout(r, 350));
+        await window.html2pdf()
+          .set({
+            margin: [0.22, 0.22, 0.22, 0.22],
+            filename,
+            image: { type: "jpeg", quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, logging: false, width: 1008 },
+            jsPDF: { unit: "in", format: "letter", orientation: "landscape" },
+            pagebreak: { mode: ["css", "legacy"], after: ".pack-print-page" }
+          })
+          .from(host)
+          .save();
+        showToast(`✅ Downloaded ${filename} (US Letter Landscape)!`);
+      } catch (err) {
+        console.warn("Direct PDF capture fallback:", err);
+        showToast("Opening 1-page US Letter Print dialog -> choose 'Save as PDF'!");
+        printWorksheetList(list);
+      } finally {
+        host.style.display = "";
+        host.style.position = "";
+        host.style.left = "";
+        host.innerHTML = "";
+        if (btn) { btn.disabled = false; btn.textContent = "⬇️ Download PDF"; }
+      }
+    }
+
+    // ==================== BUILT-IN ROLE-BASED HOW-TO GUIDE & VIDEO LINKS ====================
+    function openHowToModal() {
+      document.getElementById("howToGuideModal").classList.add("open");
+      const defaultTab = (currentUser && currentUser.roleKey === "aba") ? "aba" : "parents";
+      const tabs = document.querySelectorAll("#howToRoleTabs .phase-chip");
+      tabs.forEach(t => t.classList.remove("active"));
+      if (defaultTab === "aba" && tabs[1]) tabs[1].classList.add("active");
+      else if (tabs[0]) tabs[0].classList.add("active");
+      renderHowToContent(defaultTab);
+    }
+
+    function switchHowToTab(tab, btn) {
+      document.querySelectorAll("#howToRoleTabs .phase-chip").forEach(t => t.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderHowToContent(tab);
+    }
+
+    function renderHowToContent(tab) {
+      const el = document.getElementById("howToContentBody");
+      if (!el) return;
+      if (tab === "parents") {
+        el.innerHTML = `
+          <div style="background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:12px; padding:11px 14px; margin-bottom:10px;">
+            <strong>🏡 Welcome Parents (VaGu &amp; ShGu)!</strong> Login: <code>parents</code> / <code>vegu2026</code> · Full Admin + Edit access.
+          </div>
+          <ol style="padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+            <li><strong>Check 🔔 Alerts &amp; Shared Queue (30 sec):</strong> When ABA assigns a new worksheet or goal, a yellow banner appears at the top. Click <strong>👀 View Now</strong> or <strong>📂 Open &amp; Print</strong>.</li>
+            <li><strong>Run Tonight’s 10-Minute Home Play:</strong> Pick VeGu's energy state in the <strong>SCERTS Matcher</strong> (High Energy / Regulated / Low Stamina). Use <strong>3–5 word cues</strong> + click <strong>Start 8s Wait</strong> silently.</li>
+            <li><strong>Create Custom Worksheets in 10 Seconds:</strong> Go to <strong>✨ AI Worksheet Creator</strong> → Pick any <strong>IEP or Non-IEP Goal</strong> → Slide <strong>1–8 Sheets</strong> (Single, Weekly, or Monthly) → Click <strong>✨ Generate</strong>.</li>
+            <li><strong>Customize &amp; Print on 1 US Letter Page:</strong> Click any text directly on the worksheet to edit, tap <strong>😀</strong> to swap an icon, tap <strong>📷</strong> to add a photo of VeGu’s own toy, then click <strong>⬇️ Download PDF</strong> or <strong>🖨️ Print (1-Pg Letter)</strong>.</li>
+            <li><strong>Enter Paper Scores in 3 Seconds:</strong> After running the printed sheet, tap the matching <strong>T1–T5 (+ / G / P / F / -)</strong> buttons and click <strong>✅ Log Sheet Score</strong> — Goal Mastery bars update automatically!</li>
+            <li><strong>Add Home / Life-Skill Goals:</strong> Click <strong>➕ Add IEP or Non-IEP Goal</strong> to add everyday goals (meals, shoes, greetings) and notify ABA automatically.</li>
+          </ol>
+        `;
+      } else if (tab === "aba") {
+        el.innerHTML = `
+          <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:11px 14px; margin-bottom:10px;">
+            <strong>🧩 Welcome All Kids First ABA Team (StMa, VyNg, WiCo, MaGa)!</strong> Login: <code>aba</code> / <code>aba2026</code> · Always select your initials in the top bar first.
+          </div>
+          <ol style="padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+            <li><strong>Select Your Initials (Top Right):</strong> Choosing <code>StMa</code>, <code>VyNg</code>, <code>WiCo</code>, or <code>MaGa</code> personalizes your clinical command bar with cross-RBT fidelity tips (5-trial cap, 60s Wait Mat, VyNg prompt fading).</li>
+            <li><strong>Build &amp; Assign Progressive Packs:</strong> In <strong>✨ AI Worksheet Creator</strong>, select an IEP or ABA Goal, pick <strong>Session-by-Session</strong> or <strong>Weekly (4 Sheets)</strong>, and click <strong>📌 Assign &amp; Notify Parents</strong> so VaGu &amp; ShGu get an alert to practice at home.</li>
+            <li><strong>Strict 5-Trial Cap &amp; Paper-to-App Logging:</strong> Print any sheet (guaranteed 1-page US Letter Landscape) with the built-in <strong>T1–T5 Prompt Key (+/G/P/F/-)</strong>. Enter those 5 marks back into the Hub after session to update live Goal Mastery bars.</li>
+            <li><strong>Leave Worksheet Carryover Notes:</strong> Use the <strong>💬 Team Comments</strong> box under any worksheet to tell parents/fellow RBTs which toy or sensory prime unlocked 80%+.</li>
+            <li><strong>1-Click End-of-Session Handoff &amp; Digest:</strong> Click <strong>📋 Auto-Draft Parent Handoff</strong> (or <strong>📄 Copy Weekly Digest</strong> for BCBA supervision &amp; IEP review prep).</li>
+          </ol>
+        `;
+      } else {
+        const vids = appState.trainingVideos || [
+          { title: "🎬 Video 1: Parent 2-Minute Quick-Start (VaGu & ShGu)", url: "", desc: "How to check assigned worksheets, print 1-page US Letter PDFs, and log 5-trial scores." },
+          { title: "🎬 Video 2: BCBA & RBT Clinical Workflow (StMa / VyNg / WiCo / MaGa)", url: "", desc: "How to generate progressive weekly IEP packs, assign to parents, and auto-draft handoffs." },
+          { title: "🎬 Video 3: AI Worksheet Studio & Real Toy Photo Demo", url: "", desc: "How to click-to-edit text, switch to B&W Coloring Line-Art, and map paper T1–T5 scores to Goal Mastery." }
+        ];
+        el.innerHTML = `
+          <div style="background:#faf5ff; border:1.5px solid #d8b4fe; border-radius:12px; padding:10px 13px; margin-bottom:10px;">
+            <strong>🎬 Team How-To Videos (NotebookLM / Gemini / Loom):</strong> Generate videos using the scripts in your local <code>Team_VeGu_Docs_And_Videos/</code> folder and paste the share links below so every parent &amp; RBT can watch right inside the Hub!
+          </div>
+          ${vids.map((v, i) => `
+            <div style="border:1.5px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:9px; background:#fff;">
+              <div style="font-weight:900; font-size:13px; color:#0f172a;">${v.title}</div>
+              <div style="font-size:11.5px; color:#475569; margin:2px 0 7px;">${v.desc}</div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                ${v.url ? `<a href="${v.url}" target="_blank" class="btn-primary" style="padding:5px 11px; font-size:11.5px; background:#7c3aed;">▶ Watch Video</a>` : `<span class="tag-pill tag-aba" style="font-size:10px;">Link not added yet</span>`}
+                <input type="text" id="vidUrlInput-${i}" class="form-input edit-only" style="flex:1; min-width:180px; padding:5px 8px; font-size:11.5px;" value="${escapeHtmlAttr(v.url)}" placeholder="Paste NotebookLM / YouTube / Drive video URL..." />
+                <button type="button" class="btn-outline edit-only" style="padding:5px 9px; font-size:11px;" onclick="saveTrainingVideoLink(${i})">💾 Save Link</button>
+              </div>
+            </div>
+          `).join("")}
+        `;
+      }
+    }
+
+    function saveTrainingVideoLink(idx) {
+      if (!Array.isArray(appState.trainingVideos)) {
+        appState.trainingVideos = [
+          { title: "🎬 Video 1: Parent 2-Minute Quick-Start (VaGu & ShGu)", url: "", desc: "How to check assigned worksheets, print 1-page US Letter PDFs, and log 5-trial scores." },
+          { title: "🎬 Video 2: BCBA & RBT Clinical Workflow (StMa / VyNg / WiCo / MaGa)", url: "", desc: "How to generate progressive weekly IEP packs, assign to parents, and auto-draft handoffs." },
+          { title: "🎬 Video 3: AI Worksheet Studio & Real Toy Photo Demo", url: "", desc: "How to click-to-edit text, switch to B&W Coloring Line-Art, and map paper T1–T5 scores to Goal Mastery." }
+        ];
+      }
+      const val = (document.getElementById(`vidUrlInput-${idx}`).value || "").trim();
+      appState.trainingVideos[idx].url = val;
+      saveState(true);
+      renderHowToContent("videos");
+      showToast("🎬 Saved How-To Video link!");
     }
 
     async function saveEntirePackToHistory() {
