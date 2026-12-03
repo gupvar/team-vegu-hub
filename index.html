@@ -930,7 +930,7 @@
             <div style="font-size:12px; font-weight:900; color:#0f766e; margin-bottom:8px;">✨ 1. GOOGLE GEMINI API KEY (Browser-Local Override)</div>
             <div class="form-group">
               <label>Local Gemini API Key (Stored ONLY in your browser, never pushed to GitHub)</label>
-              <input type="password" id="adminGeminiKeyInput" class="form-input" placeholder="AIza... (leave blank if set in Vercel Env Vars)" />
+              <input type="password" id="adminGeminiKeyInput" class="form-input" placeholder="AQ.... or AIza... (leave blank if using local-config.js or Vercel Env Vars)" />
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn-primary" style="background:#0f766e;" onclick="saveGeminiLocalKey()">💾 Save Local Key</button>
@@ -1015,6 +1015,9 @@
   </footer>
 
   <div class="toast-msg" id="toastMsg">Saved!</div>
+
+  <!-- Optional local offline config (listed in .gitignore so keys are NEVER pushed to GitHub) -->
+  <script src="local-config.js" onerror="/* optional local offline config */"></script>
 
   <script>
     // ==================== DEFAULT ACCOUNTS (FOCUSED ON PARENTS & ABA FIRST, OTHERS TOGGLEABLE) ====================
@@ -1663,6 +1666,13 @@
       document.getElementById("studioTemplateSelect").value = template;
     }
 
+    function getActiveLocalGeminiKey() {
+      const fromStorage = (localStorage.getItem("team_vegu_local_gemini_key") || "").trim();
+      if (fromStorage) return fromStorage;
+      const fromFile = (window.TEAM_VEGU_LOCAL_CONFIG && window.TEAM_VEGU_LOCAL_CONFIG.geminiApiKey) ? String(window.TEAM_VEGU_LOCAL_CONFIG.geminiApiKey).trim() : "";
+      return fromFile;
+    }
+
     async function generateWorksheetWithAI() {
       const prompt = document.getElementById("aiPromptInput").value.trim();
       if (!prompt) {
@@ -1673,7 +1683,7 @@
       const template = document.getElementById("studioTemplateSelect").value;
       const includePrintDots = document.getElementById("studioPrintDotsSelect").value === "on";
       const btn = document.getElementById("btnGenerateAiWorksheet");
-      const localKey = localStorage.getItem("team_vegu_local_gemini_key") || "";
+      const localKey = getActiveLocalGeminiKey();
 
       btn.disabled = true;
       btn.textContent = "⏳ Generating with Gemini...";
@@ -1683,26 +1693,31 @@
 
         // Try Serverless API (/api/generate-worksheet) if hosted on HTTP/Vercel
         if (window.location.protocol !== "file:") {
-          const headers = { "Content-Type": "application/json" };
-          if (localKey) headers["x-gemini-key"] = localKey;
-          const res = await fetch("/api/generate-worksheet", {
-            method: "POST",
-            headers,
-            body: JSON.stringify({ prompt, domain, mode: appState.curriculumMode, template, cardCount: 6, includePrintDots })
-          });
-          const data = await res.json();
-          if (res.ok && data.worksheet) {
-            generated = data.worksheet;
-            showToast(`✨ Generated with Gemini AI (${data.model || 'gemini-2.5-flash'})!`);
-          } else if (data.source !== "missing_key" && data.error) {
-            console.warn("Server Gemini error:", data.error);
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (localKey) headers["x-gemini-key"] = localKey;
+            const res = await fetch("/api/generate-worksheet", {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ prompt, domain, mode: appState.curriculumMode, template, cardCount: 6, includePrintDots })
+            });
+            const data = await res.json();
+            if (res.ok && data.worksheet) {
+              generated = data.worksheet;
+              showToast(`✨ Generated with Gemini AI (${data.model || 'gemini-3.5-flash-lite'})!`);
+            } else if (data.source !== "missing_key" && data.error) {
+              console.warn("Server Gemini error:", data.error);
+            }
+          } catch (serverErr) {
+            console.warn("Server route unavailable (local preview), falling back to direct Gemini call:", serverErr.message);
           }
         }
 
-        // If running offline locally with a browser-local Gemini key, call Gemini directly
+        // If running offline locally with a browser-local or local-config.js Gemini key, call Gemini directly
         if (!generated && localKey) {
-          generated = await callGeminiDirectFromBrowser(localKey, prompt, domain, template);
-          showToast("✨ Generated directly with your local Gemini API Key!");
+          const directRes = await callGeminiDirectFromBrowser(localKey, prompt, domain, template);
+          generated = directRes.worksheet;
+          showToast(`✨ Generated with Google AI Studio (${directRes.model})!`);
         }
 
         // Smart Offline Fallback if no API key configured yet
@@ -1730,7 +1745,7 @@
         appState.currentWorksheet = { id: "ws-" + Date.now(), createdAt: new Date().toLocaleDateString(), createdBy: activePerson, domain, mode: appState.curriculumMode, ...fallback };
         renderStudioControlsFromCurrentWs();
         renderStudioWorksheet();
-        showToast("Used Smart Offline Builder (check API key in Parent Admin).");
+        showToast("Used Smart Offline Builder (API error: " + (err.message || "check connection/key") + ").");
       } finally {
         btn.disabled = false;
         btn.textContent = "✨ Generate with AI";
@@ -1738,22 +1753,38 @@
     }
 
     async function callGeminiDirectFromBrowser(apiKey, prompt, domain, template) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const fullPrompt = `You are a pediatric BCBA & SLP creating a printable visual worksheet for 4-year-old VeGu (Receptive < Expressive, 5-trial fine-motor cap, 8s wait, 100% Letters B/V/C, loves dinosaurs/cars/kitchen). Mode: ${appState.curriculumMode}. Domain: ${domain}. Template: ${template}.
+      const preferred = (window.TEAM_VEGU_LOCAL_CONFIG && window.TEAM_VEGU_LOCAL_CONFIG.geminiModel) || "gemini-3.5-flash-lite";
+      const candidateModels = [...new Set([preferred, "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash"])];
+      const fullPrompt = `You are a pediatric BCBA & SLP creating a printable visual worksheet for 4-year-old VeGu (Receptive < Expressive, 5-trial fine-motor cap, 8s wait, 100% Letters B/V/C, loves dinosaurs/cars/kitchen, English only, always use short name VeGu). Mode: ${appState.curriculumMode}. Domain: ${domain}. Template: ${template}.
 Return ONLY valid JSON:
 {"title":"...","subtitleTag":"...","adultScript":"...","whyItHelpsVeGu":"...","sensoryPrime":"...","template":"${template}","gestaltStem1":"LET'S GO...","gestaltStem2":"PUT IT IN...","zoneATitle":"ZONE A","zoneBTitle":"ZONE B","jointAttentionPrompt":"...","cards":[{"label":"...","sub":"...","cat":"...","icon":"🦖","svg":"<svg viewBox='0 0 100 100' width='60' height='60'>...</svg>","wordCount":2}]}
 Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prompt}`;
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
-          generationConfig: { temperature: 0.7, responseMimeType: "application/json" }
-        })
-      });
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      return JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+
+      let lastErr = "Gemini API request failed";
+      for (const model of candidateModels) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
+            generationConfig: { temperature: 0.7, responseMimeType: "application/json" }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const textPart = parts.find(p => typeof p.text === "string" && !p.thought) || parts.find(p => typeof p.text === "string");
+          const raw = textPart ? textPart.text : "";
+          const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+          return { model, worksheet: JSON.parse(cleaned) };
+        }
+        lastErr = data?.error?.message || `HTTP ${res.status} on ${model}`;
+        if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
+          throw new Error(lastErr);
+        }
+      }
+      throw new Error(lastErr);
     }
 
     function buildSmartFallbackWorksheet(prompt, domain, template) {
@@ -2390,20 +2421,23 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
 
     // ==================== TAB 6: PARENT ADMIN, GEMINI API & EMAIL SETTINGS ====================
     function updateApiBadges() {
-      const hasLocal = !!localStorage.getItem("team_vegu_local_gemini_key");
+      const hasBrowserKey = !!(localStorage.getItem("team_vegu_local_gemini_key") || "").trim();
+      const hasFileKey = !!(window.TEAM_VEGU_LOCAL_CONFIG && window.TEAM_VEGU_LOCAL_CONFIG.geminiApiKey);
       const isHosted = window.location.protocol !== "file:";
       const badge = document.getElementById("geminiKeyStatusBadge");
       if (badge) {
-        badge.textContent = hasLocal
-          ? "🟢 Gemini Local Key Ready"
-          : (isHosted ? "☁️ Uses Vercel GEMINI_API_KEY (or Local Key)" : "⚡ Offline Mode (Add Key in Parent Admin)");
+        badge.textContent = hasBrowserKey
+          ? "🟢 Google AI Studio Key Ready (Browser)"
+          : hasFileKey
+            ? "🟢 Google AI Studio Key Ready (Offline local-config.js)"
+            : (isHosted ? "☁️ Uses Vercel GEMINI_API_KEY (or Local Key)" : "⚡ Offline Mode (Add Key in Parent Admin)");
       }
     }
 
     function renderAdminPanel() {
       const tbody = document.getElementById("adminCredentialsTableBody");
       if (!tbody) return;
-      document.getElementById("adminGeminiKeyInput").value = localStorage.getItem("team_vegu_local_gemini_key") || "";
+      document.getElementById("adminGeminiKeyInput").value = getActiveLocalGeminiKey();
       document.getElementById("adminEmailsInput").value = appState.notifyEmails || "";
       document.getElementById("adminWebhookInput").value = appState.notifyWebhook || "";
       document.getElementById("cloudSyncUrlInput").value = appState.cloudSyncUrl || "/api/sync";

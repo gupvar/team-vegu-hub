@@ -39,8 +39,8 @@ In your **Vercel Project → Settings → Environment Variables**, add:
 
 | Variable | Required? | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | Recommended | Enables server-side **Google Gemini AI Worksheet Creation** via `/api/generate-worksheet` (default model: `gemini-2.5-flash`). |
-| `GEMINI_MODEL` | Optional | Override default Gemini model (e.g., `gemini-2.5-flash`). |
+| `GEMINI_API_KEY` | Recommended | Enables server-side **Google Gemini AI Worksheet Creation** via `/api/generate-worksheet` (default model: `gemini-3.5-flash-lite`, with automatic fallback to `gemini-3-flash-preview`). |
+| `GEMINI_MODEL` | Optional | Override default Gemini model (e.g., `gemini-3.5-flash-lite` or `gemini-3-flash-preview`). |
 | `RESEND_API_KEY` | Optional | Enables automatic email alerts via `/api/notify` using [Resend](https://resend.com). |
 | `RESEND_FROM_EMAIL` | Optional | Custom sender address for Resend (defaults to `Team VeGu Hub <onboarding@resend.dev>`). |
 | `NOTIFY_WEBHOOK_URL` | Optional | Automatically posts team messages/worksheet alerts to Slack, Google Chat, Discord, Teams, or Zapier. |

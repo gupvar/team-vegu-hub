@@ -73,44 +73,62 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
 }
 Provide exactly ${Math.min(Math.max(Number(cardCount) || 6, 3), 10)} cards in the cards array. Make every inline SVG crisp, bright, high-contrast, child-friendly, and valid XML.`;
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const preferredModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+    const candidateModels = [...new Set([preferredModel, 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3.5-flash'])];
 
-    const geminiRes = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { text: systemInstructions + '\n\nUSER WORKSHEET REQUEST:\n' + (prompt || `Create a ${domain} worksheet for VeGu using ${template} layout.`) }
-            ]
+    let data = null;
+    let usedModel = preferredModel;
+    let lastStatus = 500;
+    let lastErrorMsg = 'Gemini API request failed';
+
+    for (const model of candidateModels) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const geminiRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: systemInstructions + '\n\nUSER WORKSHEET REQUEST:\n' + (prompt || `Create a ${domain} worksheet for VeGu using ${template} layout.`) }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.7,
+            responseMimeType: 'application/json'
           }
-        ],
-        generationConfig: {
-          temperature: 0.7,
-          responseMimeType: 'application/json'
-        }
-      })
-    });
-
-    const data = await geminiRes.json();
-    if (!geminiRes.ok) {
-      return res.status(geminiRes.status).json({
-        error: data?.error?.message || 'Gemini API request failed',
-        details: data
+        })
       });
+
+      const parsed = await geminiRes.json().catch(() => ({}));
+      if (geminiRes.ok) {
+        data = parsed;
+        usedModel = model;
+        break;
+      }
+      lastStatus = geminiRes.status;
+      lastErrorMsg = parsed?.error?.message || `Gemini API failed on ${model}`;
+      if (geminiRes.status !== 404 && geminiRes.status !== 503 && geminiRes.status !== 429) {
+        return res.status(geminiRes.status).json({ error: lastErrorMsg, details: parsed });
+      }
     }
 
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!data) {
+      return res.status(lastStatus).json({ error: lastErrorMsg });
+    }
+
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const textPart = parts.find(p => typeof p.text === 'string' && !p.thought) || parts.find(p => typeof p.text === 'string');
+    const rawText = textPart ? textPart.text : '';
     const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
     const worksheet = JSON.parse(cleaned);
 
     return res.status(200).json({
       ok: true,
       source: 'gemini',
-      model,
+      model: usedModel,
       includePrintDots,
       worksheet
     });
