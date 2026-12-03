@@ -475,8 +475,8 @@
       body.printing-pack #printPackHost { display: block !important; width: 10.5in !important; margin: 0 !important; padding: 0 !important; }
       .pack-print-page {
         width: 10.5in !important;
-        height: 7.9in !important;
-        max-height: 7.9in !important;
+        height: 7.72in !important;
+        max-height: 7.72in !important;
         overflow: hidden !important;
         box-sizing: border-box !important;
         page-break-after: always;
@@ -3330,41 +3330,106 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       renderSheetPaperTracker();
     }
 
+    async function waitForImagesIn(container) {
+      const imgs = [...container.querySelectorAll("img")];
+      await Promise.all(imgs.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise(res => {
+          const done = () => res();
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+          setTimeout(done, 2500);
+        });
+      }));
+    }
+
+    async function inlineRemoteSvgsForCapture(container) {
+      const imgs = [...container.querySelectorAll("img")];
+      await Promise.all(imgs.map(async img => {
+        const src = img.getAttribute("src") || "";
+        if (!src.startsWith("http") || !src.endsWith(".svg")) return;
+        const fallbacks = (img.dataset.fallbacks || "").split("|").filter(Boolean);
+        const candidates = [src, ...fallbacks];
+        let svgText = null;
+        for (const url of candidates) {
+          try {
+            const r = await fetch(url, { mode: "cors" });
+            if (r.ok) { svgText = await r.text(); break; }
+          } catch (e) {}
+        }
+        if (!svgText) return;
+        try {
+          if (!/\bwidth\s*=/.test(svgText.slice(0, 220))) {
+            svgText = svgText.replace(/<svg\b/, '<svg width="160" height="160"');
+          }
+          const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+          const objUrl = URL.createObjectURL(svgBlob);
+          await new Promise(resolve => {
+            const tmp = new Image();
+            tmp.onload = () => {
+              try {
+                const c = document.createElement("canvas");
+                c.width = 160; c.height = 160;
+                c.getContext("2d").drawImage(tmp, 0, 0, 160, 160);
+                img.setAttribute("src", c.toDataURL("image/png"));
+              } catch (e) {}
+              URL.revokeObjectURL(objUrl);
+              resolve();
+            };
+            tmp.onerror = () => { URL.revokeObjectURL(objUrl); resolve(); };
+            tmp.src = objUrl;
+          });
+        } catch (e) {}
+      }));
+      await waitForImagesIn(container);
+    }
+
+    function fitSinglePageNode(pageEl, maxPrintablePx = 724) {
+      const inner = pageEl.querySelector(".print-fit-inner");
+      if (!inner) return;
+      inner.style.transform = "";
+      inner.style.width = "1008px";
+      const naturalH = inner.scrollHeight;
+      if (naturalH > maxPrintablePx) {
+        const scale = Math.max(0.66, (maxPrintablePx / naturalH) * 0.985);
+        inner.style.transformOrigin = "top center";
+        inner.style.transform = `scale(${scale.toFixed(4)})`;
+        inner.style.width = `${Math.round(1008 / scale)}px`;
+      }
+    }
+
     function buildFittedPrintHost(list) {
       const host = document.getElementById("printPackHost");
       const theme = document.getElementById("studioThemeSelect").value;
-      // Measure off-screen at exact US Letter Landscape printable width (10.5in = 1008px at 96dpi)
       host.style.display = "block";
       host.style.position = "fixed";
-      host.style.left = "-9999px";
+      host.style.left = "0";
       host.style.top = "0";
       host.style.width = "1008px";
+      host.style.opacity = "0.01";
+      host.style.pointerEvents = "none";
+      host.style.zIndex = "-1";
       host.innerHTML = list.map(ws => `
-        <div class="pack-print-page" style="width:1008px; height:748px; overflow:hidden; box-sizing:border-box; display:flex; align-items:flex-start; justify-content:center; background:#fff;">
-          <div class="printable-canvas ${theme} print-fit-inner" style="width:1008px; min-height:0; padding:12px 15px; box-shadow:none;">${buildWorksheetInnerHtml(ws, true)}</div>
+        <div class="pack-print-page" style="width:1008px; height:736px; overflow:hidden; box-sizing:border-box; display:flex; align-items:flex-start; justify-content:center; background:#fff;">
+          <div class="printable-canvas ${theme} print-fit-inner" style="width:1008px; min-height:0; padding:11px 14px; box-shadow:none;">${buildWorksheetInnerHtml(ws, true)}</div>
         </div>
       `).join("");
 
-      // Auto-scale each sheet if content exceeds 736px (~7.66in) so 1 sheet ALWAYS fits strictly on 1 US Letter page
-      const maxPrintablePx = 736;
-      host.querySelectorAll(".print-fit-inner").forEach(inner => {
-        const naturalH = inner.scrollHeight;
-        if (naturalH > maxPrintablePx) {
-          const scale = Math.max(0.68, (maxPrintablePx / naturalH) * 0.985);
-          inner.style.transformOrigin = "top center";
-          inner.style.transform = `scale(${scale.toFixed(4)})`;
-          inner.style.width = `${Math.round(1008 / scale)}px`;
-        }
-      });
+      host.querySelectorAll(".pack-print-page").forEach(pg => fitSinglePageNode(pg, 724));
       return host;
     }
 
-    function printWorksheetList(list) {
+    async function printWorksheetList(list) {
       const host = buildFittedPrintHost(list);
+      await waitForImagesIn(host);
+      host.querySelectorAll(".pack-print-page").forEach(pg => fitSinglePageNode(pg, 724));
       host.style.position = "";
       host.style.left = "";
       host.style.top = "";
       host.style.width = "";
+      host.style.opacity = "";
+      host.style.pointerEvents = "";
+      host.style.zIndex = "";
       host.style.display = "";
       document.body.classList.add("printing-pack");
       setTimeout(() => {
@@ -3373,7 +3438,7 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
           document.body.classList.remove("printing-pack");
           host.innerHTML = "";
         }, 600);
-      }, 280);
+      }, 220);
     }
 
     function printSingleWorksheet() {
@@ -3394,40 +3459,80 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       const filename = `Team_VeGu_${safeName}${list.length > 1 ? '_' + list.length + 'Pages' : ''}.pdf`;
 
       if (typeof window.html2pdf !== "function") {
-        showToast("Offline PDF fallback: In the print popup, pick 'Save as PDF' (US Letter Landscape — 1 page fit)!");
+        showToast("Offline PDF fallback: In the print popup, pick 'Save as PDF' (US Letter Landscape)!");
         printWorksheetList(list);
         return;
       }
 
       const btn = document.getElementById("btnDownloadSinglePdf");
       if (btn) { btn.disabled = true; btn.textContent = "⏳ Building PDF..."; }
-      showToast(`📄 Building US Letter PDF (${list.length} page${list.length > 1 ? 's' : ''})...`);
 
-      const host = buildFittedPrintHost(list);
+      // Create a visible-viewport staging container (covered by a brief progress overlay so html2canvas NEVER renders blank!)
+      const overlay = document.createElement("div");
+      overlay.className = "no-print";
+      overlay.style.cssText = "position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; display:flex; align-items:center; justify-content:center; color:#fff; font-family:inherit;";
+      overlay.innerHTML = `<div style="background:#0f172a; border:2px solid #38bdf8; border-radius:16px; padding:18px 26px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.4);"><div style="font-size:22px; margin-bottom:6px;">📄</div><div id="pdfBuildProgressTxt" style="font-size:14px; font-weight:800;">Building US Letter PDF (Page 1 of ${list.length})...</div></div>`;
+      document.body.appendChild(overlay);
+
+      const stage = document.createElement("div");
+      stage.className = "no-print";
+      stage.style.cssText = "position:fixed; left:0; top:0; width:1008px; height:736px; background:#fff; z-index:9998; overflow:hidden; pointer-events:none;";
+      document.body.appendChild(stage);
+
+      const theme = document.getElementById("studioThemeSelect").value;
+
       try {
-        // Wait briefly for SVG images to settle
-        await new Promise(r => setTimeout(r, 350));
-        await window.html2pdf()
-          .set({
-            margin: [0.22, 0.22, 0.22, 0.22],
-            filename,
-            image: { type: "jpeg", quality: 0.96 },
-            html2canvas: { scale: 2, useCORS: true, logging: false, width: 1008 },
-            jsPDF: { unit: "in", format: "letter", orientation: "landscape" },
-            pagebreak: { mode: ["css", "legacy"], after: ".pack-print-page" }
-          })
-          .from(host)
-          .save();
-        showToast(`✅ Downloaded ${filename} (US Letter Landscape)!`);
+        let pdfDoc = null;
+        for (let i = 0; i < list.length; i++) {
+          const prog = document.getElementById("pdfBuildProgressTxt");
+          if (prog) prog.textContent = `Building US Letter PDF (Page ${i + 1} of ${list.length})...`;
+
+          stage.innerHTML = `
+            <div class="pack-print-page" style="width:1008px; height:736px; overflow:hidden; box-sizing:border-box; display:flex; align-items:flex-start; justify-content:center; background:#fff;">
+              <div class="printable-canvas ${theme} print-fit-inner" style="width:1008px; min-height:0; padding:11px 14px; box-shadow:none;">${buildWorksheetInnerHtml(list[i], true)}</div>
+            </div>
+          `;
+          await inlineRemoteSvgsForCapture(stage);
+          fitSinglePageNode(stage.querySelector(".pack-print-page"), 724);
+          await new Promise(r => setTimeout(r, 120));
+
+          const worker = window.html2pdf()
+            .set({
+              margin: 0,
+              image: { type: "jpeg", quality: 0.96 },
+              html2canvas: { scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0, x: 0, y: 0, width: 1008, height: 736, windowWidth: 1008, windowHeight: 736, logging: false },
+              jsPDF: { unit: "in", format: "letter", orientation: "landscape" }
+            })
+            .from(stage.querySelector(".pack-print-page"));
+
+          const canvas = await worker.toCanvas().get("canvas");
+          const imgData = canvas.toDataURL("image/jpeg", 0.96);
+
+          if (i === 0) {
+            pdfDoc = await worker.toPdf().get("pdf");
+            // Replace auto page 1 cleanly with exact centered US Letter Landscape placement
+            pdfDoc.setFillColor(255, 255, 255);
+            pdfDoc.rect(0, 0, 11, 8.5, "F");
+            pdfDoc.addImage(imgData, "JPEG", 0.25, 0.35, 10.5, 7.66);
+          } else {
+            pdfDoc.addPage("letter", "landscape");
+            pdfDoc.setFillColor(255, 255, 255);
+            pdfDoc.rect(0, 0, 11, 8.5, "F");
+            pdfDoc.addImage(imgData, "JPEG", 0.25, 0.35, 10.5, 7.66);
+          }
+        }
+
+        if (pdfDoc) {
+          pdfDoc.save(filename);
+          showToast(`✅ Downloaded ${filename} (${list.length} crisp US Letter page${list.length > 1 ? 's' : ''})!`);
+        }
       } catch (err) {
         console.warn("Direct PDF capture fallback:", err);
         showToast("Opening 1-page US Letter Print dialog -> choose 'Save as PDF'!");
         printWorksheetList(list);
       } finally {
-        host.style.display = "";
-        host.style.position = "";
-        host.style.left = "";
-        host.innerHTML = "";
+        stage.remove();
+        overlay.remove();
         if (btn) { btn.disabled = false; btn.textContent = "⬇️ Download PDF"; }
       }
     }
@@ -3830,7 +3935,7 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
         const urls = getArtUrlsForEmoji(emoji, artStyle);
         const primary = urls[0];
         const rest = urls.slice(1).join("|");
-        return `${photoBtn}<div style="height:${sizePx + 4}px; display:flex; align-items:center; justify-content:center; margin:3px 0;"><img src="${primary}" data-fallbacks="${rest}" data-emoji="${emoji}" alt="${escapeHtmlAttr(c.label)}" onerror="handleArtImgError(this)" style="width:${sizePx}px; height:${sizePx}px; object-fit:contain;" /></div>`;
+        return `${photoBtn}<div style="height:${sizePx + 4}px; display:flex; align-items:center; justify-content:center; margin:3px 0;"><img crossorigin="anonymous" src="${primary}" data-fallbacks="${rest}" data-emoji="${emoji}" alt="${escapeHtmlAttr(c.label)}" onerror="handleArtImgError(this)" style="width:${sizePx}px; height:${sizePx}px; object-fit:contain;" /></div>`;
       };
 
       const cards = ws.cards || DEFAULT_WORKSHEET.cards;
