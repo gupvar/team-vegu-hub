@@ -277,6 +277,26 @@
       padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
       margin-top: 14px;
     }
+    .editable-ws-text {
+      cursor: text;
+      border-radius: 5px;
+      padding: 1px 4px;
+      transition: background 0.15s, outline 0.15s;
+    }
+    .editable-ws-text:hover {
+      background: #fef9c3;
+      outline: 1.5px dashed #3b82f6;
+    }
+    .editable-ws-text:focus {
+      background: #fffbeb;
+      outline: 2px solid #2563eb;
+    }
+    @media print {
+      .editable-ws-text, .editable-ws-text:hover, .editable-ws-text:focus {
+        background: transparent !important;
+        outline: none !important;
+      }
+    }
 
     /* 16-WEEK LIVING PLAN */
     .phase-filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -1944,6 +1964,100 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
       }
     };
 
+    const QUICK_ICON_MAP = {
+      car: "🚗", taxi: "🚕", yellowcar: "🚕", suv: "🚙", truck: "🚚", dumptruck: "🚚",
+      firetruck: "🚒", police: "🚓", ambulance: "🚑", bus: "🚌", train: "🚂", plane: "✈️",
+      boat: "⛵", bike: "🚲", dino: "🦖", dinosaur: "🦖", trex: "🦖", bronto: "🦕",
+      house: "🏠", home: "🏠", school: "🏫", park: "🌳", tree: "🌳", flower: "🌸",
+      dog: "🐶", cat: "🐱", lion: "🦁", elephant: "🐘", monkey: "🐵", duck: "🦆",
+      fish: "🐟", frog: "🐸", cow: "🐮", pig: "🐷", horse: "🐴", bear: "🐻", bird: "🐦",
+      apple: "🍎", banana: "🍌", cookie: "🍪", pizza: "🍕", bread: "🍞", milk: "🥛",
+      water: "🥤", cup: "🥤", juice: "🧃", fork: "🍴", spoon: "🥄", plate: "🍽️",
+      hat: "🧢", pants: "👖", shirt: "👕", shoes: "👟", umbrella: "☂️", pencil: "✏️",
+      crayon: "🖍️", scissors: "✂️", book: "📖", ball: "⚽", blocks: "🧱", box: "📦",
+      toothbrush: "🪥", soap: "🧼", toilet: "🚽", bed: "🛏️", bath: "🛁",
+      happy: "😊", sad: "😢", mad: "😠", angry: "😠", tired: "🥱", scared: "😨",
+      chef: "👩‍🍳", mechanic: "🧑‍🔧", doctor: "👨‍⚕️", firefighter: "🧑‍🚒", teacher: "👩‍🏫",
+      sun: "☀️", rain: "🌧️", cloud: "☁️", snow: "❄️", star: "⭐", heart: "❤️",
+      stop: "🛑", help: "🙋‍♂️", break: "⏸️", wait: "⏱️", hand: "🖐️", music: "🎵",
+      circle: "🔵", triangle: "🔺", square: "🟦", yellow: "🟡", red: "🔴", green: "🟢"
+    };
+
+    function escapeHtmlAttr(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateWsField(field, el) {
+      if (!appState.currentWorksheet) return;
+      const val = (el.innerText || "").replace(/\s+/g, " ").trim();
+      appState.currentWorksheet[field] = val;
+      if (field === "title") {
+        const inp = document.getElementById("studioTitleInput");
+        if (inp) inp.value = val;
+      } else if (field === "adultScript") {
+        const inp = document.getElementById("studioScriptInput");
+        if (inp) inp.value = val;
+      }
+      showToast("✏️ Updated worksheet text!");
+    }
+
+    function updateCardField(cardIdx, field, el) {
+      const cards = (appState.currentWorksheet && appState.currentWorksheet.cards) || [];
+      if (!cards[cardIdx]) return;
+      const val = (el.innerText || "").replace(/\s+/g, " ").trim();
+      cards[cardIdx][field] = val;
+      if (field === "label") {
+        const words = val.replace(/["“”]/g, "").split(/\s+/).filter(Boolean).length;
+        cards[cardIdx].wordCount = Math.max(1, Math.min(4, words || 1));
+        renderStudioWorksheet();
+      }
+      showToast("✏️ Updated card!");
+    }
+
+    function changeCardIcon(cardIdx) {
+      const cards = (appState.currentWorksheet && appState.currentWorksheet.cards) || [];
+      if (!cards[cardIdx]) return;
+      const current = cards[cardIdx].icon || "⭐";
+      const input = prompt(
+        "Type a simple word (like car, firetruck, truck, dino, house, apple, fork, dog, cat, ball, scissors, happy, chef) OR paste any emoji:",
+        current
+      );
+      if (input === null) return;
+      const trimmed = input.trim();
+      if (!trimmed) return;
+      const normalized = trimmed.toLowerCase().replace(/[^a-z]/g, "");
+      cards[cardIdx].icon = QUICK_ICON_MAP[normalized] || trimmed;
+      delete cards[cardIdx].photoDataUrl;
+      renderStudioWorksheet();
+      showToast("🎨 Updated card illustration!");
+    }
+
+    function addStudioCard() {
+      if (!appState.currentWorksheet) appState.currentWorksheet = JSON.parse(JSON.stringify(DEFAULT_WORKSHEET));
+      if (!Array.isArray(appState.currentWorksheet.cards)) appState.currentWorksheet.cards = [];
+      appState.currentWorksheet.cards.push({
+        label: "NEW TARGET",
+        sub: "Click to edit clue",
+        cat: "Custom",
+        icon: "⭐",
+        wordCount: 2
+      });
+      renderStudioWorksheet();
+      showToast("➕ Added new editable card!");
+    }
+
+    function removeStudioCard(cardIdx) {
+      const cards = (appState.currentWorksheet && appState.currentWorksheet.cards) || [];
+      if (cards.length <= 1) { showToast("Keep at least 1 card on the worksheet."); return; }
+      cards.splice(cardIdx, 1);
+      renderStudioWorksheet();
+      showToast("🗑️ Removed card.");
+    }
+
     function renderStudioWorksheet() {
       const ws = appState.currentWorksheet || DEFAULT_WORKSHEET;
       const tpl = document.getElementById("studioTemplateSelect").value;
@@ -1964,13 +2078,15 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
 
       const renderArt = (c, idx, sizePx = 74) => {
         const photoBtn = typeof idx === "number"
-          ? `<div class="no-print" style="position:absolute; top:4px; left:6px; display:flex; gap:3px;">
-               <button type="button" title="Upload real photo of VeGu's toy/object" onclick="triggerCardPhotoUpload(${idx})" style="border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:10px; padding:1px 5px; cursor:pointer; color:#334155;">📷</button>
+          ? `<div class="no-print" style="position:absolute; top:4px; left:6px; display:flex; gap:3px; z-index:2;">
+               <button type="button" title="Swap illustration icon (type a word like 'car' or 'dino')" onclick="changeCardIcon(${idx})" style="border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer; color:#334155;">😀</button>
+               <button type="button" title="Upload real photo of VeGu's toy/object" onclick="triggerCardPhotoUpload(${idx})" style="border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer; color:#334155;">📷</button>
                ${c.photoDataUrl ? `<button type="button" title="Remove photo" onclick="clearCardPhoto(${idx})" style="border:1px solid #fca5a5; background:#fef2f2; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer; color:#dc2626;">✕</button>` : ""}
-             </div>`
+             </div>
+             <button type="button" class="no-print" title="Delete this card" onclick="removeStudioCard(${idx})" style="position:absolute; top:4px; right:6px; border:1px solid #fecaca; background:#fff; border-radius:6px; font-size:9px; padding:1px 4px; cursor:pointer; color:#dc2626; z-index:2;">🗑️</button>`
           : "";
         if (c.photoDataUrl) {
-          return `${photoBtn}<div style="height:${sizePx + 4}px; display:flex; align-items:center; justify-content:center; margin:4px 0;"><img src="${c.photoDataUrl}" alt="${c.label || ''}" style="max-height:${sizePx}px; max-width:92%; border-radius:10px; object-fit:contain; border:1px solid #e2e8f0;" /></div>`;
+          return `${photoBtn}<div style="height:${sizePx + 4}px; display:flex; align-items:center; justify-content:center; margin:4px 0;"><img src="${c.photoDataUrl}" alt="${escapeHtmlAttr(c.label)}" style="max-height:${sizePx}px; max-width:92%; border-radius:10px; object-fit:contain; border:1px solid #e2e8f0;" /></div>`;
         }
         const emoji = (c.icon || "⭐").trim();
         if (artStyle === "native") {
@@ -1979,7 +2095,7 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
         const urls = getArtUrlsForEmoji(emoji, artStyle);
         const primary = urls[0];
         const rest = urls.slice(1).join("|");
-        return `${photoBtn}<div style="height:${sizePx + 4}px; display:flex; align-items:center; justify-content:center; margin:3px 0;"><img src="${primary}" data-fallbacks="${rest}" data-emoji="${emoji}" alt="${c.label || ''}" onerror="handleArtImgError(this)" style="width:${sizePx}px; height:${sizePx}px; object-fit:contain;" /></div>`;
+        return `${photoBtn}<div style="height:${sizePx + 4}px; display:flex; align-items:center; justify-content:center; margin:3px 0;"><img src="${primary}" data-fallbacks="${rest}" data-emoji="${emoji}" alt="${escapeHtmlAttr(c.label)}" onerror="handleArtImgError(this)" style="width:${sizePx}px; height:${sizePx}px; object-fit:contain;" /></div>`;
       };
 
       const cards = ws.cards || DEFAULT_WORKSHEET.cards;
@@ -1991,23 +2107,23 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
             <div style="border:3px solid #2563eb; border-radius:16px; padding:11px; background:#eff6ff; display:grid; grid-template-columns: 180px 22px 1fr; align-items:center; gap:8px;">
               <div style="background:#fff; border:2.5px solid #1d4ed8; border-radius:12px; padding:10px; text-align:center;">
                 <div style="font-size:9.5px; font-weight:900; color:#2563eb;">NLA GESTALT STEM 1</div>
-                <div style="font-size:17px; font-weight:900; color:#1e3a8a;">"${ws.gestaltStem1 || "LET'S GO..."}"</div>
+                <div class="editable-ws-text" contenteditable="true" onblur="updateWsField('gestaltStem1', this)" style="font-size:17px; font-weight:900; color:#1e3a8a;">${escapeHtmlAttr(ws.gestaltStem1 || "LET'S GO...")}</div>
                 ${makeDots(2)}
               </div>
               <div style="font-size:20px; font-weight:900; color:#2563eb; text-align:center;">+</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
-                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:8px;">${renderArt(c, i, 64)}<div style="font-size:12px; font-weight:900;">"${c.label}"</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:18px 8px 8px;">${renderArt(c, i, 64)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'label', this)" style="font-size:12px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
             <div style="border:3px solid #16a34a; border-radius:16px; padding:11px; background:#f0fdf4; display:grid; grid-template-columns: 180px 22px 1fr; align-items:center; gap:8px;">
               <div style="background:#fff; border:2.5px solid #15803d; border-radius:12px; padding:10px; text-align:center;">
                 <div style="font-size:9.5px; font-weight:900; color:#16a34a;">NLA GESTALT STEM 2</div>
-                <div style="font-size:16px; font-weight:900; color:#14532d;">"${ws.gestaltStem2 || "PUT IT IN..."}"</div>
+                <div class="editable-ws-text" contenteditable="true" onblur="updateWsField('gestaltStem2', this)" style="font-size:16px; font-weight:900; color:#14532d;">${escapeHtmlAttr(ws.gestaltStem2 || "PUT IT IN...")}</div>
                 ${makeDots(3)}
               </div>
               <div style="font-size:20px; font-weight:900; color:#16a34a; text-align:center;">+</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
-                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:8px; border-color:#16a34a;">${renderArt(c, i + 3, 64)}<div style="font-size:12px; font-weight:900;">"${c.label}"</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:18px 8px 8px; border-color:#16a34a;">${renderArt(c, i + 3, 64)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'label', this)" style="font-size:12px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
           </div>
@@ -2016,33 +2132,33 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
         bodyHtml = `
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin:6px 0;">
             <div style="border:3.5px solid #16a34a; border-radius:18px; background:#f0fdf4; padding:12px; text-align:center;">
-              <div style="background:#16a34a; color:#fff; font-weight:900; font-size:12.5px; padding:5px 10px; border-radius:8px;">${ws.zoneATitle || 'ZONE A: 3D TOY -> 2D CARD'}</div>
+              <div class="editable-ws-text" contenteditable="true" onblur="updateWsField('zoneATitle', this)" style="background:#16a34a; color:#fff; font-weight:900; font-size:12.5px; padding:5px 10px; border-radius:8px;">${escapeHtmlAttr(ws.zoneATitle || 'ZONE A: 3D TOY -> 2D CARD')}</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px;">
-                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:7px; border-color:#16a34a;">${renderArt(c, i, 66)}<div style="font-size:11px; font-weight:900;">${c.label}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:18px 7px 7px; border-color:#16a34a;">${renderArt(c, i, 66)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'label', this)" style="font-size:11px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
             <div style="border:3.5px solid #ea580c; border-radius:18px; background:#fff7ed; padding:12px; text-align:center;">
-              <div style="background:#ea580c; color:#fff; font-weight:900; font-size:12.5px; padding:5px 10px; border-radius:8px;">${ws.zoneBTitle || 'ZONE B: 3D TOY -> 2D CARD'}</div>
+              <div class="editable-ws-text" contenteditable="true" onblur="updateWsField('zoneBTitle', this)" style="background:#ea580c; color:#fff; font-weight:900; font-size:12.5px; padding:5px 10px; border-radius:8px;">${escapeHtmlAttr(ws.zoneBTitle || 'ZONE B: 3D TOY -> 2D CARD')}</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px;">
-                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:7px; border-color:#ea580c;">${renderArt(c, i + 3, 66)}<div style="font-size:11px; font-weight:900;">${c.label}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:18px 7px 7px; border-color:#ea580c;">${renderArt(c, i + 3, 66)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'label', this)" style="font-size:11px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
           </div>
           <div style="border:2px solid #7c3aed; background:#faf5ff; border-radius:12px; padding:8px 12px; font-size:12px; font-weight:800; color:#5b21b6; text-align:center; margin-top:8px;">
-            ✨ JASPER JOINT-ATTENTION SURPRISE: ${ws.jointAttentionPrompt || 'Place a toy in the wrong zone & wait 5–8s for eye contact & laugh!'}
+            ✨ JASPER JOINT-ATTENTION SURPRISE: <span class="editable-ws-text" contenteditable="true" onblur="updateWsField('jointAttentionPrompt', this)">${escapeHtmlAttr(ws.jointAttentionPrompt || 'Place a toy in the wrong zone & wait 5–8s for eye contact & laugh!')}</span>
           </div>
         `;
       } else if (tpl === "vsd_kitchen") {
         bodyHtml = `
           <div style="border:3px solid #0f172a; border-radius:18px; padding:14px; background:linear-gradient(180deg, #f0f9ff 0%, #fefce8 60%, #f1f5f9 60%);">
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:10px;">
-              ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#2563eb;"><span class="tag-pill tag-blue">${c.cat || 'ON / IN'}</span>${renderArt(c, i, 70)}<div style="font-weight:900; font-size:13px;">"${c.label}"</div><div style="font-size:10.5px; color:#475569;">${c.sub || ''}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
+              ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#2563eb; padding-top:20px;"><span class="tag-pill tag-blue editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'cat', this)">${escapeHtmlAttr(c.cat || 'ON / IN')}</span>${renderArt(c, i, 70)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'label', this)" style="font-weight:900; font-size:13px;">${escapeHtmlAttr(c.label)}</div><div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'sub', this)" style="font-size:10.5px; color:#475569;">${escapeHtmlAttr(c.sub || '')}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
             </div>
             <div style="background:#b45309; color:#fff; font-weight:900; font-size:11px; text-align:center; padding:4px; border-radius:6px; margin-bottom:10px;">
               ▲ ABOVE / ON THE TABLE &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ▼ UNDER THE TABLE
             </div>
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
-              ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#d97706;"><span class="tag-pill tag-aba">${c.cat || 'UNDER'}</span>${renderArt(c, i + 3, 70)}<div style="font-weight:900; font-size:13px;">"${c.label}"</div><div style="font-size:10.5px; color:#475569;">${c.sub || ''}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
+              ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#d97706; padding-top:20px;"><span class="tag-pill tag-aba editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'cat', this)">${escapeHtmlAttr(c.cat || 'UNDER')}</span>${renderArt(c, i + 3, 70)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'label', this)" style="font-weight:900; font-size:13px;">${escapeHtmlAttr(c.label)}</div><div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'sub', this)" style="font-size:10.5px; color:#475569;">${escapeHtmlAttr(c.sub || '')}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
             </div>
           </div>
         `;
@@ -2051,20 +2167,20 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
           <div style="display:grid; grid-template-columns: 155px 1fr; gap:14px;">
             <div style="border:3.5px dashed #2563eb; border-radius:16px; background:#eff6ff; padding:12px; text-align:center; display:flex; flex-direction:column; justify-content:center;">
               ${renderArt({ icon: "🖐️", label: "Helper Hand" }, null, 64)}
-              <div style="font-weight:900; font-size:13.5px; color:#1e3a8a;">HELPER HAND HERE</div>
-              <div style="font-size:10.5px; color:#1d4ed8; margin-top:4px;">Hold paper flat or tape vertically on wall!</div>
+              <div class="editable-ws-text" contenteditable="true" style="font-weight:900; font-size:13.5px; color:#1e3a8a;">HELPER HAND HERE</div>
+              <div class="editable-ws-text" contenteditable="true" style="font-size:10.5px; color:#1d4ed8; margin-top:4px;">Hold paper flat or tape vertically on wall!</div>
             </div>
             <div style="display:flex; flex-direction:column; gap:11px;">
               <div style="border:3px solid #db2777; border-radius:14px; padding:12px 16px; background:#fdf2f8; display:flex; align-items:center; justify-content:space-between;">
                 <div style="display:flex; align-items:center; gap:4px;">${renderArt({ icon: "🚗", label: "Car" }, null, 46)}${renderArt({ icon: "✂️", label: "Scissors" }, null, 38)}</div>
                 <div style="flex:1; border-top:7px dashed #be185d; margin:0 12px; display:flex; justify-content:space-around;">
-                  <span style="background:#fef08a; border:2px solid #ca8a04; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:900; margin-top:-13px;">⛽ PIT STOP 1 (1.5")</span>
-                  <span style="background:#bae6fd; border:2px solid #0284c7; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:900; margin-top:-13px;">🔧 PIT STOP 2 (3.0")</span>
+                  <span class="editable-ws-text" contenteditable="true" style="background:#fef08a; border:2px solid #ca8a04; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:900; margin-top:-13px;">⛽ PIT STOP 1 (1.5")</span>
+                  <span class="editable-ws-text" contenteditable="true" style="background:#bae6fd; border:2px solid #0284c7; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:900; margin-top:-13px;">🔧 PIT STOP 2 (3.0")</span>
                 </div>
-                <span style="background:#dc2626; color:#fff; font-weight:900; padding:6px 12px; border-radius:8px; font-size:12px;">🏠 5" STOP</span>
+                <span class="editable-ws-text" contenteditable="true" style="background:#dc2626; color:#fff; font-weight:900; padding:6px 12px; border-radius:8px; font-size:12px;">🏠 5" STOP</span>
               </div>
               <div style="border:5px solid #1d4ed8; border-radius:14px; height:105px; display:flex; align-items:center; justify-content:center; background:#f8fafc;">
-                <span style="font-size:15px; font-weight:900; color:#93c5fd;">🖍️ COLOR INSIDE THIS 5-INCH BOX (CAP AT 5 TRIALS!)</span>
+                <span class="editable-ws-text" contenteditable="true" style="font-size:15px; font-weight:900; color:#93c5fd;">🖍️ COLOR INSIDE THIS 5-INCH BOX (CAP AT 5 TRIALS!)</span>
               </div>
             </div>
           </div>
@@ -2073,35 +2189,34 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
         bodyHtml = `
           <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:14px; margin-bottom:12px;">
             <div style="border:3px solid #d97706; border-radius:16px; padding:12px; background:#fffbeb; text-align:center;">
-              <div style="font-weight:900; font-size:14px; color:#92400e;">⏱️ 60-SECOND DELAYED REINFORCEMENT WAIT MAT</div>
+              <div class="editable-ws-text" contenteditable="true" style="font-weight:900; font-size:14px; color:#92400e;">⏱️ 60-SECOND DELAYED REINFORCEMENT WAIT MAT</div>
               <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:6px; margin:10px 0;">
                 ${[10,20,30,40,50,60].map(s => `<div style="border:2px solid #d97706; background:#fff; border-radius:8px; padding:8px 2px; font-weight:900;">${s}s<br>⭐</div>`).join("")}
               </div>
             </div>
             <div style="border:3px solid #16a34a; border-radius:16px; padding:12px; background:#f0fdf4; text-align:center;">
-              <div style="font-weight:900; font-size:14px; color:#14532d;">FIRST 5 TRIALS ➔ THEN REWARD</div>
+              <div class="editable-ws-text" contenteditable="true" style="font-weight:900; font-size:14px; color:#14532d;">FIRST 5 TRIALS ➔ THEN REWARD</div>
               <div style="display:flex; justify-content:center; gap:8px; margin:8px 0;">
                 ${["🦖","🚗","⚽","🎵"].map(ic => renderArt({ icon: ic }, null, 44)).join("")}
               </div>
             </div>
           </div>
           <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
-            <div class="ws-live-card" style="border-color:#16a34a;">${renderArt({ icon: "📦", label: "Open Box" }, null, 52)}<strong>"OPEN BOX"</strong>${makeDots(2)}</div>
-            <div class="ws-live-card" style="border-color:#d97706;">${renderArt({ icon: "🙋‍♂️", label: "Help Please" }, null, 52)}<strong>"HELP PLEASE"</strong>${makeDots(2)}</div>
-            <div class="ws-live-card" style="border-color:#dc2626;">${renderArt({ icon: "🛑", label: "Stop" }, null, 52)}<strong>"STOP"</strong>${makeDots(1)}</div>
-            <div class="ws-live-card" style="border-color:#7c3aed;">${renderArt({ icon: "⏸️", label: "Break Please" }, null, 52)}<strong>"BREAK PLEASE"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#16a34a;">${renderArt({ icon: "📦", label: "Open Box" }, null, 52)}<strong class="editable-ws-text" contenteditable="true">"OPEN BOX"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#d97706;">${renderArt({ icon: "🙋‍♂️", label: "Help Please" }, null, 52)}<strong class="editable-ws-text" contenteditable="true">"HELP PLEASE"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#dc2626;">${renderArt({ icon: "🛑", label: "Stop" }, null, 52)}<strong class="editable-ws-text" contenteditable="true">"STOP"</strong>${makeDots(1)}</div>
+            <div class="ws-live-card" style="border-color:#7c3aed;">${renderArt({ icon: "⏸️", label: "Break Please" }, null, 52)}<strong class="editable-ws-text" contenteditable="true">"BREAK PLEASE"</strong>${makeDots(2)}</div>
           </div>
         `;
       } else {
         bodyHtml = `
           <div class="ws-live-grid ${cols}">
             ${cards.map((c, i) => `
-              <div class="ws-live-card">
-                <div style="position:absolute; top:4px; right:8px; font-size:10px; color:#94a3b8;">✂</div>
-                <div style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase;">${c.cat || 'Target'}</div>
+              <div class="ws-live-card" style="padding-top:22px;">
+                <div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'cat', this)" style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase;">${escapeHtmlAttr(c.cat || 'Target')}</div>
                 ${renderArt(c, i, 78)}
-                <div style="font-size:14px; font-weight:900; color:#0f172a;">${c.label}</div>
-                <div style="font-size:10.5px; color:#475569; margin:2px 0;">${c.sub || ''}</div>
+                <div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'label', this)" style="font-size:14px; font-weight:900; color:#0f172a;">${escapeHtmlAttr(c.label)}</div>
+                <div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'sub', this)" style="font-size:10.5px; color:#475569; margin:2px 0;">${escapeHtmlAttr(c.sub || '')}</div>
                 ${makeDots(c.wordCount || 2)}
                 <div style="width:100%; border-top:1px solid #e2e8f0; margin-top:5px; padding-top:3px; font-size:10px; font-weight:800; color:#1d4ed8;">☐ Rec &nbsp;&nbsp; ☐ Exp</div>
               </div>
@@ -2118,17 +2233,23 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
 
       canvas.innerHTML = `
         <div>
+          <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#eff6ff; border:1px dashed #93c5fd; border-radius:10px; padding:6px 10px; margin-bottom:10px; font-size:11.5px; color:#1e40af; font-weight:700;">
+            <span>✏️ <strong>Click any text on the worksheet below to edit directly!</strong> (Tap 😀 to change picture · 📷 to upload real photo · 🗑️ to remove card)</span>
+            <button type="button" onclick="addStudioCard()" style="border:1px solid #2563eb; background:#fff; color:#1d4ed8; font-weight:800; font-size:11px; padding:3px 9px; border-radius:8px; cursor:pointer;">➕ Add Card</button>
+          </div>
           <div class="ws-live-header">
             <div>
-              <span class="tag-pill tag-teal">${ws.subtitleTag || 'TEAM VeGu · CUSTOM WORKSHEET'}</span>
-              <h2 style="font-size:18.5px; font-weight:900; margin-top:3px;">${ws.title}</h2>
-              ${ws.sensoryPrime ? `<div style="font-size:11px; color:#0f766e; font-weight:700; margin-top:2px;">🧠 Sensory Prime: ${ws.sensoryPrime}</div>` : ''}
+              <span class="tag-pill tag-teal editable-ws-text" contenteditable="true" onblur="updateWsField('subtitleTag', this)">${escapeHtmlAttr(ws.subtitleTag || 'TEAM VeGu · CUSTOM WORKSHEET')}</span>
+              <h2 class="editable-ws-text" contenteditable="true" onblur="updateWsField('title', this)" style="font-size:18.5px; font-weight:900; margin-top:3px;">${escapeHtmlAttr(ws.title)}</h2>
+              <div style="font-size:11px; color:#0f766e; font-weight:700; margin-top:2px;">🧠 Sensory Prime: <span class="editable-ws-text" contenteditable="true" onblur="updateWsField('sensoryPrime', this)">${escapeHtmlAttr(ws.sensoryPrime || '2-3 mins trampoline jumps or heavy push/pull + chewy check')}</span></div>
             </div>
-            <div style="text-align:right; font-size:11.5px; font-weight:800; color:#0b4f9e; max-width:320px;">
-              🗣️ Script: "${ws.adultScript}"
+            <div style="text-align:right; font-size:11.5px; font-weight:800; color:#0b4f9e; max-width:340px;">
+              🗣️ Script: "<span class="editable-ws-text" contenteditable="true" onblur="updateWsField('adultScript', this)">${escapeHtmlAttr(ws.adultScript)}</span>"
             </div>
           </div>
-          ${ws.whyItHelpsVeGu ? `<div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:6px 12px; font-size:11px; color:#134e4a; font-weight:700; margin-bottom:10px;">💡 Clinical Rationale: ${ws.whyItHelpsVeGu}</div>` : ''}
+          <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:6px 12px; font-size:11px; color:#134e4a; font-weight:700; margin-bottom:10px;">
+            💡 Clinical Rationale: <span class="editable-ws-text" contenteditable="true" onblur="updateWsField('whyItHelpsVeGu', this)">${escapeHtmlAttr(ws.whyItHelpsVeGu || 'Bridges VeGu\'s visual & 3D strengths with an 8-second silent wait and 5-trial cap.')}</span>
+          </div>
           ${bodyHtml}
         </div>
         <div class="ws-live-footer">${tokenHtml}</div>
