@@ -395,6 +395,48 @@
     .role-lens-banner.parent-lens { background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%); }
     .role-lens-banner.aba-lens { background: linear-gradient(135deg, #1e3a8a 0%, #6d28d9 100%); }
 
+    /* NOTIFICATION BELL, DRAWER, MODALS & COLLABORATION */
+    .notif-bell-wrap { position: relative; }
+    .notif-badge-count {
+      position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px;
+      border-radius: 99px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 900;
+      display: none; align-items: center; justify-content: center; padding: 0 5px;
+      box-shadow: 0 2px 6px rgba(239,68,68,0.5); border: 2px solid #0f172a;
+    }
+    .notif-drawer {
+      position: fixed; top: 68px; right: 20px; width: 370px; max-width: calc(100vw - 24px);
+      max-height: 76vh; overflow-y: auto; background: #fff; border: 2px solid #cbd5e1;
+      border-radius: 18px; box-shadow: 0 20px 45px rgba(15,23,42,0.28); z-index: 950;
+      padding: 14px; display: none;
+    }
+    .notif-drawer.open { display: block; }
+    .notif-item {
+      border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+      background: #fff; cursor: pointer; transition: 0.15s;
+    }
+    .notif-item.unread { border-left: 4px solid #2563eb; background: #eff6ff; }
+    .notif-item:hover { border-color: #2563eb; }
+    .whats-new-banner {
+      background: linear-gradient(90deg, #fef9c3 0%, #fffbeb 100%);
+      border: 2px solid #f59e0b; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .assigned-item-row {
+      border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 10px 13px; background: #fff;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .assigned-item-row.status-done { background: #f0fdf4; border-color: #86efac; opacity: 0.85; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px);
+      z-index: 1200; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 20px; max-width: 560px; width: 100%; max-height: 88vh;
+      overflow-y: auto; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+
     #printPackHost { display: none; }
 
     table.clean-table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -502,6 +544,12 @@
           <span>👤</span>
           <select id="activePersonSelect" onchange="updateActivePerson(this.value)"></select>
         </div>
+        <div class="notif-bell-wrap">
+          <button type="button" class="control-pill" onclick="toggleNotifDrawer()" title="Notifications & Alert Preferences" style="background:rgba(255,255,255,0.2);">
+            <span>🔔</span>
+            <span class="notif-badge-count" id="notifUnreadBadge">0</span>
+          </button>
+        </div>
         <button class="control-pill" onclick="syncFromCloud(true)" id="syncStatusPill">
           <span id="syncIndicatorText">🟢 Saved</span>
         </button>
@@ -541,8 +589,26 @@
 
     <!-- ================= TAB 1: TODAY'S FOCUS & 5-TRIAL LOGGER ================= -->
     <section class="view-panel active" id="panel-today">
+      <!-- WHAT'S NEW ON OPEN ALERT BANNER (Shows unread assigned worksheets, goals, milestones) -->
+      <div id="whatsNewAlertBanner" class="whats-new-banner no-print"></div>
+
       <!-- Role-Aware Smart Lens Banner (Parent Home Coach vs BCBA/RBT Clinical Command Bar) -->
       <div id="roleSmartLensBanner" class="role-lens-banner parent-lens"></div>
+
+      <!-- SHARED ASSIGNED WORKSHEETS & GOALS INBOX (Parents <-> ABA Team Collaboration) -->
+      <div class="card-box no-print" id="assignedToYouCard" style="border:2px solid #7c3aed; background:linear-gradient(180deg, #faf5ff 0%, #fff 45%); padding:14px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <span class="tag-pill tag-purple">🤝 SHARED COLLABORATION QUEUE · PARENTS ↔ ABA TEAM</span>
+            <h3 style="font-size:16.5px; font-weight:900; margin-top:3px;" id="assignedQueueTitle">📥 Assigned Worksheets &amp; Action Items</h3>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="openNotifySettingsModal()">🔔 Alert Settings</button>
+            <button type="button" class="btn-outline" style="padding:5px 10px; font-size:11.5px; border-color:#0f766e; color:#0f766e;" onclick="copyWeeklyCareTeamDigest()">📄 Copy Weekly Digest</button>
+          </div>
+        </div>
+        <div id="assignedQueueList"></div>
+      </div>
 
       <!-- SCERTS Sensory-Arousal Real-Time Matcher -->
       <div class="card-box" id="scertsMatcherCard" style="padding:13px 16px;">
@@ -695,20 +761,24 @@
         </div>
       </div>
 
-      <!-- LIVE IEP, ABA, SPEECH & OT GOAL MASTERY TRACKER BOARD -->
+      <!-- LIVE IEP, NON-IEP, ABA, SPEECH & OT GOAL MASTERY TRACKER BOARD -->
       <div class="card-box" id="iepGoalMasteryBoardCard" style="margin-top:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
           <div>
-            <span class="tag-pill tag-purple">LIVE IEP &amp; CLINICAL GOAL MASTERY BOARD</span>
-            <h3 style="font-size:18px; font-weight:900; margin-top:3px;">🎯 How VeGu’s IEP, ABA, Speech &amp; OT Goals Are Progressing</h3>
-            <p style="font-size:12px; color:var(--muted);">Auto-updates whenever a Parent or RBT logs a paper worksheet score or 5-trial session. Tap <strong>✨ Build Sheet</strong> on any goal to generate a custom weekly/monthly pack!</p>
+            <span class="tag-pill tag-purple">LIVE IEP &amp; NON-IEP GOAL MASTERY BOARD</span>
+            <h3 style="font-size:18px; font-weight:900; margin-top:3px;">🎯 How VeGu’s IEP &amp; Home/Clinic Goals Are Progressing</h3>
+            <p style="font-size:12px; color:var(--muted);">Supports both <strong>IEP Goals</strong> and <strong>Non-IEP / Home / Life-Skill Goals</strong>. Assign goals to Parents, ABA, or Both — everyone sees updates &amp; gets notified!</p>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="goalFilterChips">
-            <button type="button" class="phase-chip active" onclick="filterGoalBoard('all', this)">All 9 Goals</button>
-            <button type="button" class="phase-chip" onclick="filterGoalBoard('Speech', this)">🗣️ IEP Speech</button>
-            <button type="button" class="phase-chip" onclick="filterGoalBoard('ABA', this)">🧩 ABA</button>
-            <button type="button" class="phase-chip" onclick="filterGoalBoard('OT / Fine Motor', this)">✏️ IEP OT</button>
-            <button type="button" class="phase-chip" onclick="filterGoalBoard('IEP Goal', this)">📋 Self-Help / ADL</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-primary edit-only" style="padding:6px 12px; font-size:11.5px; background:#7c3aed;" onclick="openCustomGoalModal()">➕ Add IEP or Non-IEP Goal</button>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;" id="goalFilterChips">
+              <button type="button" class="phase-chip active" onclick="filterGoalBoard('all', this)">All Goals</button>
+              <button type="button" class="phase-chip" onclick="filterGoalBoard('iep_only', this)">📋 IEP Only</button>
+              <button type="button" class="phase-chip" onclick="filterGoalBoard('non_iep', this)">🌟 Non-IEP / Home</button>
+              <button type="button" class="phase-chip" onclick="filterGoalBoard('Speech', this)">🗣️ Speech</button>
+              <button type="button" class="phase-chip" onclick="filterGoalBoard('ABA', this)">🧩 ABA</button>
+              <button type="button" class="phase-chip" onclick="filterGoalBoard('OT / Fine Motor', this)">✏️ OT</button>
+            </div>
           </div>
         </div>
         <div class="goal-mastery-grid" id="iepGoalMasteryGrid"></div>
@@ -900,6 +970,28 @@
             </button>
           </div>
 
+          <!-- ASSIGN WORKSHEET / PACK TO PARENTS OR ABA TEAM -->
+          <div class="edit-only" style="background:#faf5ff; border:2px solid #d8b4fe; border-radius:14px; padding:10px 11px; margin:10px 0;">
+            <div style="font-size:11px; font-weight:900; color:#6d28d9; text-transform:uppercase;">📌 Assign Worksheet / Pack to Team</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin:6px 0;">
+              <select id="assignToRoleSelect" class="form-input" style="padding:5px 7px; font-size:11px;">
+                <option value="parents">👨‍👩‍👦 Parents (VaGu &amp; ShGu)</option>
+                <option value="aba">🧩 ABA Team (StMa &amp; RBTs)</option>
+                <option value="both" selected>🤝 Both Parents &amp; ABA</option>
+              </select>
+              <select id="assignWindowSelect" class="form-input" style="padding:5px 7px; font-size:11px;">
+                <option value="Tonight / Tomorrow">Tonight / Tomorrow</option>
+                <option value="This Week" selected>This Week</option>
+                <option value="Next 2 Weeks">Next 2 Weeks</option>
+                <option value="This Month">This Month</option>
+              </select>
+            </div>
+            <input type="text" id="assignNoteInput" class="form-input" style="padding:6px 8px; font-size:11.5px; margin-bottom:7px;" placeholder="Note for team (e.g., 'Try Sheet 1 after dinner — 5 trials max!')..." />
+            <button type="button" class="btn-primary" style="width:100%; justify-content:center; background:#7c3aed; font-size:12px; padding:7px;" onclick="assignCurrentWorksheetToTeam()">
+              📌 Assign &amp; Notify Selected Team
+            </button>
+          </div>
+
           <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
             <button class="btn-primary edit-only" style="width:100%; justify-content:center; background:#16a34a;" onclick="saveCurrentWorksheetToHistory(false)">
               💾 Save Worksheet to Team History
@@ -913,8 +1005,21 @@
           </div>
         </div>
 
-        <!-- Live Printable Canvas -->
-        <div class="printable-canvas" id="studioLiveCanvas"></div>
+        <!-- Live Printable Canvas + Inline Team Comments -->
+        <div>
+          <div class="printable-canvas" id="studioLiveCanvas"></div>
+          <div class="card-box no-print" style="margin-top:12px; padding:13px 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="font-size:14px; font-weight:900; color:#0f172a;">💬 Team Comments on This Worksheet (What Worked / Tweaks)</h4>
+              <span style="font-size:11px; color:var(--muted); font-weight:700;" id="wsCommentsCountLabel">0 comments</span>
+            </div>
+            <div class="edit-only" style="display:flex; gap:8px; margin-bottom:9px;">
+              <input type="text" id="wsCommentInput" class="form-input" style="flex:1; padding:7px 11px; font-size:12px;" placeholder="e.g., 'VeGu loved the dino card! Swapped car photo to his yellow truck.'" onkeydown="if(event.key==='Enter') postWorksheetComment()" />
+              <button type="button" class="btn-primary" style="padding:7px 13px; font-size:12px;" onclick="postWorksheetComment()">Post &amp; Alert</button>
+            </div>
+            <div id="wsCommentsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Saved AI & Custom Worksheet History Library -->
@@ -1210,6 +1315,133 @@
 
   <div class="toast-msg" id="toastMsg">Saved!</div>
   <div id="printPackHost"></div>
+
+  <!-- NOTIFICATION BELL DROPDOWN DRAWER -->
+  <div class="notif-drawer no-print" id="notifDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;">
+      <strong style="font-size:14.5px; color:#0f172a;">🔔 Team Notifications</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-outline" style="padding:3px 8px; font-size:11px;" onclick="markAllNotificationsRead()">✓ Mark All Read</button>
+        <button type="button" class="btn-outline" style="padding:3px 8px; font-size:11px;" onclick="openNotifySettingsModal()">⚙️</button>
+      </div>
+    </div>
+    <div id="notifDrawerList"></div>
+  </div>
+
+  <!-- MODAL 1: ADD CUSTOM GOAL (IEP OR NON-IEP / HOME / LIFE SKILL) -->
+  <div class="modal-backdrop no-print" id="customGoalModal" onclick="if(event.target===this) closeModal('customGoalModal')">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <span class="tag-pill tag-purple">IEP OR NON-IEP GOAL BUILDER</span>
+          <h3 style="font-size:18px; font-weight:900; margin-top:3px;">➕ Add &amp; Assign a New Goal for VeGu</h3>
+        </div>
+        <button type="button" class="btn-outline" style="padding:4px 9px;" onclick="closeModal('customGoalModal')">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Goal Classification</label>
+          <select id="newGoalIsIepSelect" class="form-input">
+            <option value="non_iep" selected>🌟 Non-IEP / Home / Life Skill / Clinic</option>
+            <option value="iep">📋 Official IEP Goal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Domain</label>
+          <select id="newGoalDomainSelect" class="form-input">
+            <option value="Home / Life Skill">🏡 Home / Life Skill</option>
+            <option value="ABA">🧩 ABA Target</option>
+            <option value="Speech">🗣️ Speech / Language</option>
+            <option value="OT / Fine Motor">✏️ OT / Fine Motor</option>
+            <option value="Social / Play">🤝 Social / Peer Play</option>
+            <option value="IEP Goal">📋 IEP Goal</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Goal Name (Short &amp; Clear)</label>
+        <input type="text" id="newGoalNameInput" class="form-input" placeholder="e.g., Put on Velcro shoes independently / Say 'Hi' to peers / Wait calmly at dinner" />
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Assigned To</label>
+          <select id="newGoalAssignSelect" class="form-input">
+            <option value="both" selected>🤝 Both Parents &amp; ABA</option>
+            <option value="parents">👨‍👩‍👦 Parents (Home)</option>
+            <option value="aba">🧩 ABA Team (Clinic)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Baseline %</label>
+          <input type="number" id="newGoalBaselineInput" class="form-input" value="20" min="0" max="100" />
+        </div>
+        <div class="form-group">
+          <label>Target %</label>
+          <input type="number" id="newGoalTargetInput" class="form-input" value="80" min="10" max="100" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>How Parents &amp; RBTs Should Practice (Tip / Method)</label>
+        <input type="text" id="newGoalTipInput" class="form-input" placeholder="e.g., Use First-Then board + 3-word cue + 8s silent wait + celebrate!" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn-outline" onclick="closeModal('customGoalModal')">Cancel</button>
+        <button type="button" class="btn-primary" style="background:#7c3aed;" onclick="saveNewCustomGoal()">✅ Create, Assign &amp; Notify Team</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PER-ROLE NOTIFICATION PREFERENCES -->
+  <div class="modal-backdrop no-print" id="notifySettingsModal" onclick="if(event.target===this) closeModal('notifySettingsModal')">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <span class="tag-pill tag-blue">NOTIFICATION PREFERENCES</span>
+          <h3 style="font-size:18px; font-weight:900; margin-top:3px;">🔔 How Should You Receive Team Alerts?</h3>
+          <p style="font-size:12px; color:var(--muted);" id="notifySettingsRoleSub">Settings saved for your current role.</p>
+        </div>
+        <button type="button" class="btn-outline" style="padding:4px 9px;" onclick="closeModal('notifySettingsModal')">✕</button>
+      </div>
+      <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-size:11.5px; font-weight:900; color:#0f766e; text-transform:uppercase; margin-bottom:8px;">📡 Delivery Channels</div>
+        <label style="display:flex; align-items:center; gap:9px; font-size:13px; margin-bottom:7px; cursor:pointer;">
+          <input type="checkbox" id="prefBannerOnOpen" /> <strong>✨ Show "New Alert" Banner on Open</strong> (pops up when you log in)
+        </label>
+        <label style="display:flex; align-items:center; gap:9px; font-size:13px; margin-bottom:7px; cursor:pointer;">
+          <input type="checkbox" id="prefInAppBell" /> <strong>🔔 In-App Bell Badge &amp; Drawer</strong>
+        </label>
+        <label style="display:flex; align-items:center; gap:9px; font-size:13px; margin-bottom:7px; cursor:pointer;">
+          <input type="checkbox" id="prefEmail" /> <strong>📧 Email Alert</strong> (uses Team Emails / Resend or Mailto)
+        </label>
+        <label style="display:flex; align-items:center; gap:9px; font-size:13px; margin-bottom:7px; cursor:pointer;">
+          <input type="checkbox" id="prefBrowserPush" /> <strong>💻 Browser Desktop Notification</strong>
+          <button type="button" class="btn-outline" style="padding:2px 8px; font-size:10.5px; margin-left:auto;" onclick="requestBrowserNotifPermission()">Enable Browser Permission</button>
+        </label>
+        <label style="display:flex; align-items:center; gap:9px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="prefWebhook" /> <strong>🔗 Slack / Google Chat / Zapier Webhook</strong>
+        </label>
+      </div>
+      <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-size:11.5px; font-weight:900; color:#6d28d9; text-transform:uppercase; margin-bottom:8px;">🎯 Alert Triggers</div>
+        <label style="display:flex; align-items:center; gap:9px; font-size:12.5px; margin-bottom:6px; cursor:pointer;">
+          <input type="checkbox" id="prefTrigWorksheet" /> 📌 New Worksheet or Pack Assigned to Me
+        </label>
+        <label style="display:flex; align-items:center; gap:9px; font-size:12.5px; margin-bottom:6px; cursor:pointer;">
+          <input type="checkbox" id="prefTrigGoal" /> 🎯 New IEP or Non-IEP Goal Assigned to Me
+        </label>
+        <label style="display:flex; align-items:center; gap:9px; font-size:12.5px; margin-bottom:6px; cursor:pointer;">
+          <input type="checkbox" id="prefTrigMilestone" /> 🎉 VeGu Hits Mastery Milestone (≥ 80% Indep!)
+        </label>
+        <label style="display:flex; align-items:center; gap:9px; font-size:12.5px; cursor:pointer;">
+          <input type="checkbox" id="prefTrigComment" /> 💬 New Team Comment or Behavior Handoff Note
+        </label>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-outline" onclick="closeModal('notifySettingsModal')">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveMyNotifyPrefs()">💾 Save My Alert Settings</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Optional local offline config (listed in .gitignore so keys are NEVER pushed to GitHub) -->
   <script src="local-config.js" onerror="/* optional local offline config */"></script>
@@ -1621,6 +1853,57 @@
       }
     ];
 
+    const DEFAULT_CUSTOM_GOALS = [
+      {
+        id: "HOME-01", isIep: false, domain: "Home / Life Skill", assignedTo: "both",
+        shortName: "Dinner & Snack Transition Without Tantrums",
+        title: "Non-IEP Home Goal: Transition calmly to meals/snacks using 60s Wait Mat + 'Open / More'",
+        baselinePct: 60, targetPct: 90, recommendedTemplate: "wait_fct",
+        masteryCriteria: "≥ 4/5 calm meal transitions with 0 tangible-denial tantrums",
+        provenMethod: "Show 60s Visual Star Wait Mat 1 min before transition + FCT 'Open' / 'Break'",
+        parentPlainTip: "Give a 1-minute countdown with the Star Wait Mat before closing preferred toys for dinner.",
+        rbtProtocolTip: "Mirror parent mealtime cue during clinic lunch (prevents 11/25 MaGa lunch trigger).",
+        defaultPrompt: "Create a First-Then & 60s Wait Mat visual board for smooth mealtime and snack transitions with Open, More, Help, and All Done cards"
+      },
+      {
+        id: "HOME-02", isIep: false, domain: "Social / Play", assignedTo: "parents",
+        shortName: "Turn-Taking & Greeting Peers ('My Turn / Hi!')",
+        title: "Non-IEP Social Goal: Take 2–3 playful turns rolling a car or saying 'Hi' to family/peers",
+        baselinePct: 50, targetPct: 80, recommendedTemplate: "jasper_map",
+        masteryCriteria: "≥ 4/5 joyful back-and-forth play turns with shared eye contact",
+        provenMethod: "JASPER back-and-forth car rolling + melodic 'Ready, set, GO!' pause",
+        parentPlainTip: "Hold the yellow car for 3 seconds with a big smile until VeGu looks at your eyes or says 'Go!'",
+        rbtProtocolTip: "Pair peer or RBT turn-taking with VeGu's 100% mastered 'Roll Car' and 'Kick Ball' actions.",
+        defaultPrompt: "Create a playful Turn-Taking & Peer Greeting worksheet featuring Roll Car, Kick Ball, My Turn, Your Turn, Hi Friend, and High Five with print dots"
+      }
+    ];
+
+    const DEFAULT_NOTIFY_PREFS = {
+      admin: { bannerOnOpen: true, inAppBell: true, email: true, browserPush: false, webhook: true, trigWorksheet: true, trigGoal: true, trigMilestone: true, trigComment: true },
+      aba: { bannerOnOpen: true, inAppBell: true, email: true, browserPush: false, webhook: true, trigWorksheet: true, trigGoal: true, trigMilestone: true, trigComment: true },
+      clinic: { bannerOnOpen: true, inAppBell: true, email: true, browserPush: false, webhook: false, trigWorksheet: true, trigGoal: true, trigMilestone: true, trigComment: true },
+      viewer: { bannerOnOpen: true, inAppBell: true, email: false, browserPush: false, webhook: false, trigWorksheet: false, trigGoal: false, trigMilestone: true, trigComment: false }
+    };
+
+    const DEFAULT_ASSIGNMENTS = [
+      {
+        id: "asg-1", kind: "worksheet", title: "VeGu NLA Mitigable Gestalt & 3D Toy Play Board",
+        goalId: "IEP-SP-02", assignedBy: "StMa (BCBA)", assignedTo: "both", window: "This Week",
+        note: "Try 1 quick 5-trial play round before dinner using the Green/Blue print dots!",
+        status: "open", createdAt: "12/03/2026",
+        wsSnapshot: JSON.parse(JSON.stringify(DEFAULT_WORKSHEET))
+      }
+    ];
+
+    const DEFAULT_NOTIFICATIONS = [
+      {
+        id: "ntf-1", targetRole: "all", type: "worksheet",
+        title: "📌 New Worksheet Assigned: NLA Mitigable Gestalt Board",
+        body: "Assigned by StMa (BCBA) for This Week · Tap to open, print, or log T1–T5 scores!",
+        date: "12/03/2026", actionTab: "studio", refId: "asg-1", readBy: []
+      }
+    ];
+
     // ==================== APP STATE ====================
     let appState = {
       curriculumMode: "research",
@@ -1633,6 +1916,10 @@
       currentSeries: [JSON.parse(JSON.stringify(DEFAULT_WORKSHEET))],
       activeSeriesIdx: 0,
       savedWorksheets: [JSON.parse(JSON.stringify(DEFAULT_WORKSHEET))],
+      customGoals: JSON.parse(JSON.stringify(DEFAULT_CUSTOM_GOALS)),
+      assignments: JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS)),
+      notifications: JSON.parse(JSON.stringify(DEFAULT_NOTIFICATIONS)),
+      notifyPrefsByRole: JSON.parse(JSON.stringify(DEFAULT_NOTIFY_PREFS)),
       sessionHistory: JSON.parse(JSON.stringify(DEFAULT_SESSION_HISTORY)),
       messages: JSON.parse(JSON.stringify(DEFAULT_MESSAGES)),
       phrases: JSON.parse(JSON.stringify(DEFAULT_PHRASES)),
@@ -1654,6 +1941,10 @@
       if (saved) {
         try { appState = Object.assign(appState, JSON.parse(saved)); } catch (e) {}
       }
+      if (!Array.isArray(appState.customGoals)) appState.customGoals = JSON.parse(JSON.stringify(DEFAULT_CUSTOM_GOALS));
+      if (!Array.isArray(appState.assignments)) appState.assignments = JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS));
+      if (!Array.isArray(appState.notifications)) appState.notifications = JSON.parse(JSON.stringify(DEFAULT_NOTIFICATIONS));
+      if (!appState.notifyPrefsByRole) appState.notifyPrefsByRole = JSON.parse(JSON.stringify(DEFAULT_NOTIFY_PREFS));
       renderLoginQuickPills();
       const savedSession = sessionStorage.getItem("team_vegu_logged_user");
       if (savedSession) {
@@ -1756,11 +2047,14 @@
       populateGoalSelectors();
       setCurriculumMode(appState.curriculumMode || "research", false);
       renderRoleSmartLens();
+      renderNotificationsUI();
+      renderAssignedQueue();
       renderTodayFocus();
       renderIepGoalMasteryBoard();
       renderSeriesNav();
       renderStudioControlsFromCurrentWs();
       renderStudioWorksheet();
+      renderWorksheetComments();
       renderSheetPaperTracker();
       renderSavedWorksheetsHistory();
       renderMessagesAndHistory();
@@ -1870,7 +2164,7 @@
       const track = document.getElementById("logTrackSelect").value;
       const goalSel = document.getElementById("logGoalSelect");
       const goalId = goalSel ? goalSel.value : "";
-      const goalObj = IEP_GOALS_BANK.find(g => g.id === goalId);
+      const goalObj = getAllGoals().find(g => g.id === goalId);
       const indep = appState.todayTrials.filter(t => t === "I").length;
       const pct = indep * 20;
       const note = document.getElementById("todaySessionNoteInput").value.trim();
@@ -1918,6 +2212,16 @@
 
       if (notify) {
         await triggerNotification(`${goalObj ? goalObj.id + ' ' : ''}${track} Session (${pct}% Indep)`, entry.note + `\nTrials: ${entry.trials.join(', ')}`, "Session Log");
+      }
+      if (pct >= 80) {
+        pushTeamNotification({
+          targetRole: "all",
+          type: "milestone",
+          title: `🎉 Milestone Win! ${pct}% Indep on ${goalObj ? goalObj.id + ' (' + goalObj.shortName + ')' : track}`,
+          body: `Logged by ${activePerson} · Trials: [${entry.trials.join(', ')}]. ${entry.note}`,
+          actionTab: "today",
+          alsoExternal: notify
+        });
       }
     }
 
@@ -1971,20 +2275,529 @@
       showToast("Logged NLA phrase!");
     }
 
-    // ==================== ROLE-AWARE PARENT vs BCBA/RBT SMART LENS & LIVE IEP GOAL MASTERY BOARD ====================
+    // ==================== TEAM COLLABORATION: NOTIFICATIONS, ASSIGNMENTS, CUSTOM GOALS & DIGEST ====================
+    function getAllGoals() {
+      const iepTagged = IEP_GOALS_BANK.map(g => ({ isIep: true, assignedTo: "both", ...g }));
+      const custom = (appState.customGoals || []).map(g => ({ isIep: g.isIep === true, assignedTo: g.assignedTo || "both", ...g }));
+      return [...custom, ...iepTagged];
+    }
+
+    function getMyRoleKey() {
+      return (currentUser && currentUser.roleKey) || "admin";
+    }
+
+    function getRoleNotifyPrefs(roleKey) {
+      const k = roleKey || getMyRoleKey();
+      const base = DEFAULT_NOTIFY_PREFS[k] || DEFAULT_NOTIFY_PREFS.admin;
+      const stored = (appState.notifyPrefsByRole && appState.notifyPrefsByRole[k]) || {};
+      return { ...base, ...stored };
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function toggleNotifDrawer() {
+      const d = document.getElementById("notifDrawer");
+      if (!d) return;
+      d.classList.toggle("open");
+      if (d.classList.contains("open")) renderNotificationsUI();
+    }
+
+    function openNotifySettingsModal() {
+      const d = document.getElementById("notifDrawer");
+      if (d) d.classList.remove("open");
+      const rk = getMyRoleKey();
+      const prefs = getRoleNotifyPrefs(rk);
+      document.getElementById("notifySettingsRoleSub").textContent = `Customizing alert settings for: ${currentUser ? currentUser.roleTitle : 'Parents (Admin)'} (${activePerson})`;
+      document.getElementById("prefBannerOnOpen").checked = !!prefs.bannerOnOpen;
+      document.getElementById("prefInAppBell").checked = !!prefs.inAppBell;
+      document.getElementById("prefEmail").checked = !!prefs.email;
+      document.getElementById("prefBrowserPush").checked = !!prefs.browserPush;
+      document.getElementById("prefWebhook").checked = !!prefs.webhook;
+      document.getElementById("prefTrigWorksheet").checked = !!prefs.trigWorksheet;
+      document.getElementById("prefTrigGoal").checked = !!prefs.trigGoal;
+      document.getElementById("prefTrigMilestone").checked = !!prefs.trigMilestone;
+      document.getElementById("prefTrigComment").checked = !!prefs.trigComment;
+      document.getElementById("notifySettingsModal").classList.add("open");
+    }
+
+    function requestBrowserNotifPermission() {
+      if (!("Notification" in window)) {
+        showToast("Browser desktop notifications are not supported in this browser.");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          document.getElementById("prefBrowserPush").checked = true;
+          showToast("✅ Browser desktop notifications enabled!");
+        } else {
+          showToast("Browser notification permission was not granted.");
+        }
+      });
+    }
+
+    function saveMyNotifyPrefs() {
+      const rk = getMyRoleKey();
+      if (!appState.notifyPrefsByRole) appState.notifyPrefsByRole = {};
+      appState.notifyPrefsByRole[rk] = {
+        bannerOnOpen: document.getElementById("prefBannerOnOpen").checked,
+        inAppBell: document.getElementById("prefInAppBell").checked,
+        email: document.getElementById("prefEmail").checked,
+        browserPush: document.getElementById("prefBrowserPush").checked,
+        webhook: document.getElementById("prefWebhook").checked,
+        trigWorksheet: document.getElementById("prefTrigWorksheet").checked,
+        trigGoal: document.getElementById("prefTrigGoal").checked,
+        trigMilestone: document.getElementById("prefTrigMilestone").checked,
+        trigComment: document.getElementById("prefTrigComment").checked
+      };
+      saveState(true);
+      closeModal("notifySettingsModal");
+      renderNotificationsUI();
+      showToast("🔔 Saved your notification preferences!");
+    }
+
+    function notifMatchesRole(n, rk) {
+      if (!n.targetRole || n.targetRole === "all" || n.targetRole === "both") return true;
+      if (n.targetRole === "parents") return rk === "admin";
+      return n.targetRole === rk;
+    }
+
+    function notifAllowedByTrigger(n, prefs) {
+      if (n.type === "worksheet") return prefs.trigWorksheet !== false;
+      if (n.type === "goal") return prefs.trigGoal !== false;
+      if (n.type === "milestone") return prefs.trigMilestone !== false;
+      if (n.type === "comment") return prefs.trigComment !== false;
+      return true;
+    }
+
+    async function pushTeamNotification({ targetRole = "all", type = "worksheet", title, body, actionTab = "today", refId = "", alsoExternal = true }) {
+      const nowStr = new Date().toLocaleString([], { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const item = {
+        id: "ntf-" + Date.now() + "-" + Math.floor(Math.random() * 100),
+        targetRole,
+        type,
+        title,
+        body,
+        date: nowStr,
+        actionTab,
+        refId,
+        readBy: []
+      };
+      if (!Array.isArray(appState.notifications)) appState.notifications = [];
+      appState.notifications.unshift(item);
+      if (appState.notifications.length > 40) appState.notifications.length = 40;
+      saveState(true);
+      renderNotificationsUI();
+
+      // Check recipient preferences for Desktop Push & Email/Webhook
+      const recipientRoleKeys = targetRole === "parents" ? ["admin"] : (targetRole === "aba" ? ["aba"] : ["admin", "aba"]);
+      const wantsPush = recipientRoleKeys.some(rk => getRoleNotifyPrefs(rk).browserPush && notifAllowedByTrigger(item, getRoleNotifyPrefs(rk)));
+      const wantsExternal = alsoExternal && recipientRoleKeys.some(rk => {
+        const p = getRoleNotifyPrefs(rk);
+        return (p.email || p.webhook) && notifAllowedByTrigger(item, p);
+      });
+
+      if (wantsPush && "Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+      if (wantsExternal) {
+        const hasEmailOrHook = (appState.notifyEmails || "").trim() || (appState.notifyWebhook || "").trim();
+        if (hasEmailOrHook) {
+          await triggerNotification(title, body, type.toUpperCase());
+        }
+      }
+    }
+
+    function renderNotificationsUI() {
+      const rk = getMyRoleKey();
+      const prefs = getRoleNotifyPrefs(rk);
+      const mine = (appState.notifications || []).filter(n => notifMatchesRole(n, rk) && notifAllowedByTrigger(n, prefs));
+      const unread = mine.filter(n => !(n.readBy || []).includes(rk));
+
+      const badge = document.getElementById("notifUnreadBadge");
+      if (badge) {
+        if (prefs.inAppBell && unread.length > 0) {
+          badge.style.display = "inline-flex";
+          badge.textContent = unread.length > 9 ? "9+" : String(unread.length);
+        } else {
+          badge.style.display = "none";
+        }
+      }
+
+      const drawerList = document.getElementById("notifDrawerList");
+      if (drawerList) {
+        drawerList.innerHTML = mine.length === 0
+          ? `<div style="font-size:12px; color:var(--muted); text-align:center; padding:18px 8px;">No alerts yet! When someone assigns a worksheet, goal, or logs a win, it shows up here.</div>`
+          : mine.map(n => {
+              const isUnread = !(n.readBy || []).includes(rk);
+              return `
+                <div class="notif-item ${isUnread ? 'unread' : ''}" onclick="openNotificationItem('${n.id}')">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <strong style="font-size:12.5px; color:#0f172a;">${n.title}</strong>
+                    <span style="font-size:10px; color:var(--muted); white-space:nowrap;">${n.date}</span>
+                  </div>
+                  <div style="font-size:11.5px; color:#334155; margin-top:3px;">${n.body}</div>
+                </div>
+              `;
+            }).join("");
+      }
+
+      const banner = document.getElementById("whatsNewAlertBanner");
+      if (banner) {
+        if (prefs.bannerOnOpen && unread.length > 0) {
+          const top = unread[0];
+          banner.style.display = "flex";
+          banner.innerHTML = `
+            <div style="flex:1; min-width:240px;">
+              <div style="font-size:11px; font-weight:900; color:#b45309; text-transform:uppercase;">🔔 ${unread.length} NEW ALERT${unread.length > 1 ? 'S' : ''} FOR ${currentUser ? currentUser.roleTitle.toUpperCase() : 'YOU'}</div>
+              <div style="font-size:14px; font-weight:900; color:#78350f; margin-top:2px;">${top.title}</div>
+              <div style="font-size:12px; color:#92400e;">${top.body}</div>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" style="background:#b45309; padding:6px 12px; font-size:12px;" onclick="openNotificationItem('${top.id}')">👀 View Now</button>
+              <button type="button" class="btn-outline" style="padding:6px 10px; font-size:11.5px;" onclick="markAllNotificationsRead()">✓ Dismiss All</button>
+            </div>
+          `;
+        } else {
+          banner.style.display = "none";
+        }
+      }
+    }
+
+    function openNotificationItem(notifId) {
+      const rk = getMyRoleKey();
+      const item = (appState.notifications || []).find(n => n.id === notifId);
+      if (!item) return;
+      if (!Array.isArray(item.readBy)) item.readBy = [];
+      if (!item.readBy.includes(rk)) item.readBy.push(rk);
+      saveState(false);
+      const d = document.getElementById("notifDrawer");
+      if (d) d.classList.remove("open");
+      renderNotificationsUI();
+      if (item.refId && (appState.assignments || []).some(a => a.id === item.refId)) {
+        openAssignedItem(item.refId);
+        return;
+      }
+      if (item.actionTab) switchTab(item.actionTab);
+    }
+
+    function markAllNotificationsRead() {
+      const rk = getMyRoleKey();
+      (appState.notifications || []).forEach(n => {
+        if (!Array.isArray(n.readBy)) n.readBy = [];
+        if (!n.readBy.includes(rk)) n.readBy.push(rk);
+      });
+      saveState(false);
+      renderNotificationsUI();
+      showToast("✓ All notifications marked as read.");
+    }
+
+    // ==================== CUSTOM GOAL BUILDER (IEP & NON-IEP) ====================
+    function openCustomGoalModal() {
+      document.getElementById("newGoalNameInput").value = "";
+      document.getElementById("newGoalTipInput").value = "";
+      document.getElementById("newGoalBaselineInput").value = "20";
+      document.getElementById("newGoalTargetInput").value = "80";
+      document.getElementById("customGoalModal").classList.add("open");
+    }
+
+    async function saveNewCustomGoal() {
+      if (currentUser && currentUser.permission === "readonly") return;
+      const isIep = document.getElementById("newGoalIsIepSelect").value === "iep";
+      const domain = document.getElementById("newGoalDomainSelect").value;
+      const shortName = document.getElementById("newGoalNameInput").value.trim();
+      const assignedTo = document.getElementById("newGoalAssignSelect").value;
+      const baselinePct = Math.min(100, Math.max(0, parseInt(document.getElementById("newGoalBaselineInput").value, 10) || 20));
+      const targetPct = Math.min(100, Math.max(10, parseInt(document.getElementById("newGoalTargetInput").value, 10) || 80));
+      const tip = document.getElementById("newGoalTipInput").value.trim() || "Use 3–5 word cue + visual card + 8-second silent wait + stop at 5 trials!";
+
+      if (!shortName) {
+        showToast("Please enter a short Goal Name.");
+        return;
+      }
+
+      const prefix = isIep ? "IEP-CUST" : "HOME";
+      const num = (appState.customGoals || []).length + 1;
+      const newGoal = {
+        id: `${prefix}-${String(num).padStart(2, "0")}`,
+        isIep,
+        domain,
+        assignedTo,
+        shortName,
+        title: `${isIep ? 'IEP Goal' : 'Non-IEP Goal'}: ${shortName}`,
+        baselinePct,
+        targetPct,
+        recommendedTemplate: "dtt",
+        masteryCriteria: `≥ ${Math.round(targetPct / 20)}/5 (${targetPct}%) Independent across 2 consecutive sessions`,
+        provenMethod: tip,
+        parentPlainTip: tip,
+        rbtProtocolTip: tip,
+        defaultPrompt: `Create a high-contrast visual practice worksheet for VeGu targeting: ${shortName}. Method: ${tip}`,
+        createdBy: activePerson
+      };
+
+      if (!Array.isArray(appState.customGoals)) appState.customGoals = [];
+      appState.customGoals.unshift(newGoal);
+
+      const asg = {
+        id: "asg-" + Date.now(),
+        kind: "goal",
+        title: `${isIep ? '📋 IEP' : '🌟 Non-IEP'} Goal: ${shortName}`,
+        goalId: newGoal.id,
+        assignedBy: activePerson,
+        assignedTo,
+        window: "Active Goal",
+        note: tip,
+        status: "open",
+        createdAt: new Date().toLocaleDateString()
+      };
+      if (!Array.isArray(appState.assignments)) appState.assignments = [];
+      appState.assignments.unshift(asg);
+
+      closeModal("customGoalModal");
+      saveState(true);
+      populateGoalSelectors();
+      renderIepGoalMasteryBoard();
+      renderAssignedQueue();
+      renderRoleSmartLens();
+
+      await pushTeamNotification({
+        targetRole: assignedTo === "both" ? "all" : assignedTo,
+        type: "goal",
+        title: `🎯 New ${isIep ? 'IEP' : 'Non-IEP'} Goal Assigned: ${shortName}`,
+        body: `Assigned by ${activePerson} to ${assignedTo === 'parents' ? 'Parents' : (assignedTo === 'aba' ? 'ABA Team' : 'Parents & ABA')} · Target ${targetPct}%. ${tip}`,
+        actionTab: "today",
+        refId: asg.id,
+        alsoExternal: true
+      });
+      showToast(`✅ Created & assigned ${newGoal.id} (${shortName})!`);
+    }
+
+    function deleteCustomGoal(goalId) {
+      if (!confirm("Delete this custom goal?")) return;
+      appState.customGoals = (appState.customGoals || []).filter(g => g.id !== goalId);
+      saveState(true);
+      populateGoalSelectors();
+      renderIepGoalMasteryBoard();
+      renderRoleSmartLens();
+      showToast("Removed custom goal.");
+    }
+
+    // ==================== WORKSHEET ASSIGNMENT & SHARED COLLABORATION QUEUE ====================
+    async function assignCurrentWorksheetToTeam() {
+      if (currentUser && currentUser.permission === "readonly") return;
+      const toRole = document.getElementById("assignToRoleSelect").value;
+      const win = document.getElementById("assignWindowSelect").value;
+      const note = document.getElementById("assignNoteInput").value.trim() || "Ready to print & run (cap at 5 trials + log T1–T5 score!).";
+      const list = JSON.parse(JSON.stringify(appState.currentSeries && appState.currentSeries.length ? appState.currentSeries : [appState.currentWorksheet]));
+      const lead = list[0];
+      const nowStr = new Date().toLocaleString([], { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      const asg = {
+        id: "asg-" + Date.now(),
+        kind: "worksheet",
+        title: list.length > 1 ? `${lead.title} (${list.length}-Sheet Pack)` : lead.title,
+        goalId: lead.goalId || "",
+        assignedBy: activePerson,
+        assignedTo: toRole,
+        window: win,
+        note,
+        status: "open",
+        createdAt: nowStr,
+        wsSnapshot: lead,
+        packSheets: list
+      };
+
+      if (!Array.isArray(appState.assignments)) appState.assignments = [];
+      appState.assignments.unshift(asg);
+
+      appState.messages.unshift({
+        id: "m-" + Date.now(),
+        date: nowStr,
+        author: activePerson,
+        to: toRole === "parents" ? "Parents (VaGu & ShGu)" : (toRole === "aba" ? "ABA Team (StMa & RBTs)" : "All Parents & ABA Team"),
+        tag: "New Worksheet",
+        subject: `📌 Assigned Worksheet: ${asg.title} (${win})`,
+        body: `Assigned to: ${toRole.toUpperCase()} · Window: ${win}\nNote: ${note}\nOpen Team VeGu Hub -> Assigned Queue to print or enter T1–T5 scores!`,
+        emailed: true
+      });
+
+      document.getElementById("assignNoteInput").value = "";
+      saveState(true);
+      renderAssignedQueue();
+      renderMessagesAndHistory();
+
+      await pushTeamNotification({
+        targetRole: toRole === "both" ? "all" : toRole,
+        type: "worksheet",
+        title: `📌 Assigned Worksheet (${win}): ${asg.title}`,
+        body: `From ${activePerson}: "${note}" · Tap to view, print, or enter paper score.`,
+        actionTab: "studio",
+        refId: asg.id,
+        alsoExternal: true
+      });
+
+      showToast(`📌 Assigned "${asg.title}" & notified ${toRole === 'parents' ? 'Parents' : (toRole === 'aba' ? 'ABA Team' : 'Parents & ABA')}!`);
+    }
+
+    function renderAssignedQueue() {
+      const box = document.getElementById("assignedQueueList");
+      const titleEl = document.getElementById("assignedQueueTitle");
+      if (!box) return;
+      const rk = getMyRoleKey();
+      const all = appState.assignments || [];
+      const openCount = all.filter(a => a.status !== "done").length;
+      if (titleEl) {
+        titleEl.textContent = `📥 Assigned Worksheets & Shared Goals (${openCount} active · Visible to Parents & ABA)`;
+      }
+      if (all.length === 0) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--muted);">No assigned worksheets or goals yet. Create any worksheet in AI Studio and click <strong>📌 Assign &amp; Notify Selected Team</strong>!</div>`;
+        return;
+      }
+      box.innerHTML = all.slice(0, 6).map(a => {
+        const forMe = a.assignedTo === "both" || (a.assignedTo === "parents" && rk === "admin") || a.assignedTo === rk;
+        const targetLabel = a.assignedTo === "parents" ? "👨‍👩‍👦 Parents" : (a.assignedTo === "aba" ? "🧩 ABA Team" : "🤝 Both");
+        const isDone = a.status === "done";
+        return `
+          <div class="assigned-item-row ${isDone ? 'status-done' : ''}">
+            <div style="flex:1; min-width:220px;">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="tag-pill ${a.kind === 'worksheet' ? 'tag-blue' : 'tag-purple'}" style="font-size:9.5px;">${a.kind === 'worksheet' ? '📄 WORKSHEET' : '🎯 GOAL'}</span>
+                <span class="tag-pill ${forMe ? 'tag-speech' : 'tag-aba'}" style="font-size:9.5px;">To: ${targetLabel} · ${a.window}</span>
+                ${a.goalId ? `<span class="tag-pill tag-teal" style="font-size:9.5px;">${a.goalId}</span>` : ''}
+                ${isDone ? `<span class="tag-pill tag-speech" style="font-size:9.5px;">✅ DONE</span>` : ''}
+              </div>
+              <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin-top:4px;">${a.title}</div>
+              <div style="font-size:11.5px; color:#475569; margin-top:2px;">From <strong>${a.assignedBy}</strong> (${a.createdAt}): "${a.note}"</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" style="padding:5px 10px; font-size:11.5px; background:#0f766e;" onclick="openAssignedItem('${a.id}')">
+                ${a.kind === 'worksheet' ? '📂 Open & Print' : '✨ Build Sheet'}
+              </button>
+              <button type="button" class="btn-outline edit-only" style="padding:5px 9px; font-size:11.5px;" onclick="toggleAssignedDone('${a.id}')">
+                ${isDone ? '↩ Reopen' : '✅ Done'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openAssignedItem(asgId) {
+      const a = (appState.assignments || []).find(x => x.id === asgId);
+      if (!a) return;
+      if (a.kind === "worksheet" && (a.packSheets || a.wsSnapshot)) {
+        const sheets = Array.isArray(a.packSheets) && a.packSheets.length ? JSON.parse(JSON.stringify(a.packSheets)) : [JSON.parse(JSON.stringify(a.wsSnapshot))];
+        appState.currentSeries = sheets;
+        appState.activeSeriesIdx = 0;
+        appState.currentWorksheet = sheets[0];
+        renderSeriesNav();
+        renderStudioControlsFromCurrentWs();
+        renderStudioWorksheet();
+        renderWorksheetComments();
+        renderSheetPaperTracker();
+        switchTab("studio");
+        showToast(`📂 Opened assigned worksheet: ${a.title}`);
+      } else if (a.goalId) {
+        openStudioForGoal(a.goalId);
+      }
+    }
+
+    function toggleAssignedDone(asgId) {
+      if (currentUser && currentUser.permission === "readonly") return;
+      const a = (appState.assignments || []).find(x => x.id === asgId);
+      if (!a) return;
+      a.status = a.status === "done" ? "open" : "done";
+      saveState(true);
+      renderAssignedQueue();
+      showToast(a.status === "done" ? `✅ Marked "${a.title}" complete!` : `Reopened "${a.title}".`);
+    }
+
+    // ==================== WORKSHEET INLINE COMMENTS & WEEKLY CARE-TEAM DIGEST ====================
+    function renderWorksheetComments() {
+      const listEl = document.getElementById("wsCommentsList");
+      const countEl = document.getElementById("wsCommentsCountLabel");
+      if (!listEl) return;
+      const ws = appState.currentWorksheet || DEFAULT_WORKSHEET;
+      const comments = Array.isArray(ws.comments) ? ws.comments : [];
+      if (countEl) countEl.textContent = `${comments.length} comment${comments.length === 1 ? '' : 's'}`;
+      listEl.innerHTML = comments.length === 0
+        ? `<div style="font-size:11.5px; color:var(--muted);">No team comments on this sheet yet. Share what worked for VeGu (e.g., sensory prime, motivator toy, prompt fading)!</div>`
+        : comments.map(c => `
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; font-size:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); font-weight:800;">
+                <span style="color:#0b4f9e;">${c.author}</span>
+                <span>${c.date}</span>
+              </div>
+              <div style="color:#0f172a; margin-top:2px;">${c.text}</div>
+            </div>
+          `).join("");
+    }
+
+    async function postWorksheetComment() {
+      if (currentUser && currentUser.permission === "readonly") return;
+      const inp = document.getElementById("wsCommentInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      const ws = appState.currentWorksheet || DEFAULT_WORKSHEET;
+      if (!Array.isArray(ws.comments)) ws.comments = [];
+      const nowStr = new Date().toLocaleString([], { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      ws.comments.unshift({ author: activePerson, date: nowStr, text });
+      if (appState.currentSeries && appState.currentSeries[appState.activeSeriesIdx]) {
+        appState.currentSeries[appState.activeSeriesIdx].comments = ws.comments;
+      }
+      inp.value = "";
+      saveState(true);
+      renderWorksheetComments();
+      await pushTeamNotification({
+        targetRole: getMyRoleKey() === "admin" ? "aba" : "parents",
+        type: "comment",
+        title: `💬 Worksheet Note from ${activePerson}: ${ws.title}`,
+        body: `"${text}"`,
+        actionTab: "studio",
+        alsoExternal: false
+      });
+      showToast("💬 Posted comment on worksheet & alerted team!");
+    }
+
+    function copyWeeklyCareTeamDigest() {
+      const goals = getAllGoals();
+      const goalLines = goals.map(g => {
+        const st = getGoalProgressStats(g);
+        return `• [${g.id}${g.isIep ? ' · IEP' : ' · Non-IEP'}] ${g.shortName}: ${st.currentPct}% (Target ${g.targetPct}%) ${st.met ? '🌟 MET' : ''}`;
+      }).join("\n");
+      const recentLogs = (appState.sessionHistory || []).slice(0, 5).map(h =>
+        `• ${h.date} (${h.author}) — ${h.goalId || h.track}: ${h.pct}% Indep [${(h.trials || []).join(' ')}] | ${h.note}`
+      ).join("\n");
+      const phrases = (appState.phrases || []).slice(0, 4).map(p => `• ${p.phrase} (${p.stage} · ${p.author})`).join("\n");
+      const openAsg = (appState.assignments || []).filter(a => a.status !== "done").map(a => `• ${a.title} (To: ${a.assignedTo.toUpperCase()} · ${a.window})`).join("\n") || "• All caught up!";
+
+      const digest = `TEAM VeGu — WEEKLY CARE-TEAM DIGEST (${new Date().toLocaleDateString()})\nPrepared by: ${activePerson}\n\n=== 1. IEP & NON-IEP GOAL PROGRESS ===\n${goalLines}\n\n=== 2. RECENT 5-TRIAL SESSIONS ===\n${recentLogs}\n\n=== 3. SPONTANEOUS NLA PHRASES HEARD ===\n${phrases}\n\n=== 4. ACTIVE ASSIGNED WORKSHEETS & GOALS ===\n${openAsg}\n\nShared via Team VeGu Hub`;
+
+      navigator.clipboard.writeText(digest).then(() => {
+        showToast("📄 Copied full Weekly Care-Team Digest to clipboard — ready to paste into email or BCBA/IEP notes!");
+      }).catch(() => {
+        prompt("Copy Weekly Care-Team Digest:", digest);
+      });
+    }
+
+    // ==================== ROLE-AWARE PARENT vs BCBA/RBT SMART LENS & LIVE IEP/NON-IEP GOAL BOARD ====================
     function populateGoalSelectors() {
+      const goals = getAllGoals();
       const aiSel = document.getElementById("aiGoalSelect");
       const logSel = document.getElementById("logGoalSelect");
       if (aiSel) {
         const prev = aiSel.value;
         aiSel.innerHTML = `<option value="">✨ Custom / Freeform Target (Any Topic)</option>` +
-          IEP_GOALS_BANK.map(g => `<option value="${g.id}">[${g.id}] ${g.shortName} (Target ${g.targetPct}%)</option>`).join("");
+          goals.map(g => `<option value="${g.id}">[${g.id}${g.isIep ? '' : ' · Non-IEP'}] ${g.shortName} (Target ${g.targetPct}%)</option>`).join("");
         if (prev) aiSel.value = prev;
       }
       if (logSel) {
         const prev = logSel.value;
-        logSel.innerHTML = `<option value="">🎯 Map to IEP / ABA Goal...</option>` +
-          IEP_GOALS_BANK.map(g => `<option value="${g.id}">[${g.id}] ${g.shortName}</option>`).join("");
+        logSel.innerHTML = `<option value="">🎯 Map to IEP / Non-IEP Goal...</option>` +
+          goals.map(g => `<option value="${g.id}">[${g.id}] ${g.shortName}</option>`).join("");
         if (prev) logSel.value = prev;
       }
     }
@@ -2012,7 +2825,8 @@
       const el = document.getElementById("roleSmartLensBanner");
       if (!el) return;
       const isAba = currentUser && currentUser.roleKey === "aba";
-      const metCount = IEP_GOALS_BANK.filter(g => getGoalProgressStats(g).met).length;
+      const goals = getAllGoals();
+      const metCount = goals.filter(g => getGoalProgressStats(g).met).length;
       const activeW = appState.weeks16.find(w => w.week === appState.activeWeekNum) || appState.weeks16[0];
 
       if (isAba) {
@@ -2021,16 +2835,16 @@
         if (activePerson.includes("MaGa")) rbtTip = "MaGa Tip: Place 60s Wait Mat + Break FCT proactively BEFORE lunch/tangible transitions; use VyNg prompt fading on Houses-Cars.";
         else if (activePerson.includes("VyNg")) rbtTip = "VyNg Tip: Your Houses-Cars prompt fading hit 67%! Cap coloring at 5 trials (stop before Trial 6 fatigue).";
         else if (activePerson.includes("WiCo")) rbtTip = "WiCo Tip: Your 5-trial cap (80% coloring) & gestural hand-washing (78%) are our gold standard! Share wins with VaGu & ShGu.";
-        else if (activePerson.includes("StMa")) rbtTip = "BCBA Overview (StMa): Track cross-RBT fidelity across 9 IEP/ABA goals, generate progressive weekly packs, and review prompt-fading logs.";
+        else if (activePerson.includes("StMa")) rbtTip = "BCBA Overview (StMa): Assign IEP or non-IEP goals & weekly worksheet packs directly to Parents/RBTs with automatic alerts.";
 
         el.innerHTML = `
           <div style="flex:1; min-width:260px;">
             <div style="font-size:10.5px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:#fde047;">🧩 BCBA / RBT CLINICAL COMMAND BAR · ${activePerson}</div>
-            <div style="font-size:16.5px; font-weight:900; margin-top:2px;">Week ${activeW.week}: ${activeW.title} · ${metCount}/${IEP_GOALS_BANK.length} IEP/ABA Goals At Target</div>
+            <div style="font-size:16.5px; font-weight:900; margin-top:2px;">Week ${activeW.week}: ${activeW.title} · ${metCount}/${goals.length} IEP &amp; Clinic Goals At Target</div>
             <div style="font-size:12px; color:#e0e7ff; margin-top:3px;">${rbtTip}</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-outline" style="background:#facc15; color:#713f12; border:none; font-weight:900; font-size:12px;" onclick="switchTab('studio')">✨ Build IEP Session Pack</button>
+            <button type="button" class="btn-outline" style="background:#facc15; color:#713f12; border:none; font-weight:900; font-size:12px;" onclick="switchTab('studio')">✨ Build &amp; Assign Pack</button>
             <button type="button" class="btn-outline edit-only" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="draftParentHandoffFromToday()">📋 Auto-Draft Parent Handoff</button>
           </div>
         `;
@@ -2039,12 +2853,12 @@
         el.innerHTML = `
           <div style="flex:1; min-width:260px;">
             <div style="font-size:10.5px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:#fef08a;">🏡 PARENT HOME COACH · ${activePerson}</div>
-            <div style="font-size:16.5px; font-weight:900; margin-top:2px;">10-Minute Home Play Plan · ${metCount}/${IEP_GOALS_BANK.length} Goals Meeting Target</div>
+            <div style="font-size:16.5px; font-weight:900; margin-top:2px;">10-Minute Home Play Plan · ${metCount}/${goals.length} IEP &amp; Home Goals Meeting Target</div>
             <div style="font-size:12px; color:#e0f2fe; margin-top:3px;"><strong>1. Warm-Up (2m):</strong> Trampoline / push-pull &nbsp;➔&nbsp; <strong>2. Play (5m):</strong> Use 1 short phrase + wait 8s silently &nbsp;➔&nbsp; <strong>3. Log (1m):</strong> Tap T1–T5 score below!</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-outline" style="background:#facc15; color:#713f12; border:none; font-weight:900; font-size:12px;" onclick="switchTab('studio')">✨ Create Weekly Home Pack</button>
-            <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="switchTab('messages')">💬 Message ABA Team</button>
+            <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="openCustomGoalModal()">➕ Add Home Goal</button>
           </div>
         `;
       }
@@ -2074,7 +2888,13 @@
       const grid = document.getElementById("iepGoalMasteryGrid");
       if (!grid) return;
       const isAba = currentUser && currentUser.roleKey === "aba";
-      const list = IEP_GOALS_BANK.filter(g => activeGoalFilter === "all" || g.domain === activeGoalFilter);
+      const allGoals = getAllGoals();
+      const list = allGoals.filter(g => {
+        if (activeGoalFilter === "all") return true;
+        if (activeGoalFilter === "iep_only") return g.isIep === true;
+        if (activeGoalFilter === "non_iep") return g.isIep !== true;
+        return g.domain === activeGoalFilter;
+      });
 
       grid.innerHTML = list.map(g => {
         const st = getGoalProgressStats(g);
@@ -2084,13 +2904,21 @@
           : (st.currentPct >= 60
             ? `<span class="tag-pill tag-blue" style="font-size:9.5px;">📈 GROWING (${st.currentPct}%)</span>`
             : `<span class="tag-pill tag-aba" style="font-size:9.5px;">🎯 FOCUS (${st.currentPct}%)</span>`);
+        const typeBadge = g.isIep
+          ? `<span class="tag-pill tag-purple" style="font-size:9.5px;">📋 IEP · ${g.id}</span>`
+          : `<span class="tag-pill tag-teal" style="font-size:9.5px;">🌟 Non-IEP · ${g.id}</span>`;
+        const assignTag = g.assignedTo === "parents" ? "👨‍👩‍👦 Home" : (g.assignedTo === "aba" ? "🧩 ABA" : "🤝 Home+ABA");
         const roleTip = isAba ? `<strong>RBT Protocol:</strong> ${g.rbtProtocolTip}` : `<strong>Parent Tip:</strong> ${g.parentPlainTip}`;
+        const isCustom = (appState.customGoals || []).some(cg => cg.id === g.id);
 
         return `
           <div class="goal-card">
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="tag-pill tag-purple" style="font-size:9.5px;">${g.id} · ${g.domain}</span>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+                <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+                  ${typeBadge}
+                  <span style="font-size:10px; font-weight:800; color:var(--muted);">${assignTag}</span>
+                </div>
                 ${statusBadge}
               </div>
               <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin-top:6px;">${g.shortName}</div>
@@ -2108,6 +2936,7 @@
             <div style="display:flex; gap:6px; margin-top:4px;">
               <button type="button" class="btn-primary" style="flex:1; justify-content:center; padding:6px 8px; font-size:11px; background:#0f766e;" onclick="openStudioForGoal('${g.id}')">✨ Build Sheet</button>
               <button type="button" class="btn-outline edit-only" style="flex:1; justify-content:center; padding:6px 8px; font-size:11px;" onclick="focusLoggerForGoal('${g.id}')">⚡ Log 5 Trials</button>
+              ${isCustom ? `<button type="button" class="btn-outline edit-only" style="padding:6px 7px; font-size:10.5px; color:var(--danger);" title="Delete custom goal" onclick="deleteCustomGoal('${g.id}')">🗑️</button>` : ''}
             </div>
           </div>
         `;
@@ -2125,11 +2954,14 @@
     }
 
     function focusLoggerForGoal(goalId) {
-      const g = IEP_GOALS_BANK.find(x => x.id === goalId);
+      const g = getAllGoals().find(x => x.id === goalId);
       const logSel = document.getElementById("logGoalSelect");
       const trackSel = document.getElementById("logTrackSelect");
       if (logSel) logSel.value = goalId;
-      if (g && trackSel) trackSel.value = g.domain;
+      if (g && trackSel) {
+        const opts = [...trackSel.options].map(o => o.value);
+        trackSel.value = opts.includes(g.domain) ? g.domain : "ABA";
+      }
       const el = document.getElementById("todayTrialRowsContainer");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       showToast(`Ready to log 5 trials for ${goalId}!`);
@@ -2145,11 +2977,13 @@
 
     function onAiGoalSelected() {
       const goalId = document.getElementById("aiGoalSelect").value;
-      const g = IEP_GOALS_BANK.find(x => x.id === goalId);
+      const g = getAllGoals().find(x => x.id === goalId);
       if (!g) return;
       document.getElementById("aiPromptInput").value = g.defaultPrompt;
-      document.getElementById("aiDomainSelect").value = g.domain;
-      document.getElementById("studioTemplateSelect").value = g.recommendedTemplate;
+      const domSel = document.getElementById("aiDomainSelect");
+      const opts = [...domSel.options].map(o => o.value);
+      domSel.value = opts.includes(g.domain) ? g.domain : "ABA";
+      document.getElementById("studioTemplateSelect").value = g.recommendedTemplate || "dtt";
       if (g.id === "IEP-OT-02") {
         const artSel = document.getElementById("studioArtStyleSelect");
         if (artSel) artSel.value = "openmoji_bw";
@@ -2210,7 +3044,7 @@
 
     async function generateWorksheetWithAI() {
       const goalId = (document.getElementById("aiGoalSelect") && document.getElementById("aiGoalSelect").value) || "";
-      const goalObj = IEP_GOALS_BANK.find(g => g.id === goalId) || null;
+      const goalObj = getAllGoals().find(g => g.id === goalId) || null;
       let prompt = document.getElementById("aiPromptInput").value.trim();
       if (!prompt && goalObj) {
         prompt = goalObj.defaultPrompt;
@@ -2432,6 +3266,7 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       renderSeriesNav();
       renderStudioControlsFromCurrentWs();
       renderStudioWorksheet();
+      renderWorksheetComments();
       renderSheetPaperTracker();
     }
 
@@ -3018,7 +3853,7 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       const note = document.getElementById("sheetTrackerNoteInput").value.trim();
       const mapCode = { "+": "I", "G": "G", "P": "P", "F": "M", "-": "NR" };
       const trialsStd = sheetPaperTrials.map(c => mapCode[c] || c);
-      const goalObj = IEP_GOALS_BANK.find(g => g.id === ws.goalId);
+      const goalObj = getAllGoals().find(g => g.id === ws.goalId);
 
       const entry = {
         id: "h-" + Date.now(),
@@ -3058,7 +3893,17 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       renderIepGoalMasteryBoard();
       renderRoleSmartLens();
       renderMessagesAndHistory();
-      showToast(`✅ Logged ${pct}% Indep for ${ws.goalId || ws.sheetCode} & updated IEP Goal Mastery!`);
+      if (pct >= 80) {
+        pushTeamNotification({
+          targetRole: "all",
+          type: "milestone",
+          title: `🎉 Milestone Win! ${pct}% Indep on ${ws.goalId || ws.sheetCode}`,
+          body: `${activePerson} logged [${sheetPaperTrials.join(' ')}] on "${ws.title}"!`,
+          actionTab: "today",
+          alsoExternal: true
+        });
+      }
+      showToast(`✅ Logged ${pct}% Indep for ${ws.goalId || ws.sheetCode} & updated Goal Mastery!`);
     }
 
     async function saveCurrentWorksheetToHistory(alsoNotify = false) {
@@ -3132,6 +3977,7 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       renderSeriesNav();
       renderStudioControlsFromCurrentWs();
       renderStudioWorksheet();
+      renderWorksheetComments();
       renderSheetPaperTracker();
       window.scrollTo({ top: 240, behavior: "smooth" });
       showToast(`Loaded "${appState.currentWorksheet.title}" into Studio!`);
