@@ -333,6 +333,70 @@
       background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
     }
 
+    /* SERIES & PAPER-TO-APP TRACKER & GOAL MASTERY BOARD */
+    .cadence-bar {
+      display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 10px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 14px; padding: 11px 14px; margin: 12px 0; align-items: end;
+    }
+    @media (max-width: 820px) { .cadence-bar { grid-template-columns: 1fr; } }
+    .cadence-bar label { display: block; font-size: 10.5px; font-weight: 800; color: #e2e8f0; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.4px; }
+    .series-nav-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 9px 12px; margin-bottom: 12px;
+    }
+    .series-pill {
+      padding: 6px 12px; border-radius: 99px; border: 1.5px solid #cbd5e1; background: #fff;
+      font-family: inherit; font-size: 11.5px; font-weight: 800; color: #334155; cursor: pointer;
+    }
+    .series-pill.active { background: #1270da; color: #fff; border-color: #1270da; }
+    .series-pill.logged { border-color: #16a34a; }
+
+    .ws-plan-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #0f766e;
+      border-radius: 10px; padding: 7px 11px; margin-bottom: 10px; font-size: 10.8px; color: #1e293b;
+    }
+    .ws-plan-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; margin-top: 4px; }
+    .paper-tracker-strip {
+      border: 2px solid #0f172a; border-radius: 10px; padding: 7px 10px; margin-top: 10px;
+      background: #fff; font-size: 10px; color: #0f172a;
+    }
+    .paper-tracker-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 5px;
+    }
+    .paper-trial-box {
+      border: 1.5px solid #64748b; border-radius: 7px; padding: 4px 5px; text-align: center; background: #f8fafc;
+    }
+    .mini-trial-tap {
+      flex: 1; padding: 7px 4px; border-radius: 9px; border: 2px solid #cbd5e1; background: #fff;
+      font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; text-align: center;
+    }
+    .mini-trial-tap[data-code="+"] { border-color: #16a34a; background: #dcfce7; color: #15803d; }
+    .mini-trial-tap[data-code="G"] { border-color: #2563eb; background: #dbeafe; color: #1d4ed8; }
+    .mini-trial-tap[data-code="P"] { border-color: #d97706; background: #fef3c7; color: #b45309; }
+    .mini-trial-tap[data-code="F"] { border-color: #7c3aed; background: #f3e8ff; color: #6d28d9; }
+    .mini-trial-tap[data-code="-"] { border-color: #dc2626; background: #fee2e2; color: #b91c1c; }
+
+    .goal-mastery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 10px;
+    }
+    .goal-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 15px; padding: 12px 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .goal-bar-track { height: 9px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin: 5px 0; }
+    .goal-bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+
+    .role-lens-banner {
+      border-radius: 18px; padding: 14px 18px; margin-bottom: 16px; color: #fff;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .role-lens-banner.parent-lens { background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%); }
+    .role-lens-banner.aba-lens { background: linear-gradient(135deg, #1e3a8a 0%, #6d28d9 100%); }
+
+    #printPackHost { display: none; }
+
     table.clean-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     table.clean-table th { text-align: left; padding: 8px 10px; background: #f1f5f9; color: var(--muted); font-weight: 800; text-transform: uppercase; font-size: 10.5px; }
     table.clean-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
@@ -354,14 +418,18 @@
     }
 
     @media print {
-      @page { size: letter landscape; margin: 0.3in; }
-      .top-header, .nav-bar, .bottom-team-bar, .readonly-banner, .no-print, .studio-controls, .ai-creator-hero {
+      @page { size: letter landscape; margin: 0.28in; }
+      .top-header, .nav-bar, .bottom-team-bar, .readonly-banner, .no-print, .studio-controls, .ai-creator-hero, .series-nav-strip {
         display: none !important;
       }
       body { background: #fff; padding: 0; }
       .main-container { max-width: 100%; margin: 0; padding: 0; }
       .studio-layout { display: block; }
-      .printable-canvas { box-shadow: none; min-height: 7.5in; page-break-inside: avoid; }
+      .printable-canvas { box-shadow: none; min-height: 7.4in; page-break-inside: avoid; }
+      body.printing-pack .main-container { display: none !important; }
+      body.printing-pack #printPackHost { display: block !important; }
+      .pack-print-page { page-break-after: always; break-after: page; }
+      .pack-print-page:last-child { page-break-after: auto; break-after: auto; }
     }
   </style>
 </head>
@@ -473,6 +541,9 @@
 
     <!-- ================= TAB 1: TODAY'S FOCUS & 5-TRIAL LOGGER ================= -->
     <section class="view-panel active" id="panel-today">
+      <!-- Role-Aware Smart Lens Banner (Parent Home Coach vs BCBA/RBT Clinical Command Bar) -->
+      <div id="roleSmartLensBanner" class="role-lens-banner parent-lens"></div>
+
       <!-- SCERTS Sensory-Arousal Real-Time Matcher -->
       <div class="card-box" id="scertsMatcherCard" style="padding:13px 16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; flex-wrap:wrap; gap:6px;">
@@ -543,12 +614,15 @@
                   <h3 style="font-size:15px; font-weight:800;">⭐ Log 5-Trial Session (Saved to Permanent History)</h3>
                   <p style="font-size:11.5px; color:var(--muted);">Cap table blocks at 5 trials! Covers ABA, Speech, OT, and IEP goals.</p>
                 </div>
-                <select id="logTrackSelect" class="form-input" style="width:195px; padding:6px 10px; font-size:12px;">
-                  <option value="ABA">🧩 ABA Target (All Kids First)</option>
-                  <option value="Speech">🗣️ Speech / NLA Language</option>
-                  <option value="OT / Fine Motor">✏️ OT / Fine Motor Praxis</option>
-                  <option value="IEP Goal">📋 IEP Goal Probe</option>
-                </select>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <select id="logGoalSelect" class="form-input" style="width:230px; padding:6px 10px; font-size:11.5px;"></select>
+                  <select id="logTrackSelect" class="form-input" style="width:165px; padding:6px 10px; font-size:11.5px;">
+                    <option value="ABA">🧩 ABA Target</option>
+                    <option value="Speech">🗣️ Speech / NLA</option>
+                    <option value="OT / Fine Motor">✏️ OT / Fine Motor</option>
+                    <option value="IEP Goal">📋 IEP Goal Probe</option>
+                  </select>
+                </div>
               </div>
 
               <div id="todayTrialRowsContainer"></div>
@@ -620,6 +694,25 @@
           </div>
         </div>
       </div>
+
+      <!-- LIVE IEP, ABA, SPEECH & OT GOAL MASTERY TRACKER BOARD -->
+      <div class="card-box" id="iepGoalMasteryBoardCard" style="margin-top:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+          <div>
+            <span class="tag-pill tag-purple">LIVE IEP &amp; CLINICAL GOAL MASTERY BOARD</span>
+            <h3 style="font-size:18px; font-weight:900; margin-top:3px;">🎯 How VeGu’s IEP, ABA, Speech &amp; OT Goals Are Progressing</h3>
+            <p style="font-size:12px; color:var(--muted);">Auto-updates whenever a Parent or RBT logs a paper worksheet score or 5-trial session. Tap <strong>✨ Build Sheet</strong> on any goal to generate a custom weekly/monthly pack!</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="goalFilterChips">
+            <button type="button" class="phase-chip active" onclick="filterGoalBoard('all', this)">All 9 Goals</button>
+            <button type="button" class="phase-chip" onclick="filterGoalBoard('Speech', this)">🗣️ IEP Speech</button>
+            <button type="button" class="phase-chip" onclick="filterGoalBoard('ABA', this)">🧩 ABA</button>
+            <button type="button" class="phase-chip" onclick="filterGoalBoard('OT / Fine Motor', this)">✏️ IEP OT</button>
+            <button type="button" class="phase-chip" onclick="filterGoalBoard('IEP Goal', this)">📋 Self-Help / ADL</button>
+          </div>
+        </div>
+        <div class="goal-mastery-grid" id="iepGoalMasteryGrid"></div>
+      </div>
     </section>
 
     <!-- ================= TAB 2: AI WORKSHEET CREATOR FRAMEWORK (GEMINI) + SAVED HISTORY + 6 PDFs ================= -->
@@ -639,16 +732,40 @@
           </div>
         </div>
 
-        <div class="ai-prompt-chips">
-          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create a JASPER 3D-to-2D Play Map worksheet for sorting Dinosaurs vs. Trucks with NLA print dots and a playful joint-attention surprise', 'ABA', 'jasper_map')">🦖 JASPER: Dinosaurs vs. Trucks Play Map</button>
-          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create an NLA Stage 2 Mitigable Gestalt board for snack and mealtime requests using Open, Want, Eat, Drink with print tracking dots', 'Speech', 'nla_gestalt')">🗣️ NLA: Mealtime &amp; Snack Phrase Board</button>
-          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create a Pretend Kitchen Visual Scene Display (VSD) targeting spatial prepositions IN, ON, UNDER with fork, cup, pot, and dinosaur', 'Speech', 'vsd_kitchen')">🖼️ VSD: Kitchen Prepositions Scene</button>
-          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create a 3-Pit-Stop functional scissor cutting road driving a yellow car to the garage plus a 5-inch coloring box capped at 5 trials', 'OT / Fine Motor', 'praxis_road')">🚗 OT Praxis: 3-Pit-Stop Cutting Road</button>
-          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create an Array-of-3 ABA DTT flashcard sheet for Emotions (Happy, Sad, Mad, Tired) and Community Helpers (Chef, Mechanic) with Receptive and Expressive checkboxes', 'ABA', 'dtt')">🧩 ABA DTT: Emotions &amp; Helpers Array</button>
+        <!-- IEP GOAL PICKER + CADENCE / MULTI-SHEET SLIDER BAR -->
+        <div class="cadence-bar">
+          <div>
+            <label>🎯 1. Align to Specific IEP / Clinical Goal (Optional)</label>
+            <select id="aiGoalSelect" class="form-input" style="background:#fff; color:#0f172a; border:none; font-size:12px;" onchange="onAiGoalSelected()"></select>
+          </div>
+          <div>
+            <label>📅 2. Generation Cadence</label>
+            <select id="aiCadenceSelect" class="form-input" style="background:#fff; color:#0f172a; border:none; font-size:12px;" onchange="onAiCadenceChanged()">
+              <option value="single">📄 Single Sheet (1 Worksheet)</option>
+              <option value="sessions">🧩 Session-by-Session Series</option>
+              <option value="weekly">📅 Weekly Progressive Series</option>
+              <option value="monthly">🗓️ Monthly Pack (4 Weeks)</option>
+            </select>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label style="margin:0;">📦 3. Number of Sheets</label>
+              <span id="aiSheetCountBadge" style="background:#facc15; color:#713f12; padding:1px 8px; border-radius:99px; font-size:11px; font-weight:900;">1 Sheet</span>
+            </div>
+            <input type="range" id="aiSheetCountSlider" min="1" max="8" value="1" oninput="onAiSliderChanged()" style="width:100%; accent-color:#facc15; cursor:pointer;" />
+          </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 160px 180px; gap:10px; align-items:stretch;">
-          <input type="text" id="aiPromptInput" class="form-input" style="background:#fff; color:#0f172a; border:none;" placeholder="Type what worksheet VeGu needs today (e.g., '6-card sorting sheet for Big vs Small animals with print dots')..." />
+        <div class="ai-prompt-chips">
+          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create a JASPER 3D-to-2D Play Map worksheet for sorting Dinosaurs vs. Trucks with NLA print dots and a playful joint-attention surprise', 'ABA', 'jasper_map', 'ABA-02')">🦖 JASPER: Dinosaurs vs. Trucks</button>
+          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create an NLA Stage 2 Mitigable Gestalt board for snack and mealtime requests using Open, Want, Eat, Drink with print tracking dots', 'Speech', 'nla_gestalt', 'IEP-SP-02')">🗣️ NLA: Mealtime Phrase Board</button>
+          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create a Pretend Kitchen Visual Scene Display (VSD) targeting spatial prepositions IN, ON, UNDER with fork, cup, pot, and dinosaur', 'Speech', 'vsd_kitchen', 'IEP-SP-01')">🖼️ VSD: Kitchen Prepositions</button>
+          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create a 3-Pit-Stop functional scissor cutting road driving a yellow car to the garage plus a 5-inch coloring box capped at 5 trials', 'OT / Fine Motor', 'praxis_road', 'IEP-OT-01')">🚗 OT: 3-Pit-Stop Cutting Road</button>
+          <button type="button" class="ai-chip" onclick="useAiPromptPreset('Create an Array-of-3 ABA DTT flashcard sheet for Emotions (Happy, Sad, Mad, Tired) and Community Helpers (Chef, Mechanic) with Receptive and Expressive checkboxes', 'Speech', 'dtt', 'IEP-SP-04')">🧩 Helpers &amp; Emotions Array</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 160px 200px; gap:10px; align-items:stretch;">
+          <input type="text" id="aiPromptInput" class="form-input" style="background:#fff; color:#0f172a; border:none;" placeholder="Type custom instructions or pick an IEP Goal above..." />
           <select id="aiDomainSelect" class="form-input" style="background:#fff; color:#0f172a; border:none; font-size:12.5px;">
             <option value="ABA">🧩 ABA Target</option>
             <option value="Speech">🗣️ Speech / NLA</option>
@@ -656,8 +773,17 @@
             <option value="IEP Goal">📋 IEP Goal</option>
           </select>
           <button type="button" class="btn-primary" id="btnGenerateAiWorksheet" style="background:#facc15; color:#713f12; justify-content:center; font-weight:900; font-size:13.5px;" onclick="generateWorksheetWithAI()">
-            ✨ Generate with AI
+            ✨ Generate Sheet(s)
           </button>
+        </div>
+      </div>
+
+      <!-- MULTI-SHEET SERIES NAVIGATION STRIP (Auto-shown when a Weekly / Monthly / Session Pack is loaded) -->
+      <div class="series-nav-strip no-print" id="seriesNavStrip" style="display:none;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" id="seriesPillsContainer"></div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary edit-only" style="padding:6px 12px; font-size:11.5px; background:#16a34a;" onclick="saveEntirePackToHistory()">💾 Save Entire Pack</button>
+          <button type="button" class="btn-primary" style="padding:6px 12px; font-size:11.5px; background:#0f766e;" onclick="printEntirePack()">🖨️ Print All Sheets (PDF Pack)</button>
         </div>
       </div>
 
@@ -728,6 +854,23 @@
             </div>
           </div>
 
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label>Session Plan Box</label>
+              <select id="studioShowPlanSelect" class="form-input" onchange="renderStudioWorksheet()">
+                <option value="on" selected>✅ On Sheet</option>
+                <option value="off">Hidden</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Paper 5-Trial Box</label>
+              <select id="studioShowTrackerSelect" class="form-input" onchange="renderStudioWorksheet()">
+                <option value="on" selected>✅ On Sheet</option>
+                <option value="off">Hidden</option>
+              </select>
+            </div>
+          </div>
+
           <div class="form-group">
             <label>Worksheet Title</label>
             <input type="text" id="studioTitleInput" class="form-input" value="VeGu Custom ABA & Speech Practice Sheet" oninput="syncManualEditsToCurrentWs()" />
@@ -738,14 +881,33 @@
             <input type="text" id="studioScriptInput" class="form-input" value="Tap Green/Blue Print Dots Left-to-Right · Wait 8s · Celebrate Joint Attention!" oninput="syncManualEditsToCurrentWs()" />
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <!-- 1-TAP PAPER-TO-APP GOAL TRACKER (Maps directly to printed T1-T5 boxes!) -->
+          <div class="edit-only" style="background:#f0fdf4; border:2px solid #86efac; border-radius:14px; padding:10px 11px; margin:10px 0;">
+            <div style="font-size:11px; font-weight:900; color:#15803d; text-transform:uppercase;">⚡ Enter Paper Sheet Score → App</div>
+            <div style="font-size:10.5px; color:#166534; margin:2px 0 7px;" id="sheetTrackerGoalLabel">Tap T1–T5 to cycle: <strong>+</strong> Indep · <strong>G</strong> Gest · <strong>P</strong> Part · <strong>F</strong> Full · <strong>-</strong> NR</div>
+            <div style="display:flex; gap:5px; margin-bottom:7px;" id="sheetPaperTrialButtons"></div>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:7px;">
+              <select id="sheetTrackerRegSelect" class="form-input" style="padding:5px 7px; font-size:11px; flex:1;">
+                <option value="🟢 Calm & Ready">🟢 Calm &amp; Ready</option>
+                <option value="🟡 Wiggly / Needed Prime">🟡 Wiggly / Needed Prime</option>
+                <option value="🔴 Needed Break / Wait Mat">🔴 Needed Break / Wait Mat</option>
+              </select>
+              <span id="sheetTrackerLivePct" style="font-size:12px; font-weight:900; color:#15803d; white-space:nowrap;">80% Indep</span>
+            </div>
+            <input type="text" id="sheetTrackerNoteInput" class="form-input" style="padding:6px 8px; font-size:11.5px; margin-bottom:7px;" placeholder="Optional note (e.g., spontaneous words, fading worked)..." />
+            <button type="button" class="btn-primary" style="width:100%; justify-content:center; background:#15803d; font-size:12px; padding:7px;" onclick="logCurrentWorksheetScore()">
+              ✅ Log Sheet Score → Update IEP Goal
+            </button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
             <button class="btn-primary edit-only" style="width:100%; justify-content:center; background:#16a34a;" onclick="saveCurrentWorksheetToHistory(false)">
               💾 Save Worksheet to Team History
             </button>
             <button class="btn-outline edit-only" style="width:100%; justify-content:center; border-color:#2563eb; color:#1d4ed8;" onclick="saveCurrentWorksheetToHistory(true)">
               ✉️ Save &amp; Notify Team by Email
             </button>
-            <button class="btn-primary" style="width:100%; justify-content:center;" onclick="window.print()">
+            <button class="btn-primary" style="width:100%; justify-content:center;" onclick="printSingleWorksheet()">
               🖨️ Print This Worksheet (Landscape PDF)
             </button>
           </div>
@@ -1047,6 +1209,7 @@
   </footer>
 
   <div class="toast-msg" id="toastMsg">Saved!</div>
+  <div id="printPackHost"></div>
 
   <!-- Optional local offline config (listed in .gitignore so keys are NEVER pushed to GitHub) -->
   <script src="local-config.js" onerror="/* optional local offline config */"></script>
@@ -1295,11 +1458,21 @@
       domain: "ABA + Speech",
       mode: "research",
       template: "nla_gestalt",
+      goalId: "IEP-SP-02",
+      sheetCode: "WS-01",
+      sequenceLabel: "Single Sheet · NLA Stage 2 Bridge",
       title: "VeGu NLA Mitigable Gestalt & 3D Toy Play Board",
-      subtitleTag: "TEAM VeGu · RESEARCH-DRIVEN WORKSHEET",
+      subtitleTag: "TEAM VeGu · RESEARCH-DRIVEN WORKSHEET · IEP-SP-02",
       adultScript: "Tap Green/Blue Print Dots Left-to-Right · Wait 8s · Celebrate Joint Attention!",
       whyItHelpsVeGu: "Uses VeGu's 100% letter/visual memory and melodic phrase strengths to build flexible 2–4 word sentences without prompt dependence.",
       sensoryPrime: "3 mins trampoline jumps or pushing heavy laundry basket + chewy tool check.",
+      masteryCriteria: "≥ 4/5 (80%) Independent 2–4 word phrases across 2 consecutive sessions",
+      planSteps: [
+        "1. Setup & Prime: Do 2–3 mins trampoline/push-pull + place 3D dinosaur/car beside this sheet.",
+        "2. Cue + 8s Wait: Point to the Green Dot (🟢), model the stem once in a sing-song voice, then wait 8s silently.",
+        "3. Prompt Fade: If needed, point silently to the Blue Dot (●) next (Gestural) before offering a partial verbal model.",
+        "4. Reinforce & Log: Strictly cap table trials at 5! Mark T1–T5 below and enter score in the Hub."
+      ],
       gestaltStem1: "LET'S GO...",
       gestaltStem2: "PUT IT IN...",
       zoneATitle: "ZONE A: ANIMAL HOUSE (Stand 3D Toy -> Match 2D Card)",
@@ -1355,6 +1528,99 @@
       { cat: "OT / Self-Care", goal: "'Wash Hands' (9-Step Task Analysis) & 'Brush Upper Teeth'", s23: "Targeted", s24: "77.8% (7/9) Wash", s25: "22.2% Wash / 0% Teeth", meth: "Gestural Point on 9-Step Sink Strip", stat: "78% w/ Gestures" }
     ];
 
+    const IEP_GOALS_BANK = [
+      {
+        id: "IEP-SP-01", domain: "Speech", shortName: "Spatial Prepositions (In/On/Under) & 1-Step Directions",
+        title: "IEP Speech 1: Follow 1-step directions with IN, ON, UNDER without gesture prompts",
+        baselinePct: 20, targetPct: 80, recommendedTemplate: "vsd_kitchen",
+        masteryCriteria: "≥ 4/5 (80%) Independent across 2 consecutive sessions (no gesture prompt)",
+        provenMethod: "Pretend Kitchen Visual Scene Display (VSD) + 3-word cue + 8s silent wait",
+        parentPlainTip: "At dinner or kitchen play, say 'Cup ON table' once with hands still and count to 8 silently.",
+        rbtProtocolTip: "Fade gestural point after Trial 1; use real 3D cup/pot on VSD mat before 2D-only probe.",
+        defaultPrompt: "Create a Visual Scene Display (VSD) worksheet targeting spatial prepositions IN, ON, UNDER using VeGu's pretend kitchen, fork, cup, pot, and toy dinosaur"
+      },
+      {
+        id: "IEP-SP-02", domain: "Speech", shortName: "2–4 Word Spontaneous Phrases (NLA Gestalts)",
+        title: "IEP Speech 2: Produce flexible 2–4 word requests & comments using NLA Stage 2 frames",
+        baselinePct: 40, targetPct: 80, recommendedTemplate: "nla_gestalt",
+        masteryCriteria: "≥ 4/5 (80%) Spontaneous 2–4 word mitigated phrases per session",
+        provenMethod: "NLA Mitigable Gestalt Boards + Bedrock Print-Track Dots (🟢 ● ●) + melodic tone",
+        parentPlainTip: "Tap the green dot as you start 'LET'S GO...' and pause with an expectant smile for VeGu to finish!",
+        rbtProtocolTip: "Reinforce any spontaneous 2+ word combination immediately; log exact phrases in the NLA wall.",
+        defaultPrompt: "Create an NLA Stage 2 Mitigable Gestalt phrase board with print-tracking dots for VeGu to build 2-4 word phrases around cars, dinosaurs, and favorite snacks"
+      },
+      {
+        id: "IEP-SP-03", domain: "ABA", shortName: "Non-Identical Sorting & Categories (Houses/Cars/Animals)",
+        title: "IEP Speech/ABA 3: Sort & identify non-identical items by category & feature/function",
+        baselinePct: 60, targetPct: 80, recommendedTemplate: "jasper_map",
+        masteryCriteria: "≥ 4/5 (80%) Independent sorting across 3 RBTs using prompt fading",
+        provenMethod: "VyNg Prompt Fading + JASPER 3D-to-2D Parking Map (3D toy first -> 2D card)",
+        parentPlainTip: "Let VeGu roll a real toy car onto the matching 2D car picture before asking him to sort flat cards.",
+        rbtProtocolTip: "Use VyNg's immediate-to-delayed prompt fading (unlocked 66.7% vs 0% cold trials).",
+        defaultPrompt: "Create a JASPER 3D-to-2D Play Map sorting worksheet for Houses vs Cars and Animals vs Vehicles using prompt fading and print dots"
+      },
+      {
+        id: "IEP-SP-04", domain: "Speech", shortName: "Emotions & Community Helpers (Array of 3)",
+        title: "IEP Speech 4: Identify & label basic emotions (Happy/Sad/Mad/Tired) & community helpers",
+        baselinePct: 67, targetPct: 80, recommendedTemplate: "dtt",
+        masteryCriteria: "≥ 4/5 (80%) Receptive & Expressive accuracy in Array of 3",
+        provenMethod: "High-contrast Array-of-3 cards + act-out faces + Chef/Mechanic play scripts",
+        parentPlainTip: "Make silly happy/sad/mad faces in the mirror together and match them to the picture cards.",
+        rbtProtocolTip: "Keep array strictly at 3 cards; mix mastered items (Mechanic 100%) with emerging (Chef 67%).",
+        defaultPrompt: "Create an Array-of-3 flashcard worksheet targeting Emotions (Happy, Sad, Mad, Tired) and Community Helpers (Chef, Mechanic, Firefighter, Doctor)"
+      },
+      {
+        id: "ABA-01", domain: "ABA", shortName: "Proactive FCT & 60s Wait Mat (Zero Tantrums)",
+        title: "ABA Goal 1: Use 'Help / Open / Stop / Break' + wait 60 seconds calmly for delayed items",
+        baselinePct: 65, targetPct: 90, recommendedTemplate: "wait_fct",
+        masteryCriteria: "≥ 4/5 (80–90%) Calm 60s waits & 0 tangible-denial tantrums/aggressions",
+        provenMethod: "Proactive 60s Visual Star Wait Mat + First–Then + FCT cards BEFORE denying lunch/toys",
+        parentPlainTip: "Show the 60s Wait Mat BEFORE saying 'not yet' and cheer every 10-second star VeGu earns!",
+        rbtProtocolTip: "CRITICAL (11/25 MaGa data): Place Wait Mat & Break FCT card on table before lunch/tangible transitions.",
+        defaultPrompt: "Create a 60-Second Delayed Reinforcement Wait Mat paired with First-Then visuals and FCT cards (Open, Help, Stop, Break) for lunch and toy transitions"
+      },
+      {
+        id: "ABA-02", domain: "ABA", shortName: "3D Toy-to-2D Card Bridge & Joint Attention",
+        title: "ABA Goal 2: Generalize 100% 3D animal/toy requesting to 2D picture cards + eye contact",
+        baselinePct: 40, targetPct: 80, recommendedTemplate: "jasper_map",
+        masteryCriteria: "≥ 4/5 (80%) 2D card identification + ≥ 3 shared joint-attention glances",
+        provenMethod: "JASPER 3D-to-2D Play Map + playful surprise sabotage (wait 5–8s for eye contact)",
+        parentPlainTip: "Playfully put a dinosaur inside the car garage and freeze — wait for VeGu to look at you and giggle!",
+        rbtProtocolTip: "Pair every 2D card with VeGu's 100% mastered 3D toy manding; reward eye contact + pointing.",
+        defaultPrompt: "Create a JASPER 3D-to-2D Bridge Play Map matching VeGu's favorite 3D animal toys and cars to 2D flashcards with a playful joint-attention surprise"
+      },
+      {
+        id: "IEP-OT-01", domain: "OT / Fine Motor", shortName: "5-Inch Scissor Cutting on Line (3-Pit-Stop Road)",
+        title: "IEP OT 1: Cut along a 5-inch bold line using helper-hand stabilization",
+        baselinePct: 10, targetPct: 80, recommendedTemplate: "praxis_road",
+        masteryCriteria: "Cut 5-inch line within 1/2 inch across 3 pit-stops (≥ 4/5 trials)",
+        provenMethod: "Functional Praxis 3-Pit-Stop Car Road (1.5\" -> 3.0\" -> 5.0\") + Blue Helper-Hand Anchor",
+        parentPlainTip: "Call the scissors 'the car driving to Pit Stop 1' and cheer at every 1.5-inch sticker checkpoint!",
+        rbtProtocolTip: "0% across all 3 RBTs on plain lines — NEVER run plain line; always use 3-Pit-Stop Road + thick cardstock.",
+        defaultPrompt: "Create a Functional Praxis 3-Pit-Stop Scissor Cutting Road (1.5in, 3in, 5in garage stop) with Blue Helper-Hand anchor and 5-trial cap"
+      },
+      {
+        id: "IEP-OT-02", domain: "OT / Fine Motor", shortName: "5-Inch Coloring in Lines (Strict 5-Trial Cap)",
+        title: "IEP OT 2: Color inside a 5-inch shape boundary with bilateral helper hand",
+        baselinePct: 55, targetPct: 80, recommendedTemplate: "dtt",
+        masteryCriteria: "≥ 4/5 (80%) trials staying inside boundary (capped strictly at 5 trials)",
+        provenMethod: "WiCo 5-Trial Cap (80% at 5 trials vs 0/6 at 6!) + Vertical Wall Tape + B&W Line Art",
+        parentPlainTip: "Switch Illustration Style to '🖍️ Coloring Line-Art', tape paper to the wall, and STOP after 5 shapes!",
+        rbtProtocolTip: "STRICT 5-TRIAL CAP: WiCo hit 80% (4/5) while VyNg dropped to 0/6 due to fatigue. Stop on Trial 5!",
+        defaultPrompt: "Create a 5-trial coloring-in-the-lines worksheet featuring big simple cars, dinosaurs, houses, and stars with thick boundaries and helper-hand cue"
+      },
+      {
+        id: "IEP-ADL-01", domain: "IEP Goal", shortName: "9-Step Hand-Washing & Self-Help Routine",
+        title: "IEP Self-Help: Complete 9-step hand-washing & bathroom/brushing routine independently",
+        baselinePct: 78, targetPct: 90, recommendedTemplate: "dtt",
+        masteryCriteria: "≥ 8/9 (89%+) steps independent with visual strip (zero verbal nagging)",
+        provenMethod: "WiCo Silent Gestural Pointing on Visual Sink Strip (unlocked 77.8% vs 22% verbal)",
+        parentPlainTip: "Point quietly to the picture step by the sink instead of repeating verbal reminders.",
+        rbtProtocolTip: "WiCo reached 77.8% (7/9) with gestural pointing vs 22% with verbal prompts — keep prompts visual/gestural!",
+        defaultPrompt: "Create a visual step-by-step Self-Care & Hand-Washing sequence strip (Water, Soap, Scrub, Rinse, Dry, All Done) with print dots and gestural prompt tips"
+      }
+    ];
+
     // ==================== APP STATE ====================
     let appState = {
       curriculumMode: "research",
@@ -1364,6 +1630,8 @@
       weeks16: JSON.parse(JSON.stringify(DEFAULT_16_WEEKS)),
       todayTrials: ["I", "I", "G", "I", "I"],
       currentWorksheet: JSON.parse(JSON.stringify(DEFAULT_WORKSHEET)),
+      currentSeries: [JSON.parse(JSON.stringify(DEFAULT_WORKSHEET))],
+      activeSeriesIdx: 0,
       savedWorksheets: [JSON.parse(JSON.stringify(DEFAULT_WORKSHEET))],
       sessionHistory: JSON.parse(JSON.stringify(DEFAULT_SESSION_HISTORY)),
       messages: JSON.parse(JSON.stringify(DEFAULT_MESSAGES)),
@@ -1377,6 +1645,8 @@
     let currentUser = null;
     let activePerson = "VaGu (Parent)";
     let activePhaseFilter = 0;
+    let activeGoalFilter = "all";
+    let sheetPaperTrials = ["+", "+", "+", "G", "+"];
     let waitTimerInterval = null;
 
     function loadState() {
@@ -1467,6 +1737,7 @@
     function updateActivePerson(val) {
       activePerson = val;
       document.getElementById("activePersonFooterLabel").textContent = "📍 " + val;
+      renderRoleSmartLens();
     }
 
     function switchTab(tabId) {
@@ -1478,10 +1749,19 @@
     }
 
     function renderAll() {
+      if (!Array.isArray(appState.currentSeries) || appState.currentSeries.length === 0) {
+        appState.currentSeries = [appState.currentWorksheet || JSON.parse(JSON.stringify(DEFAULT_WORKSHEET))];
+        appState.activeSeriesIdx = 0;
+      }
+      populateGoalSelectors();
       setCurriculumMode(appState.curriculumMode || "research", false);
+      renderRoleSmartLens();
       renderTodayFocus();
+      renderIepGoalMasteryBoard();
+      renderSeriesNav();
       renderStudioControlsFromCurrentWs();
       renderStudioWorksheet();
+      renderSheetPaperTracker();
       renderSavedWorksheetsHistory();
       renderMessagesAndHistory();
       render16WeekPlan();
@@ -1588,6 +1868,9 @@
     async function saveTodayTrialLog() {
       if (currentUser && currentUser.permission === "readonly") return;
       const track = document.getElementById("logTrackSelect").value;
+      const goalSel = document.getElementById("logGoalSelect");
+      const goalId = goalSel ? goalSel.value : "";
+      const goalObj = IEP_GOALS_BANK.find(g => g.id === goalId);
       const indep = appState.todayTrials.filter(t => t === "I").length;
       const pct = indep * 20;
       const note = document.getElementById("todaySessionNoteInput").value.trim();
@@ -1605,11 +1888,13 @@
         author: activePerson,
         week: activeW.week,
         track,
+        goalId: goalId || "",
+        goalTitle: goalObj ? goalObj.shortName : "",
         mode: appState.curriculumMode === "research" ? "Research" : "Traditional",
         trials: [...appState.todayTrials],
         pct,
         ja,
-        note: note || `Completed 5 trials on Week ${activeW.week} (${activeW.title})`
+        note: note || `Completed 5 trials on ${goalObj ? goalObj.id + ' (' + goalObj.shortName + ')' : 'Week ' + activeW.week}`
       };
 
       appState.sessionHistory.unshift(entry);
@@ -1619,18 +1904,20 @@
         author: activePerson,
         to: "All Parents & ABA Team",
         tag: pct >= 80 ? "Win" : "Handoff",
-        subject: `Week ${activeW.week} ${track} Session Logged (${pct}% Indep)`,
+        subject: `${goalObj ? goalObj.id + ' · ' : 'Week ' + activeW.week + ' '}${track} Logged (${pct}% Indep)`,
         body: `Trials: [${entry.trials.join(', ')}] (${indep}/5 Indep)${ja.length ? ' | Joint Attn: ' + ja.join(', ') : ''}.\n${entry.note}`,
         emailed: notify
       });
 
       document.getElementById("todaySessionNoteInput").value = "";
       saveState(true);
+      renderIepGoalMasteryBoard();
+      renderRoleSmartLens();
       renderMessagesAndHistory();
-      showToast(`Saved ${track} session (${pct}% Indep) to permanent history!`);
+      showToast(`Saved ${goalObj ? goalObj.id : track} session (${pct}% Indep) & updated Goal Mastery!`);
 
       if (notify) {
-        await triggerNotification(`Week ${activeW.week} ${track} Session (${pct}% Indep)`, entry.note + `\nTrials: ${entry.trials.join(', ')}`, "Session Log");
+        await triggerNotification(`${goalObj ? goalObj.id + ' ' : ''}${track} Session (${pct}% Indep)`, entry.note + `\nTrials: ${entry.trials.join(', ')}`, "Session Log");
       }
     }
 
@@ -1684,7 +1971,171 @@
       showToast("Logged NLA phrase!");
     }
 
-    // ==================== TAB 2: GEMINI AI WORKSHEET CREATOR FRAMEWORK ====================
+    // ==================== ROLE-AWARE PARENT vs BCBA/RBT SMART LENS & LIVE IEP GOAL MASTERY BOARD ====================
+    function populateGoalSelectors() {
+      const aiSel = document.getElementById("aiGoalSelect");
+      const logSel = document.getElementById("logGoalSelect");
+      if (aiSel) {
+        const prev = aiSel.value;
+        aiSel.innerHTML = `<option value="">✨ Custom / Freeform Target (Any Topic)</option>` +
+          IEP_GOALS_BANK.map(g => `<option value="${g.id}">[${g.id}] ${g.shortName} (Target ${g.targetPct}%)</option>`).join("");
+        if (prev) aiSel.value = prev;
+      }
+      if (logSel) {
+        const prev = logSel.value;
+        logSel.innerHTML = `<option value="">🎯 Map to IEP / ABA Goal...</option>` +
+          IEP_GOALS_BANK.map(g => `<option value="${g.id}">[${g.id}] ${g.shortName}</option>`).join("");
+        if (prev) logSel.value = prev;
+      }
+    }
+
+    function getGoalProgressStats(goal) {
+      const logs = (appState.sessionHistory || []).filter(h =>
+        h.goalId === goal.id ||
+        (h.note && h.note.toUpperCase().includes(goal.id))
+      );
+      if (logs.length === 0) {
+        return { currentPct: goal.baselinePct, sessionsCount: 0, latestDate: "Baseline", latestAuthor: "11/23–25 ABA", met: goal.baselinePct >= goal.targetPct };
+      }
+      const recent = logs.slice(0, 3);
+      const avg = Math.round(recent.reduce((sum, x) => sum + (Number(x.pct) || 0), 0) / recent.length);
+      return {
+        currentPct: avg,
+        sessionsCount: logs.length,
+        latestDate: logs[0].date,
+        latestAuthor: logs[0].author,
+        met: avg >= goal.targetPct
+      };
+    }
+
+    function renderRoleSmartLens() {
+      const el = document.getElementById("roleSmartLensBanner");
+      if (!el) return;
+      const isAba = currentUser && currentUser.roleKey === "aba";
+      const metCount = IEP_GOALS_BANK.filter(g => getGoalProgressStats(g).met).length;
+      const activeW = appState.weeks16.find(w => w.week === appState.activeWeekNum) || appState.weeks16[0];
+
+      if (isAba) {
+        el.className = "role-lens-banner aba-lens";
+        let rbtTip = "Cap fine-motor blocks at 5 trials (80% vs 0/6). Keep cues to 3–5 words + 8s silent wait.";
+        if (activePerson.includes("MaGa")) rbtTip = "MaGa Tip: Place 60s Wait Mat + Break FCT proactively BEFORE lunch/tangible transitions; use VyNg prompt fading on Houses-Cars.";
+        else if (activePerson.includes("VyNg")) rbtTip = "VyNg Tip: Your Houses-Cars prompt fading hit 67%! Cap coloring at 5 trials (stop before Trial 6 fatigue).";
+        else if (activePerson.includes("WiCo")) rbtTip = "WiCo Tip: Your 5-trial cap (80% coloring) & gestural hand-washing (78%) are our gold standard! Share wins with VaGu & ShGu.";
+        else if (activePerson.includes("StMa")) rbtTip = "BCBA Overview (StMa): Track cross-RBT fidelity across 9 IEP/ABA goals, generate progressive weekly packs, and review prompt-fading logs.";
+
+        el.innerHTML = `
+          <div style="flex:1; min-width:260px;">
+            <div style="font-size:10.5px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:#fde047;">🧩 BCBA / RBT CLINICAL COMMAND BAR · ${activePerson}</div>
+            <div style="font-size:16.5px; font-weight:900; margin-top:2px;">Week ${activeW.week}: ${activeW.title} · ${metCount}/${IEP_GOALS_BANK.length} IEP/ABA Goals At Target</div>
+            <div style="font-size:12px; color:#e0e7ff; margin-top:3px;">${rbtTip}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline" style="background:#facc15; color:#713f12; border:none; font-weight:900; font-size:12px;" onclick="switchTab('studio')">✨ Build IEP Session Pack</button>
+            <button type="button" class="btn-outline edit-only" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="draftParentHandoffFromToday()">📋 Auto-Draft Parent Handoff</button>
+          </div>
+        `;
+      } else {
+        el.className = "role-lens-banner parent-lens";
+        el.innerHTML = `
+          <div style="flex:1; min-width:260px;">
+            <div style="font-size:10.5px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:#fef08a;">🏡 PARENT HOME COACH · ${activePerson}</div>
+            <div style="font-size:16.5px; font-weight:900; margin-top:2px;">10-Minute Home Play Plan · ${metCount}/${IEP_GOALS_BANK.length} Goals Meeting Target</div>
+            <div style="font-size:12px; color:#e0f2fe; margin-top:3px;"><strong>1. Warm-Up (2m):</strong> Trampoline / push-pull &nbsp;➔&nbsp; <strong>2. Play (5m):</strong> Use 1 short phrase + wait 8s silently &nbsp;➔&nbsp; <strong>3. Log (1m):</strong> Tap T1–T5 score below!</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline" style="background:#facc15; color:#713f12; border:none; font-weight:900; font-size:12px;" onclick="switchTab('studio')">✨ Create Weekly Home Pack</button>
+            <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="switchTab('messages')">💬 Message ABA Team</button>
+          </div>
+        `;
+      }
+    }
+
+    function draftParentHandoffFromToday() {
+      const recent = (appState.sessionHistory || []).slice(0, 3);
+      const summaryLines = recent.map(h =>
+        `• ${h.goalId ? '[' + h.goalId + '] ' : ''}${h.track}: ${h.pct}% Indep (${(h.trials || []).join(' ')}) — ${h.note}`
+      ).join("\n");
+      document.getElementById("msgRecipientSelect").value = "Parents (VaGu & ShGu)";
+      document.getElementById("msgTagSelect").value = "Handoff";
+      document.getElementById("msgSubjectInput").value = `End-of-Session Handoff from ${activePerson} (${new Date().toLocaleDateString()})`;
+      document.getElementById("msgBodyInput").value = `Hi VaGu & ShGu,\n\nHere is VeGu's session summary:\n${summaryLines}\n\nHome carryover tip for tonight: Keep cues to 3-5 words + 8s silent wait, and celebrate spontaneous phrases!\n\nBest,\n${activePerson}`;
+      switchTab("messages");
+      showToast("📋 Auto-drafted Parent Handoff message — review & click Send!");
+    }
+
+    function filterGoalBoard(domain, btn) {
+      activeGoalFilter = domain;
+      document.querySelectorAll("#goalFilterChips .phase-chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderIepGoalMasteryBoard();
+    }
+
+    function renderIepGoalMasteryBoard() {
+      const grid = document.getElementById("iepGoalMasteryGrid");
+      if (!grid) return;
+      const isAba = currentUser && currentUser.roleKey === "aba";
+      const list = IEP_GOALS_BANK.filter(g => activeGoalFilter === "all" || g.domain === activeGoalFilter);
+
+      grid.innerHTML = list.map(g => {
+        const st = getGoalProgressStats(g);
+        const barColor = st.met ? "#16a34a" : (st.currentPct >= 60 ? "#2563eb" : "#d97706");
+        const statusBadge = st.met
+          ? `<span class="tag-pill tag-speech" style="font-size:9.5px;">🌟 MET (${st.currentPct}%)</span>`
+          : (st.currentPct >= 60
+            ? `<span class="tag-pill tag-blue" style="font-size:9.5px;">📈 GROWING (${st.currentPct}%)</span>`
+            : `<span class="tag-pill tag-aba" style="font-size:9.5px;">🎯 FOCUS (${st.currentPct}%)</span>`);
+        const roleTip = isAba ? `<strong>RBT Protocol:</strong> ${g.rbtProtocolTip}` : `<strong>Parent Tip:</strong> ${g.parentPlainTip}`;
+
+        return `
+          <div class="goal-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="tag-pill tag-purple" style="font-size:9.5px;">${g.id} · ${g.domain}</span>
+                ${statusBadge}
+              </div>
+              <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin-top:6px;">${g.shortName}</div>
+              <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); margin-top:4px; font-weight:700;">
+                <span>Current: <strong style="color:${barColor};">${st.currentPct}%</strong> (${st.sessionsCount > 0 ? st.sessionsCount + ' logged' : 'Baseline'})</span>
+                <span>Target: <strong>${g.targetPct}%</strong></span>
+              </div>
+              <div class="goal-bar-track">
+                <div class="goal-bar-fill" style="width:${Math.min(100, st.currentPct)}%; background:${barColor};"></div>
+              </div>
+              <div style="font-size:11px; color:#334155; background:#f8fafc; border-radius:8px; padding:6px 8px; margin-top:5px;">
+                ${roleTip}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button type="button" class="btn-primary" style="flex:1; justify-content:center; padding:6px 8px; font-size:11px; background:#0f766e;" onclick="openStudioForGoal('${g.id}')">✨ Build Sheet</button>
+              <button type="button" class="btn-outline edit-only" style="flex:1; justify-content:center; padding:6px 8px; font-size:11px;" onclick="focusLoggerForGoal('${g.id}')">⚡ Log 5 Trials</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openStudioForGoal(goalId) {
+      const sel = document.getElementById("aiGoalSelect");
+      if (sel) {
+        sel.value = goalId;
+        onAiGoalSelected();
+      }
+      switchTab("studio");
+      showToast(`Loaded ${goalId} into AI Worksheet Creator — pick Single, Weekly, or Monthly & Generate!`);
+    }
+
+    function focusLoggerForGoal(goalId) {
+      const g = IEP_GOALS_BANK.find(x => x.id === goalId);
+      const logSel = document.getElementById("logGoalSelect");
+      const trackSel = document.getElementById("logTrackSelect");
+      if (logSel) logSel.value = goalId;
+      if (g && trackSel) trackSel.value = g.domain;
+      const el = document.getElementById("todayTrialRowsContainer");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      showToast(`Ready to log 5 trials for ${goalId}!`);
+    }
+
+    // ==================== TAB 2: GEMINI AI WORKSHEET & MULTI-SHEET SERIES FRAMEWORK ====================
     function prefillAiFromCurrentWeek() {
       const w = appState.weeks16.find(x => x.week === appState.activeWeekNum) || appState.weeks16[0];
       const isRes = appState.curriculumMode === "research";
@@ -1692,10 +2143,62 @@
       switchTab("studio");
     }
 
-    function useAiPromptPreset(promptText, domain, template) {
+    function onAiGoalSelected() {
+      const goalId = document.getElementById("aiGoalSelect").value;
+      const g = IEP_GOALS_BANK.find(x => x.id === goalId);
+      if (!g) return;
+      document.getElementById("aiPromptInput").value = g.defaultPrompt;
+      document.getElementById("aiDomainSelect").value = g.domain;
+      document.getElementById("studioTemplateSelect").value = g.recommendedTemplate;
+      if (g.id === "IEP-OT-02") {
+        const artSel = document.getElementById("studioArtStyleSelect");
+        if (artSel) artSel.value = "openmoji_bw";
+      }
+      showToast(`🎯 Aligned to ${g.id}: ${g.shortName}`);
+    }
+
+    function onAiCadenceChanged() {
+      const cad = document.getElementById("aiCadenceSelect").value;
+      const slider = document.getElementById("aiSheetCountSlider");
+      if (cad === "single") slider.value = 1;
+      else if (cad === "sessions") slider.value = 3;
+      else if (cad === "weekly") slider.value = 4;
+      else if (cad === "monthly") slider.value = 4;
+      onAiSliderChanged();
+    }
+
+    function onAiSliderChanged() {
+      const slider = document.getElementById("aiSheetCountSlider");
+      const cadSel = document.getElementById("aiCadenceSelect");
+      const badge = document.getElementById("aiSheetCountBadge");
+      const btn = document.getElementById("btnGenerateAiWorksheet");
+      const n = parseInt(slider.value, 10) || 1;
+
+      if (n === 1 && cadSel.value !== "single") cadSel.value = "single";
+      else if (n > 1 && cadSel.value === "single") cadSel.value = "weekly";
+
+      const cad = cadSel.value;
+      if (n === 1) {
+        badge.textContent = "1 Sheet";
+        btn.textContent = "✨ Generate 1 Sheet";
+      } else if (cad === "sessions") {
+        badge.textContent = `${n} Sessions (S1 → S${n})`;
+        btn.textContent = `✨ Generate ${n} Session Sheets`;
+      } else if (cad === "monthly") {
+        badge.textContent = `Monthly (${n} Weeks)`;
+        btn.textContent = `✨ Generate ${n}-Wk Month Pack`;
+      } else {
+        badge.textContent = `${n} Weeks (Wk 1 → Wk ${n})`;
+        btn.textContent = `✨ Generate ${n}-Week Series`;
+      }
+    }
+
+    function useAiPromptPreset(promptText, domain, template, goalId = "") {
       document.getElementById("aiPromptInput").value = promptText;
       document.getElementById("aiDomainSelect").value = domain;
       document.getElementById("studioTemplateSelect").value = template;
+      const gSel = document.getElementById("aiGoalSelect");
+      if (gSel) gSel.value = goalId || "";
     }
 
     function getActiveLocalGeminiKey() {
@@ -1706,22 +2209,31 @@
     }
 
     async function generateWorksheetWithAI() {
-      const prompt = document.getElementById("aiPromptInput").value.trim();
+      const goalId = (document.getElementById("aiGoalSelect") && document.getElementById("aiGoalSelect").value) || "";
+      const goalObj = IEP_GOALS_BANK.find(g => g.id === goalId) || null;
+      let prompt = document.getElementById("aiPromptInput").value.trim();
+      if (!prompt && goalObj) {
+        prompt = goalObj.defaultPrompt;
+        document.getElementById("aiPromptInput").value = prompt;
+      }
       if (!prompt) {
-        showToast("Type a worksheet request or tap one of the quick prompt chips!");
+        showToast("Pick an IEP Goal above, type a request, or tap a quick prompt chip!");
         return;
       }
+
       const domain = document.getElementById("aiDomainSelect").value;
       const template = document.getElementById("studioTemplateSelect").value;
       const includePrintDots = document.getElementById("studioPrintDotsSelect").value === "on";
+      const cadence = document.getElementById("aiCadenceSelect").value;
+      const sheetCount = parseInt(document.getElementById("aiSheetCountSlider").value, 10) || 1;
       const btn = document.getElementById("btnGenerateAiWorksheet");
       const localKey = getActiveLocalGeminiKey();
 
       btn.disabled = true;
-      btn.textContent = "⏳ Generating with Gemini...";
+      btn.textContent = sheetCount > 1 ? `⏳ Building ${sheetCount}-Sheet Pack...` : "⏳ Generating with Gemini...";
 
       try {
-        let generated = null;
+        let generatedList = null;
 
         // Try Serverless API (/api/generate-worksheet) if hosted on HTTP/Vercel
         if (window.location.protocol !== "file:") {
@@ -1731,12 +2243,15 @@
             const res = await fetch("/api/generate-worksheet", {
               method: "POST",
               headers,
-              body: JSON.stringify({ prompt, domain, mode: appState.curriculumMode, template, cardCount: 6, includePrintDots })
+              body: JSON.stringify({
+                prompt, domain, mode: appState.curriculumMode, template,
+                cardCount: 6, includePrintDots, cadence, sheetCount, iepGoal: goalObj
+              })
             });
             const data = await res.json();
-            if (res.ok && data.worksheet) {
-              generated = data.worksheet;
-              showToast(`✨ Generated with Gemini AI (${data.model || 'gemini-3.5-flash-lite'})!`);
+            if (res.ok && (Array.isArray(data.worksheets) || data.worksheet)) {
+              generatedList = Array.isArray(data.worksheets) && data.worksheets.length ? data.worksheets : [data.worksheet];
+              showToast(`✨ Generated ${generatedList.length} sheet(s) with Gemini AI (${data.model || 'gemini-3.5-flash-lite'})!`);
             } else if (data.source !== "missing_key" && data.error) {
               console.warn("Server Gemini error:", data.error);
             }
@@ -1746,51 +2261,90 @@
         }
 
         // If running offline locally with a browser-local or local-config.js Gemini key, call Gemini directly
-        if (!generated && localKey) {
-          const directRes = await callGeminiDirectFromBrowser(localKey, prompt, domain, template);
-          generated = directRes.worksheet;
-          showToast(`✨ Generated with Google AI Studio (${directRes.model})!`);
+        if (!generatedList && localKey) {
+          const directRes = await callGeminiDirectFromBrowser(localKey, prompt, domain, template, cadence, sheetCount, goalObj);
+          generatedList = directRes.worksheets;
+          showToast(`✨ Generated ${generatedList.length} sheet(s) via Google AI Studio (${directRes.model})!`);
         }
 
         // Smart Offline Fallback if no API key configured yet
-        if (!generated) {
-          generated = buildSmartFallbackWorksheet(prompt, domain, template);
-          showToast("⚡ Created with Smart Offline Builder (Add GEMINI_API_KEY in Vercel or Parent Admin for live AI!)");
+        if (!generatedList) {
+          generatedList = buildSmartFallbackSeries(prompt, domain, template, cadence, sheetCount, goalObj);
+          showToast(`⚡ Created ${generatedList.length} progressive sheet(s) with Smart Offline Builder!`);
         }
 
-        appState.currentWorksheet = {
-          id: "ws-" + Date.now(),
+        const baseTs = Date.now();
+        const prefix = cadence === "sessions" ? "S" : "W";
+        const enriched = generatedList.map((ws, i) => ({
+          id: `ws-${baseTs}-${i + 1}`,
+          sheetCode: `${goalObj ? goalObj.id + "-" : ""}${prefix}${i + 1}`,
+          sequenceLabel: ws.sequenceLabel || (generatedList.length > 1 ? `${cadence === 'sessions' ? 'Session' : 'Week'} ${i + 1} of ${generatedList.length}` : 'Single Sheet'),
+          goalId: goalObj ? goalObj.id : (ws.goalId || ""),
+          goalTitle: goalObj ? goalObj.shortName : (ws.goalTitle || ""),
           createdAt: new Date().toLocaleDateString(),
           createdBy: activePerson,
           domain,
           mode: appState.curriculumMode,
-          ...generated
-        };
-        if (generated.template) {
-          document.getElementById("studioTemplateSelect").value = generated.template;
+          cadence,
+          masteryCriteria: ws.masteryCriteria || (goalObj ? goalObj.masteryCriteria : "≥ 4/5 (80%) Independent across 2 consecutive sessions"),
+          planSteps: Array.isArray(ws.planSteps) && ws.planSteps.length ? ws.planSteps : [
+            `1. Setup & Prime: ${ws.sensoryPrime || '2–3 mins trampoline or heavy push-pull + 3D motivator toy nearby.'}`,
+            `2. Cue + 8s Wait: "${ws.adultScript || 'Point & speak 3-5 words once, then wait 8s silently.'}"`,
+            `3. Prompt Fade: Gestural point -> Visual cue -> Independent (avoid repeated verbal nagging).`,
+            `4. Reinforce & Log: Strictly cap at 5 trials! Mark T1–T5 below and enter in Team VeGu Hub.`
+          ],
+          ...ws
+        }));
+
+        appState.currentSeries = enriched;
+        appState.activeSeriesIdx = 0;
+        appState.currentWorksheet = enriched[0];
+
+        if (enriched[0].template) {
+          document.getElementById("studioTemplateSelect").value = enriched[0].template;
         }
+        renderSeriesNav();
         renderStudioControlsFromCurrentWs();
         renderStudioWorksheet();
+        renderSheetPaperTracker();
       } catch (err) {
         console.error(err);
-        const fallback = buildSmartFallbackWorksheet(prompt, domain, template);
-        appState.currentWorksheet = { id: "ws-" + Date.now(), createdAt: new Date().toLocaleDateString(), createdBy: activePerson, domain, mode: appState.curriculumMode, ...fallback };
+        const fallbackList = buildSmartFallbackSeries(prompt, domain, template, cadence, sheetCount, goalObj);
+        appState.currentSeries = fallbackList;
+        appState.activeSeriesIdx = 0;
+        appState.currentWorksheet = fallbackList[0];
+        renderSeriesNav();
         renderStudioControlsFromCurrentWs();
         renderStudioWorksheet();
+        renderSheetPaperTracker();
         showToast("Used Smart Offline Builder (API error: " + (err.message || "check connection/key") + ").");
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Generate with AI";
+        onAiSliderChanged();
       }
     }
 
-    async function callGeminiDirectFromBrowser(apiKey, prompt, domain, template) {
+    async function callGeminiDirectFromBrowser(apiKey, prompt, domain, template, cadence = "single", sheetCount = 1, goalObj = null) {
       const preferred = (window.TEAM_VEGU_LOCAL_CONFIG && window.TEAM_VEGU_LOCAL_CONFIG.geminiModel) || "gemini-3.5-flash-lite";
-      const candidateModels = [...new Set([preferred, "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash"])];
-      const fullPrompt = `You are a pediatric BCBA & SLP creating a printable visual worksheet for 4-year-old VeGu (Receptive < Expressive, 5-trial fine-motor cap, 8s wait, 100% Letters B/V/C, loves dinosaurs/cars/kitchen, English only, always use short name VeGu). Mode: ${appState.curriculumMode}. Domain: ${domain}. Template: ${template}.
+      const candidateModels = [...new Set([
+        preferred,
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-flash-lite-latest",
+        "gemini-flash-latest",
+        "gemini-3.5-flash"
+      ])];
+      const safeCount = Math.min(Math.max(Number(sheetCount) || 1, 1), 8);
+      const goalTxt = goalObj ? `Aligned IEP/Clinical Goal: [${goalObj.id}] ${goalObj.title} (Baseline ${goalObj.baselinePct}% -> Target ${goalObj.targetPct}%; Proven method: ${goalObj.provenMethod}).` : "";
+      const seriesTxt = safeCount > 1
+        ? `Generate EXACTLY ${safeCount} progressively scaffolded sheets (${cadence}) inside "worksheets": Sheet 1 = 3D/Visual bridge, Middle = prompt fading with fresh items, Final = Independent mastery probe.`
+        : `Generate EXACTLY 1 worksheet inside "worksheets".`;
+
+      const fullPrompt = `You are a pediatric BCBA & SLP creating printable visual worksheets for 4-year-old VeGu (Receptive < Expressive, strict 5-trial cap, 8s wait, 100% Letters B/V/C, loves dinosaurs/cars/kitchen, English only, always use short name VeGu). Mode: ${appState.curriculumMode}. Domain: ${domain}. Template: ${template}. ${goalTxt} ${seriesTxt}
 Return ONLY valid JSON:
-{"title":"...","subtitleTag":"...","adultScript":"...","whyItHelpsVeGu":"...","sensoryPrime":"...","template":"${template}","gestaltStem1":"LET'S GO...","gestaltStem2":"PUT IT IN...","zoneATitle":"ZONE A","zoneBTitle":"ZONE B","jointAttentionPrompt":"...","cards":[{"label":"...","sub":"...","cat":"...","icon":"🚗","wordCount":2}]}
-Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact standard Unicode emoji in "icon" for every card (e.g., 🚗, 🚕, 🚒, 🚚, 🦖, 🦕, 🏠, 🍎, 🍴, 🪥, ✂️, ☂️) so our studio renders verified professional vector art. Request: ${prompt}`;
+{"packTitle":"...","worksheets":[{"sequenceLabel":"Week 1 of ${safeCount} · Phase","title":"...","subtitleTag":"...","adultScript":"...","whyItHelpsVeGu":"...","sensoryPrime":"...","masteryCriteria":"...","planSteps":["1. Setup & Prime: ...","2. Cue + 8s Wait: ...","3. Prompt Fade: ...","4. Reinforce & Log: ..."],"template":"${template}","gestaltStem1":"LET'S GO...","gestaltStem2":"PUT IT IN...","zoneATitle":"ZONE A","zoneBTitle":"ZONE B","jointAttentionPrompt":"...","cards":[{"label":"...","sub":"...","cat":"...","icon":"🚗","wordCount":2}]}]}
+Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the single most exact standard Unicode emoji in "icon" for every card (e.g., 🚗, 🚕, 🚒, 🚚, 🦖, 🦕, 🏠, 🍎, 🍴, 🪥, ✂️, ☂️). Request: ${prompt}`;
 
       let lastErr = "Gemini API request failed";
       for (const model of candidateModels) {
@@ -1809,7 +2363,9 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
           const textPart = parts.find(p => typeof p.text === "string" && !p.thought) || parts.find(p => typeof p.text === "string");
           const raw = textPart ? textPart.text : "";
           const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-          return { model, worksheet: JSON.parse(cleaned) };
+          const parsed = JSON.parse(cleaned);
+          const worksheets = Array.isArray(parsed.worksheets) && parsed.worksheets.length ? parsed.worksheets : [parsed];
+          return { model, worksheets };
         }
         lastErr = data?.error?.message || `HTTP ${res.status} on ${model}`;
         if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
@@ -1817,6 +2373,120 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
         }
       }
       throw new Error(lastErr);
+    }
+
+    function buildSmartFallbackSeries(prompt, domain, template, cadence = "single", sheetCount = 1, goalObj = null) {
+      const stages = [
+        { phase: "3D-to-2D Visual Bridge", fade: "Use real 3D toy + Gestural point on Trial 1, then pause 8s." },
+        { phase: "Gestural Prompt Fading", fade: "Fade gesture to silent visual dot tap + 8s wait." },
+        { phase: "Mixed Distractor Practice", fade: "Present Array of 3 with 1 familiar + 2 target cards." },
+        { phase: "Independent Mastery Probe", fade: "No gesture prompt — 3-word cue + 8s silent wait only!" }
+      ];
+      const list = [];
+      for (let i = 0; i < sheetCount; i++) {
+        const st = stages[Math.min(i, stages.length - 1)];
+        const base = buildSmartFallbackWorksheet(prompt, domain, template);
+        const labelPrefix = cadence === "sessions" ? `Session ${i + 1} of ${sheetCount}` : (sheetCount > 1 ? `Week ${i + 1} of ${sheetCount}` : "Single Sheet");
+        list.push({
+          ...base,
+          id: `ws-${Date.now()}-${i + 1}`,
+          sheetCode: `${goalObj ? goalObj.id + "-" : ""}${cadence === 'sessions' ? 'S' : 'W'}${i + 1}`,
+          sequenceLabel: `${labelPrefix} · ${st.phase}`,
+          goalId: goalObj ? goalObj.id : "",
+          goalTitle: goalObj ? goalObj.shortName : "",
+          title: sheetCount > 1 ? `${base.title} (${cadence === 'sessions' ? 'Session' : 'Week'} ${i + 1}: ${st.phase})` : base.title,
+          masteryCriteria: goalObj ? goalObj.masteryCriteria : "≥ 4/5 (80%) Independent across 2 consecutive sessions",
+          planSteps: [
+            `1. Setup & Prime: ${base.sensoryPrime}`,
+            `2. Cue + 8s Wait: "${base.adultScript}"`,
+            `3. Prompt Fade (${st.phase}): ${st.fade}`,
+            `4. Reinforce & Log: Stop at 5 trials! Mark T1–T5 below & enter score in Team VeGu Hub.`
+          ]
+        });
+      }
+      return list;
+    }
+
+    function renderSeriesNav() {
+      const strip = document.getElementById("seriesNavStrip");
+      const pills = document.getElementById("seriesPillsContainer");
+      if (!strip || !pills) return;
+      const list = appState.currentSeries || [];
+      if (list.length <= 1) {
+        strip.style.display = "none";
+        return;
+      }
+      strip.style.display = "flex";
+      pills.innerHTML = `<span style="font-size:11.5px; font-weight:900; color:#0f172a;">📦 Pack (${list.length} Sheets):</span>` +
+        list.map((ws, i) => `
+          <button type="button" class="series-pill ${i === appState.activeSeriesIdx ? 'active' : ''} ${ws.lastLoggedPct != null ? 'logged' : ''}" onclick="selectSeriesSheet(${i})">
+            ${ws.lastLoggedPct != null ? '✅ ' : '📄 '}${ws.sheetCode || ('Sheet ' + (i + 1))}${ws.lastLoggedPct != null ? ' (' + ws.lastLoggedPct + '%)' : ''}
+          </button>
+        `).join("");
+    }
+
+    function selectSeriesSheet(idx) {
+      if (!appState.currentSeries || !appState.currentSeries[idx]) return;
+      appState.activeSeriesIdx = idx;
+      appState.currentWorksheet = appState.currentSeries[idx];
+      renderSeriesNav();
+      renderStudioControlsFromCurrentWs();
+      renderStudioWorksheet();
+      renderSheetPaperTracker();
+    }
+
+    function printSingleWorksheet() {
+      document.body.classList.remove("printing-pack");
+      window.print();
+    }
+
+    function printEntirePack() {
+      const list = (appState.currentSeries && appState.currentSeries.length) ? appState.currentSeries : [appState.currentWorksheet];
+      const host = document.getElementById("printPackHost");
+      const theme = document.getElementById("studioThemeSelect").value;
+      host.innerHTML = list.map(ws => `
+        <div class="pack-print-page">
+          <div class="printable-canvas ${theme}">${buildWorksheetInnerHtml(ws, true)}</div>
+        </div>
+      `).join("");
+      document.body.classList.add("printing-pack");
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("printing-pack");
+          host.innerHTML = "";
+        }, 500);
+      }, 250);
+    }
+
+    async function saveEntirePackToHistory() {
+      if (currentUser && currentUser.permission === "readonly") return;
+      const list = JSON.parse(JSON.stringify(appState.currentSeries || [appState.currentWorksheet]));
+      const nowStr = new Date().toLocaleString([], { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const lead = list[0];
+      const packEntry = {
+        ...lead,
+        id: "pack-" + Date.now(),
+        createdAt: nowStr,
+        createdBy: activePerson,
+        isPack: list.length > 1,
+        packSheets: list
+      };
+      appState.savedWorksheets.unshift(packEntry);
+      appState.messages.unshift({
+        id: "m-" + Date.now(),
+        date: nowStr,
+        author: activePerson,
+        to: "All Parents & ABA Team",
+        tag: "New Worksheet",
+        subject: `Saved ${list.length}-Sheet Pack: ${lead.goalId ? '[' + lead.goalId + '] ' : ''}${lead.title}`,
+        body: `Created a ${list.length}-sheet progressive pack (${lead.cadence || 'series'}). Load from Worksheet History to print all ${list.length} sheets or log T1–T5 scores!`,
+        emailed: false
+      });
+      saveState(true);
+      renderSavedWorksheetsHistory();
+      renderMessagesAndHistory();
+      showToast(`💾 Saved entire ${list.length}-sheet pack to Team History!`);
     }
 
     function buildSmartFallbackWorksheet(prompt, domain, template) {
@@ -2058,26 +2728,31 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
       showToast("🗑️ Removed card.");
     }
 
-    function renderStudioWorksheet() {
-      const ws = appState.currentWorksheet || DEFAULT_WORKSHEET;
-      const tpl = document.getElementById("studioTemplateSelect").value;
-      ws.template = tpl;
+    function updatePlanStep(stepIdx, el) {
+      if (!appState.currentWorksheet) return;
+      if (!Array.isArray(appState.currentWorksheet.planSteps)) appState.currentWorksheet.planSteps = [];
+      appState.currentWorksheet.planSteps[stepIdx] = (el.innerText || "").replace(/\s+/g, " ").trim();
+      showToast("✏️ Updated session plan step!");
+    }
+
+    function buildWorksheetInnerHtml(ws, isPackPrint = false) {
+      const tpl = isPackPrint ? (ws.template || "dtt") : document.getElementById("studioTemplateSelect").value;
       const artStyleEl = document.getElementById("studioArtStyleSelect");
       const artStyle = artStyleEl ? artStyleEl.value : "openmoji_color";
       const showDots = document.getElementById("studioPrintDotsSelect").value === "on";
+      const showPlan = !document.getElementById("studioShowPlanSelect") || document.getElementById("studioShowPlanSelect").value === "on";
+      const showTracker = !document.getElementById("studioShowTrackerSelect") || document.getElementById("studioShowTrackerSelect").value === "on";
       const cols = document.getElementById("studioColsSelect").value;
-      const theme = document.getElementById("studioThemeSelect").value;
       const tokenStyle = document.getElementById("studioTokenSelect").value;
-
-      const canvas = document.getElementById("studioLiveCanvas");
-      canvas.className = `printable-canvas ${theme}`;
 
       const makeDots = (n = 2) => showDots
         ? `<div style="margin-top:4px; letter-spacing:4px; font-size:13px;"><span style="color:#16a34a;">🟢</span>${" <span style='color:#2563eb;'>●</span>".repeat(Math.max(0, n - 1))}</div>`
         : "";
 
+      const ceAttr = (handler) => isPackPrint ? "" : `class="editable-ws-text" contenteditable="true" onblur="${handler}"`;
+
       const renderArt = (c, idx, sizePx = 74) => {
-        const photoBtn = typeof idx === "number"
+        const photoBtn = (!isPackPrint && typeof idx === "number")
           ? `<div class="no-print" style="position:absolute; top:4px; left:6px; display:flex; gap:3px; z-index:2;">
                <button type="button" title="Swap illustration icon (type a word like 'car' or 'dino')" onclick="changeCardIcon(${idx})" style="border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer; color:#334155;">😀</button>
                <button type="button" title="Upload real photo of VeGu's toy/object" onclick="triggerCardPhotoUpload(${idx})" style="border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer; color:#334155;">📷</button>
@@ -2103,157 +2778,287 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
 
       if (tpl === "nla_gestalt") {
         bodyHtml = `
-          <div style="display:flex; flex-direction:column; gap:12px;">
-            <div style="border:3px solid #2563eb; border-radius:16px; padding:11px; background:#eff6ff; display:grid; grid-template-columns: 180px 22px 1fr; align-items:center; gap:8px;">
-              <div style="background:#fff; border:2.5px solid #1d4ed8; border-radius:12px; padding:10px; text-align:center;">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="border:3px solid #2563eb; border-radius:16px; padding:10px; background:#eff6ff; display:grid; grid-template-columns: 175px 20px 1fr; align-items:center; gap:8px;">
+              <div style="background:#fff; border:2.5px solid #1d4ed8; border-radius:12px; padding:9px; text-align:center;">
                 <div style="font-size:9.5px; font-weight:900; color:#2563eb;">NLA GESTALT STEM 1</div>
-                <div class="editable-ws-text" contenteditable="true" onblur="updateWsField('gestaltStem1', this)" style="font-size:17px; font-weight:900; color:#1e3a8a;">${escapeHtmlAttr(ws.gestaltStem1 || "LET'S GO...")}</div>
+                <div ${ceAttr("updateWsField('gestaltStem1', this)")} style="font-size:16px; font-weight:900; color:#1e3a8a;">${escapeHtmlAttr(ws.gestaltStem1 || "LET'S GO...")}</div>
                 ${makeDots(2)}
               </div>
               <div style="font-size:20px; font-weight:900; color:#2563eb; text-align:center;">+</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
-                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:18px 8px 8px;">${renderArt(c, i, 64)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'label', this)" style="font-size:12px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:18px 8px 7px;">${renderArt(c, i, 58)}<div ${ceAttr(`updateCardField(${i}, 'label', this)`)} style="font-size:12px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
-            <div style="border:3px solid #16a34a; border-radius:16px; padding:11px; background:#f0fdf4; display:grid; grid-template-columns: 180px 22px 1fr; align-items:center; gap:8px;">
-              <div style="background:#fff; border:2.5px solid #15803d; border-radius:12px; padding:10px; text-align:center;">
+            <div style="border:3px solid #16a34a; border-radius:16px; padding:10px; background:#f0fdf4; display:grid; grid-template-columns: 175px 20px 1fr; align-items:center; gap:8px;">
+              <div style="background:#fff; border:2.5px solid #15803d; border-radius:12px; padding:9px; text-align:center;">
                 <div style="font-size:9.5px; font-weight:900; color:#16a34a;">NLA GESTALT STEM 2</div>
-                <div class="editable-ws-text" contenteditable="true" onblur="updateWsField('gestaltStem2', this)" style="font-size:16px; font-weight:900; color:#14532d;">${escapeHtmlAttr(ws.gestaltStem2 || "PUT IT IN...")}</div>
+                <div ${ceAttr("updateWsField('gestaltStem2', this)")} style="font-size:15.5px; font-weight:900; color:#14532d;">${escapeHtmlAttr(ws.gestaltStem2 || "PUT IT IN...")}</div>
                 ${makeDots(3)}
               </div>
               <div style="font-size:20px; font-weight:900; color:#16a34a; text-align:center;">+</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
-                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:18px 8px 8px; border-color:#16a34a;">${renderArt(c, i + 3, 64)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'label', this)" style="font-size:12px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:18px 8px 7px; border-color:#16a34a;">${renderArt(c, i + 3, 58)}<div ${ceAttr(`updateCardField(${i + 3}, 'label', this)`)} style="font-size:12px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
           </div>
         `;
       } else if (tpl === "jasper_map") {
         bodyHtml = `
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin:6px 0;">
-            <div style="border:3.5px solid #16a34a; border-radius:18px; background:#f0fdf4; padding:12px; text-align:center;">
-              <div class="editable-ws-text" contenteditable="true" onblur="updateWsField('zoneATitle', this)" style="background:#16a34a; color:#fff; font-weight:900; font-size:12.5px; padding:5px 10px; border-radius:8px;">${escapeHtmlAttr(ws.zoneATitle || 'ZONE A: 3D TOY -> 2D CARD')}</div>
-              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px;">
-                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:18px 7px 7px; border-color:#16a34a;">${renderArt(c, i, 66)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'label', this)" style="font-size:11px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin:4px 0;">
+            <div style="border:3.5px solid #16a34a; border-radius:18px; background:#f0fdf4; padding:10px; text-align:center;">
+              <div ${ceAttr("updateWsField('zoneATitle', this)")} style="background:#16a34a; color:#fff; font-weight:900; font-size:12px; padding:5px 10px; border-radius:8px;">${escapeHtmlAttr(ws.zoneATitle || 'ZONE A: 3D TOY -> 2D CARD')}</div>
+              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:8px;">
+                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:18px 7px 7px; border-color:#16a34a;">${renderArt(c, i, 60)}<div ${ceAttr(`updateCardField(${i}, 'label', this)`)} style="font-size:11px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
-            <div style="border:3.5px solid #ea580c; border-radius:18px; background:#fff7ed; padding:12px; text-align:center;">
-              <div class="editable-ws-text" contenteditable="true" onblur="updateWsField('zoneBTitle', this)" style="background:#ea580c; color:#fff; font-weight:900; font-size:12.5px; padding:5px 10px; border-radius:8px;">${escapeHtmlAttr(ws.zoneBTitle || 'ZONE B: 3D TOY -> 2D CARD')}</div>
-              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px;">
-                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:18px 7px 7px; border-color:#ea580c;">${renderArt(c, i + 3, 66)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'label', this)" style="font-size:11px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+            <div style="border:3.5px solid #ea580c; border-radius:18px; background:#fff7ed; padding:10px; text-align:center;">
+              <div ${ceAttr("updateWsField('zoneBTitle', this)")} style="background:#ea580c; color:#fff; font-weight:900; font-size:12px; padding:5px 10px; border-radius:8px;">${escapeHtmlAttr(ws.zoneBTitle || 'ZONE B: 3D TOY -> 2D CARD')}</div>
+              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:8px;">
+                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:18px 7px 7px; border-color:#ea580c;">${renderArt(c, i + 3, 60)}<div ${ceAttr(`updateCardField(${i + 3}, 'label', this)`)} style="font-size:11px; font-weight:900;">${escapeHtmlAttr(c.label)}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
           </div>
-          <div style="border:2px solid #7c3aed; background:#faf5ff; border-radius:12px; padding:8px 12px; font-size:12px; font-weight:800; color:#5b21b6; text-align:center; margin-top:8px;">
-            ✨ JASPER JOINT-ATTENTION SURPRISE: <span class="editable-ws-text" contenteditable="true" onblur="updateWsField('jointAttentionPrompt', this)">${escapeHtmlAttr(ws.jointAttentionPrompt || 'Place a toy in the wrong zone & wait 5–8s for eye contact & laugh!')}</span>
+          <div style="border:2px solid #7c3aed; background:#faf5ff; border-radius:11px; padding:6px 11px; font-size:11.5px; font-weight:800; color:#5b21b6; text-align:center; margin-top:6px;">
+            ✨ JASPER JOINT-ATTENTION SURPRISE: <span ${ceAttr("updateWsField('jointAttentionPrompt', this)")}>${escapeHtmlAttr(ws.jointAttentionPrompt || 'Place a toy in the wrong zone & wait 5–8s for eye contact & laugh!')}</span>
           </div>
         `;
       } else if (tpl === "vsd_kitchen") {
         bodyHtml = `
-          <div style="border:3px solid #0f172a; border-radius:18px; padding:14px; background:linear-gradient(180deg, #f0f9ff 0%, #fefce8 60%, #f1f5f9 60%);">
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:10px;">
-              ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#2563eb; padding-top:20px;"><span class="tag-pill tag-blue editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'cat', this)">${escapeHtmlAttr(c.cat || 'ON / IN')}</span>${renderArt(c, i, 70)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'label', this)" style="font-weight:900; font-size:13px;">${escapeHtmlAttr(c.label)}</div><div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'sub', this)" style="font-size:10.5px; color:#475569;">${escapeHtmlAttr(c.sub || '')}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
+          <div style="border:3px solid #0f172a; border-radius:16px; padding:11px; background:linear-gradient(180deg, #f0f9ff 0%, #fefce8 60%, #f1f5f9 60%);">
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:9px; margin-bottom:8px;">
+              ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#2563eb; padding-top:18px;"><span class="tag-pill tag-blue ${isPackPrint ? '' : 'editable-ws-text'}" ${isPackPrint ? '' : `contenteditable="true" onblur="updateCardField(${i}, 'cat', this)"`}>${escapeHtmlAttr(c.cat || 'ON / IN')}</span>${renderArt(c, i, 62)}<div ${ceAttr(`updateCardField(${i}, 'label', this)`)} style="font-weight:900; font-size:12.5px;">${escapeHtmlAttr(c.label)}</div><div ${ceAttr(`updateCardField(${i}, 'sub', this)`)} style="font-size:10px; color:#475569;">${escapeHtmlAttr(c.sub || '')}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
             </div>
-            <div style="background:#b45309; color:#fff; font-weight:900; font-size:11px; text-align:center; padding:4px; border-radius:6px; margin-bottom:10px;">
+            <div style="background:#b45309; color:#fff; font-weight:900; font-size:10.5px; text-align:center; padding:3px; border-radius:6px; margin-bottom:8px;">
               ▲ ABOVE / ON THE TABLE &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ▼ UNDER THE TABLE
             </div>
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
-              ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#d97706; padding-top:20px;"><span class="tag-pill tag-aba editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'cat', this)">${escapeHtmlAttr(c.cat || 'UNDER')}</span>${renderArt(c, i + 3, 70)}<div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'label', this)" style="font-weight:900; font-size:13px;">${escapeHtmlAttr(c.label)}</div><div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i + 3}, 'sub', this)" style="font-size:10.5px; color:#475569;">${escapeHtmlAttr(c.sub || '')}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:9px;">
+              ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#d97706; padding-top:18px;"><span class="tag-pill tag-aba ${isPackPrint ? '' : 'editable-ws-text'}" ${isPackPrint ? '' : `contenteditable="true" onblur="updateCardField(${i + 3}, 'cat', this)"`}>${escapeHtmlAttr(c.cat || 'UNDER')}</span>${renderArt(c, i + 3, 62)}<div ${ceAttr(`updateCardField(${i + 3}, 'label', this)`)} style="font-weight:900; font-size:12.5px;">${escapeHtmlAttr(c.label)}</div><div ${ceAttr(`updateCardField(${i + 3}, 'sub', this)`)} style="font-size:10px; color:#475569;">${escapeHtmlAttr(c.sub || '')}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
             </div>
           </div>
         `;
       } else if (tpl === "praxis_road") {
         bodyHtml = `
-          <div style="display:grid; grid-template-columns: 155px 1fr; gap:14px;">
-            <div style="border:3.5px dashed #2563eb; border-radius:16px; background:#eff6ff; padding:12px; text-align:center; display:flex; flex-direction:column; justify-content:center;">
-              ${renderArt({ icon: "🖐️", label: "Helper Hand" }, null, 64)}
-              <div class="editable-ws-text" contenteditable="true" style="font-weight:900; font-size:13.5px; color:#1e3a8a;">HELPER HAND HERE</div>
-              <div class="editable-ws-text" contenteditable="true" style="font-size:10.5px; color:#1d4ed8; margin-top:4px;">Hold paper flat or tape vertically on wall!</div>
+          <div style="display:grid; grid-template-columns: 150px 1fr; gap:12px;">
+            <div style="border:3.5px dashed #2563eb; border-radius:16px; background:#eff6ff; padding:10px; text-align:center; display:flex; flex-direction:column; justify-content:center;">
+              ${renderArt({ icon: "🖐️", label: "Helper Hand" }, null, 58)}
+              <div style="font-weight:900; font-size:13px; color:#1e3a8a;">HELPER HAND HERE</div>
+              <div style="font-size:10px; color:#1d4ed8; margin-top:4px;">Hold paper flat or tape vertically on wall!</div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:11px;">
-              <div style="border:3px solid #db2777; border-radius:14px; padding:12px 16px; background:#fdf2f8; display:flex; align-items:center; justify-content:space-between;">
-                <div style="display:flex; align-items:center; gap:4px;">${renderArt({ icon: "🚗", label: "Car" }, null, 46)}${renderArt({ icon: "✂️", label: "Scissors" }, null, 38)}</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="border:3px solid #db2777; border-radius:14px; padding:10px 14px; background:#fdf2f8; display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:4px;">${renderArt({ icon: "🚗", label: "Car" }, null, 44)}${renderArt({ icon: "✂️", label: "Scissors" }, null, 36)}</div>
                 <div style="flex:1; border-top:7px dashed #be185d; margin:0 12px; display:flex; justify-content:space-around;">
-                  <span class="editable-ws-text" contenteditable="true" style="background:#fef08a; border:2px solid #ca8a04; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:900; margin-top:-13px;">⛽ PIT STOP 1 (1.5")</span>
-                  <span class="editable-ws-text" contenteditable="true" style="background:#bae6fd; border:2px solid #0284c7; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:900; margin-top:-13px;">🔧 PIT STOP 2 (3.0")</span>
+                  <span style="background:#fef08a; border:2px solid #ca8a04; padding:2px 9px; border-radius:99px; font-size:10.5px; font-weight:900; margin-top:-13px;">⛽ PIT STOP 1 (1.5")</span>
+                  <span style="background:#bae6fd; border:2px solid #0284c7; padding:2px 9px; border-radius:99px; font-size:10.5px; font-weight:900; margin-top:-13px;">🔧 PIT STOP 2 (3.0")</span>
                 </div>
-                <span class="editable-ws-text" contenteditable="true" style="background:#dc2626; color:#fff; font-weight:900; padding:6px 12px; border-radius:8px; font-size:12px;">🏠 5" STOP</span>
+                <span style="background:#dc2626; color:#fff; font-weight:900; padding:5px 10px; border-radius:8px; font-size:11.5px;">🏠 5" STOP</span>
               </div>
-              <div style="border:5px solid #1d4ed8; border-radius:14px; height:105px; display:flex; align-items:center; justify-content:center; background:#f8fafc;">
-                <span class="editable-ws-text" contenteditable="true" style="font-size:15px; font-weight:900; color:#93c5fd;">🖍️ COLOR INSIDE THIS 5-INCH BOX (CAP AT 5 TRIALS!)</span>
+              <div style="border:5px solid #1d4ed8; border-radius:14px; height:94px; display:flex; align-items:center; justify-content:center; background:#f8fafc;">
+                <span style="font-size:14.5px; font-weight:900; color:#93c5fd;">🖍️ COLOR INSIDE THIS 5-INCH BOX (CAP AT 5 TRIALS!)</span>
               </div>
             </div>
           </div>
         `;
       } else if (tpl === "wait_fct") {
         bodyHtml = `
-          <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:14px; margin-bottom:12px;">
-            <div style="border:3px solid #d97706; border-radius:16px; padding:12px; background:#fffbeb; text-align:center;">
-              <div class="editable-ws-text" contenteditable="true" style="font-weight:900; font-size:14px; color:#92400e;">⏱️ 60-SECOND DELAYED REINFORCEMENT WAIT MAT</div>
-              <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:6px; margin:10px 0;">
-                ${[10,20,30,40,50,60].map(s => `<div style="border:2px solid #d97706; background:#fff; border-radius:8px; padding:8px 2px; font-weight:900;">${s}s<br>⭐</div>`).join("")}
+          <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:12px; margin-bottom:10px;">
+            <div style="border:3px solid #d97706; border-radius:16px; padding:10px; background:#fffbeb; text-align:center;">
+              <div style="font-weight:900; font-size:13.5px; color:#92400e;">⏱️ 60-SECOND DELAYED REINFORCEMENT WAIT MAT</div>
+              <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:6px; margin:8px 0;">
+                ${[10,20,30,40,50,60].map(s => `<div style="border:2px solid #d97706; background:#fff; border-radius:8px; padding:6px 2px; font-weight:900;">${s}s<br>⭐</div>`).join("")}
               </div>
             </div>
-            <div style="border:3px solid #16a34a; border-radius:16px; padding:12px; background:#f0fdf4; text-align:center;">
-              <div class="editable-ws-text" contenteditable="true" style="font-weight:900; font-size:14px; color:#14532d;">FIRST 5 TRIALS ➔ THEN REWARD</div>
-              <div style="display:flex; justify-content:center; gap:8px; margin:8px 0;">
-                ${["🦖","🚗","⚽","🎵"].map(ic => renderArt({ icon: ic }, null, 44)).join("")}
+            <div style="border:3px solid #16a34a; border-radius:16px; padding:10px; background:#f0fdf4; text-align:center;">
+              <div style="font-weight:900; font-size:13.5px; color:#14532d;">FIRST 5 TRIALS ➔ THEN REWARD</div>
+              <div style="display:flex; justify-content:center; gap:8px; margin:6px 0;">
+                ${["🦖","🚗","⚽","🎵"].map(ic => renderArt({ icon: ic }, null, 40)).join("")}
               </div>
             </div>
           </div>
           <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
-            <div class="ws-live-card" style="border-color:#16a34a;">${renderArt({ icon: "📦", label: "Open Box" }, null, 52)}<strong class="editable-ws-text" contenteditable="true">"OPEN BOX"</strong>${makeDots(2)}</div>
-            <div class="ws-live-card" style="border-color:#d97706;">${renderArt({ icon: "🙋‍♂️", label: "Help Please" }, null, 52)}<strong class="editable-ws-text" contenteditable="true">"HELP PLEASE"</strong>${makeDots(2)}</div>
-            <div class="ws-live-card" style="border-color:#dc2626;">${renderArt({ icon: "🛑", label: "Stop" }, null, 52)}<strong class="editable-ws-text" contenteditable="true">"STOP"</strong>${makeDots(1)}</div>
-            <div class="ws-live-card" style="border-color:#7c3aed;">${renderArt({ icon: "⏸️", label: "Break Please" }, null, 52)}<strong class="editable-ws-text" contenteditable="true">"BREAK PLEASE"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#16a34a;">${renderArt({ icon: "📦", label: "Open Box" }, null, 48)}<strong>"OPEN BOX"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#d97706;">${renderArt({ icon: "🙋‍♂️", label: "Help Please" }, null, 48)}<strong>"HELP PLEASE"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#dc2626;">${renderArt({ icon: "🛑", label: "Stop" }, null, 48)}<strong>"STOP"</strong>${makeDots(1)}</div>
+            <div class="ws-live-card" style="border-color:#7c3aed;">${renderArt({ icon: "⏸️", label: "Break Please" }, null, 48)}<strong>"BREAK PLEASE"</strong>${makeDots(2)}</div>
           </div>
         `;
       } else {
         bodyHtml = `
           <div class="ws-live-grid ${cols}">
             ${cards.map((c, i) => `
-              <div class="ws-live-card" style="padding-top:22px;">
-                <div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'cat', this)" style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase;">${escapeHtmlAttr(c.cat || 'Target')}</div>
-                ${renderArt(c, i, 78)}
-                <div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'label', this)" style="font-size:14px; font-weight:900; color:#0f172a;">${escapeHtmlAttr(c.label)}</div>
-                <div class="editable-ws-text" contenteditable="true" onblur="updateCardField(${i}, 'sub', this)" style="font-size:10.5px; color:#475569; margin:2px 0;">${escapeHtmlAttr(c.sub || '')}</div>
+              <div class="ws-live-card" style="padding-top:20px;">
+                <div ${ceAttr(`updateCardField(${i}, 'cat', this)`)} style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase;">${escapeHtmlAttr(c.cat || 'Target')}</div>
+                ${renderArt(c, i, 70)}
+                <div ${ceAttr(`updateCardField(${i}, 'label', this)`)} style="font-size:13.5px; font-weight:900; color:#0f172a;">${escapeHtmlAttr(c.label)}</div>
+                <div ${ceAttr(`updateCardField(${i}, 'sub', this)`)} style="font-size:10px; color:#475569; margin:2px 0;">${escapeHtmlAttr(c.sub || '')}</div>
                 ${makeDots(c.wordCount || 2)}
-                <div style="width:100%; border-top:1px solid #e2e8f0; margin-top:5px; padding-top:3px; font-size:10px; font-weight:800; color:#1d4ed8;">☐ Rec &nbsp;&nbsp; ☐ Exp</div>
+                <div style="width:100%; border-top:1px solid #e2e8f0; margin-top:4px; padding-top:3px; font-size:9.5px; font-weight:800; color:#1d4ed8;">☐ Rec &nbsp;&nbsp; ☐ Exp</div>
               </div>
             `).join("")}
           </div>
         `;
       }
 
+      const planSteps = Array.isArray(ws.planSteps) && ws.planSteps.length ? ws.planSteps : [
+        `1. Setup & Prime: ${ws.sensoryPrime || '2–3 mins trampoline/push-pull + place 3D toy next to worksheet.'}`,
+        `2. Cue + 8s Wait: Speak 3–5 words once, hands neutral, wait 8s silently.`,
+        `3. Prompt Fade: Gestural -> Visual -> Independent (never repeat verbal command rapidly).`,
+        `4. Reinforce & Log: Strictly stop at 5 trials! Circle T1–T5 below & log in Team VeGu Hub.`
+      ];
+
+      const planHtml = showPlan ? `
+        <div class="ws-plan-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="color:#0f766e;">📋 PARENT &amp; RBT SESSION PLAN (${ws.sequenceLabel || 'Single Sheet'})</strong>
+            <span style="font-weight:800; color:#1d4ed8;">🎯 Mastery: <span ${ceAttr("updateWsField('masteryCriteria', this)")}>${escapeHtmlAttr(ws.masteryCriteria || '≥ 4/5 (80%) Independent across 2 sessions')}</span></span>
+          </div>
+          <div class="ws-plan-steps">
+            ${planSteps.map((st, idx) => `<div ${ceAttr(`updatePlanStep(${idx}, this)`)}>${escapeHtmlAttr(st)}</div>`).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      const trackerHtml = showTracker ? `
+        <div class="paper-tracker-strip">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:800;">
+            <span>📊 PAPER-TO-APP GOAL TRACKER · Sheet: <strong>${escapeHtmlAttr(ws.sheetCode || 'WS-01')}</strong> ${ws.goalId ? '· Goal: <strong style="color:#1d4ed8;">' + escapeHtmlAttr(ws.goalId) + '</strong>' : ''}</span>
+            <span>Date: __________ &nbsp;|&nbsp; Initials: ☐VaGu ☐ShGu ☐StMa ☐VyNg ☐WiCo ☐MaGa &nbsp;|&nbsp; Score: ___/5 &nbsp;|&nbsp; State: ☐🟢 ☐🟡 ☐🔴</span>
+          </div>
+          <div class="paper-tracker-grid">
+            ${[1,2,3,4,5].map(t => `
+              <div class="paper-trial-box">
+                <div style="font-weight:900; color:#0f172a; font-size:9.5px;">TRIAL ${t}</div>
+                <div style="font-size:9px; letter-spacing:1px; margin-top:2px;">☐+ &nbsp;☐G &nbsp;☐P &nbsp;☐F &nbsp;☐-</div>
+              </div>
+            `).join("")}
+          </div>
+          <div style="font-size:8.5px; color:#475569; margin-top:3px; display:flex; justify-content:space-between;">
+            <span><strong>Prompt Key:</strong> (+) Independent · (G) Gestural · (P) Partial · (F) Full/Model · (-) No Response</span>
+            <span>Enter these 5 marks in <strong>Team VeGu Hub → Enter Paper Sheet Score</strong> to update IEP Goal Mastery!</span>
+          </div>
+        </div>
+      ` : "";
+
       const tokenHtml = tokenStyle === "wait60"
         ? `<span>⏱️ <strong>60-SECOND WAIT COUNTER:</strong></span><div style="font-weight:900; color:#92400e;">[10s] · [20s] · [30s] · [40s] · [50s] · [60s ➔ REWARD!]</div>`
         : (tokenStyle === "dinos"
-          ? `<span>🦖 <strong>5-TRIAL DINOSAUR BAR (Stop at 5!):</strong></span><div style="font-size:22px; letter-spacing:8px;">🦖 🦖 🦖 🦖 🦖</div>`
-          : `<span>⭐ <strong>5-TRIAL REWARD BAR (Stop at 5 Before Fatigue!):</strong></span><div style="font-size:22px; letter-spacing:8px;">⭐ ⭐ ⭐ ⭐ ⭐</div>`);
+          ? `<span>🦖 <strong>5-TRIAL DINOSAUR BAR (Stop at 5!):</strong></span><div style="font-size:20px; letter-spacing:8px;">🦖 🦖 🦖 🦖 🦖</div>`
+          : `<span>⭐ <strong>5-TRIAL REWARD BAR (Stop at 5 Before Fatigue!):</strong></span><div style="font-size:20px; letter-spacing:8px;">⭐ ⭐ ⭐ ⭐ ⭐</div>`);
 
-      canvas.innerHTML = `
+      return `
         <div>
-          <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#eff6ff; border:1px dashed #93c5fd; border-radius:10px; padding:6px 10px; margin-bottom:10px; font-size:11.5px; color:#1e40af; font-weight:700;">
-            <span>✏️ <strong>Click any text on the worksheet below to edit directly!</strong> (Tap 😀 to change picture · 📷 to upload real photo · 🗑️ to remove card)</span>
-            <button type="button" onclick="addStudioCard()" style="border:1px solid #2563eb; background:#fff; color:#1d4ed8; font-weight:800; font-size:11px; padding:3px 9px; border-radius:8px; cursor:pointer;">➕ Add Card</button>
-          </div>
-          <div class="ws-live-header">
+          ${!isPackPrint ? `
+            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#eff6ff; border:1px dashed #93c5fd; border-radius:10px; padding:6px 10px; margin-bottom:8px; font-size:11.5px; color:#1e40af; font-weight:700;">
+              <span>✏️ <strong>Click any text on the worksheet below to edit directly!</strong> (😀 swap picture · 📷 real toy photo · 🗑️ remove)</span>
+              <button type="button" onclick="addStudioCard()" style="border:1px solid #2563eb; background:#fff; color:#1d4ed8; font-weight:800; font-size:11px; padding:3px 9px; border-radius:8px; cursor:pointer;">➕ Add Card</button>
+            </div>
+          ` : ""}
+          <div class="ws-live-header" style="margin-bottom:8px; padding:9px 14px;">
             <div>
-              <span class="tag-pill tag-teal editable-ws-text" contenteditable="true" onblur="updateWsField('subtitleTag', this)">${escapeHtmlAttr(ws.subtitleTag || 'TEAM VeGu · CUSTOM WORKSHEET')}</span>
-              <h2 class="editable-ws-text" contenteditable="true" onblur="updateWsField('title', this)" style="font-size:18.5px; font-weight:900; margin-top:3px;">${escapeHtmlAttr(ws.title)}</h2>
-              <div style="font-size:11px; color:#0f766e; font-weight:700; margin-top:2px;">🧠 Sensory Prime: <span class="editable-ws-text" contenteditable="true" onblur="updateWsField('sensoryPrime', this)">${escapeHtmlAttr(ws.sensoryPrime || '2-3 mins trampoline jumps or heavy push/pull + chewy check')}</span></div>
+              <span class="tag-pill tag-teal ${isPackPrint ? '' : 'editable-ws-text'}" ${isPackPrint ? '' : `contenteditable="true" onblur="updateWsField('subtitleTag', this)"`}>${escapeHtmlAttr(ws.subtitleTag || 'TEAM VeGu · CUSTOM WORKSHEET')}</span>
+              ${ws.goalId ? `<span class="tag-pill tag-purple" style="margin-left:4px;">🎯 ${escapeHtmlAttr(ws.goalId)}</span>` : ""}
+              <h2 ${ceAttr("updateWsField('title', this)")} style="font-size:17.5px; font-weight:900; margin-top:3px;">${escapeHtmlAttr(ws.title)}</h2>
+              <div style="font-size:10.5px; color:#0f766e; font-weight:700; margin-top:1px;">🧠 Sensory Prime: <span ${ceAttr("updateWsField('sensoryPrime', this)")}>${escapeHtmlAttr(ws.sensoryPrime || '2-3 mins trampoline jumps or heavy push/pull + chewy check')}</span></div>
             </div>
-            <div style="text-align:right; font-size:11.5px; font-weight:800; color:#0b4f9e; max-width:340px;">
-              🗣️ Script: "<span class="editable-ws-text" contenteditable="true" onblur="updateWsField('adultScript', this)">${escapeHtmlAttr(ws.adultScript)}</span>"
+            <div style="text-align:right; font-size:11px; font-weight:800; color:#0b4f9e; max-width:330px;">
+              🗣️ Script: "<span ${ceAttr("updateWsField('adultScript', this)")}>${escapeHtmlAttr(ws.adultScript)}</span>"
             </div>
           </div>
-          <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:6px 12px; font-size:11px; color:#134e4a; font-weight:700; margin-bottom:10px;">
-            💡 Clinical Rationale: <span class="editable-ws-text" contenteditable="true" onblur="updateWsField('whyItHelpsVeGu', this)">${escapeHtmlAttr(ws.whyItHelpsVeGu || 'Bridges VeGu\'s visual & 3D strengths with an 8-second silent wait and 5-trial cap.')}</span>
-          </div>
+          ${planHtml}
           ${bodyHtml}
+          ${trackerHtml}
         </div>
-        <div class="ws-live-footer">${tokenHtml}</div>
+        <div class="ws-live-footer" style="margin-top:8px; padding:7px 14px;">${tokenHtml}</div>
       `;
+    }
+
+    function renderStudioWorksheet() {
+      const ws = appState.currentWorksheet || DEFAULT_WORKSHEET;
+      ws.template = document.getElementById("studioTemplateSelect").value;
+      const theme = document.getElementById("studioThemeSelect").value;
+      const canvas = document.getElementById("studioLiveCanvas");
+      canvas.className = `printable-canvas ${theme}`;
+      canvas.innerHTML = buildWorksheetInnerHtml(ws, false);
+    }
+
+    // ==================== 1-TAP PAPER-TO-APP WORKSHEET SCORE TRACKER ====================
+    function renderSheetPaperTracker() {
+      const box = document.getElementById("sheetPaperTrialButtons");
+      const pctEl = document.getElementById("sheetTrackerLivePct");
+      const goalLbl = document.getElementById("sheetTrackerGoalLabel");
+      if (!box) return;
+      const ws = appState.currentWorksheet || DEFAULT_WORKSHEET;
+      if (goalLbl) {
+        goalLbl.innerHTML = `Mapping to <strong>${ws.sheetCode || 'WS-01'}</strong>${ws.goalId ? ' · <strong style="color:#1d4ed8;">' + ws.goalId + '</strong>' : ''} · Tap T1–T5 to cycle (+/G/P/F/-)`;
+      }
+      box.innerHTML = sheetPaperTrials.map((code, i) => `
+        <button type="button" class="mini-trial-tap" data-code="${code}" onclick="cycleSheetPaperTrial(${i})">
+          <div style="font-size:9px; opacity:0.75;">T${i + 1}</div>
+          <div style="font-size:14px;">${code}</div>
+        </button>
+      `).join("");
+      const indep = sheetPaperTrials.filter(c => c === "+").length;
+      if (pctEl) pctEl.textContent = `${indep}/5 (${indep * 20}% Indep)`;
+    }
+
+    function cycleSheetPaperTrial(idx) {
+      const order = ["+", "G", "P", "F", "-"];
+      const cur = order.indexOf(sheetPaperTrials[idx]);
+      sheetPaperTrials[idx] = order[(cur + 1) % order.length];
+      renderSheetPaperTracker();
+    }
+
+    function logCurrentWorksheetScore() {
+      if (currentUser && currentUser.permission === "readonly") return;
+      const ws = appState.currentWorksheet || DEFAULT_WORKSHEET;
+      const indep = sheetPaperTrials.filter(c => c === "+").length;
+      const pct = indep * 20;
+      const reg = document.getElementById("sheetTrackerRegSelect").value;
+      const note = document.getElementById("sheetTrackerNoteInput").value.trim();
+      const mapCode = { "+": "I", "G": "G", "P": "P", "F": "M", "-": "NR" };
+      const trialsStd = sheetPaperTrials.map(c => mapCode[c] || c);
+      const goalObj = IEP_GOALS_BANK.find(g => g.id === ws.goalId);
+
+      const entry = {
+        id: "h-" + Date.now(),
+        date: new Date().toLocaleString([], { month: '2-digit', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        author: activePerson,
+        week: appState.activeWeekNum,
+        track: ws.domain || (goalObj ? goalObj.domain : "ABA"),
+        goalId: ws.goalId || "",
+        sheetCode: ws.sheetCode || "WS-01",
+        mode: appState.curriculumMode === "research" ? "Research" : "Traditional",
+        trials: trialsStd,
+        pct,
+        ja: [reg],
+        note: `[Paper Sheet ${ws.sheetCode || 'WS-01'}: ${ws.title}] ${note || 'Logged directly from printed T1-T5 tracker.'}`
+      };
+
+      ws.lastLoggedPct = pct;
+      if (appState.currentSeries && appState.currentSeries[appState.activeSeriesIdx]) {
+        appState.currentSeries[appState.activeSeriesIdx].lastLoggedPct = pct;
+      }
+
+      appState.sessionHistory.unshift(entry);
+      appState.messages.unshift({
+        id: "m-" + Date.now(),
+        date: entry.date,
+        author: activePerson,
+        to: "All Parents & ABA Team",
+        tag: pct >= 80 ? "Win" : "Handoff",
+        subject: `Sheet Score Logged: ${ws.goalId ? ws.goalId + ' · ' : ''}${ws.sheetCode || 'WS'} (${pct}% Indep)`,
+        body: `Worksheet: ${ws.title}\nPaper T1–T5: [${sheetPaperTrials.join(' ')}] (${indep}/5 Indep) · State: ${reg}\n${note || ''}`,
+        emailed: false
+      });
+
+      document.getElementById("sheetTrackerNoteInput").value = "";
+      saveState(true);
+      renderSeriesNav();
+      renderIepGoalMasteryBoard();
+      renderRoleSmartLens();
+      renderMessagesAndHistory();
+      showToast(`✅ Logged ${pct}% Indep for ${ws.goalId || ws.sheetCode} & updated IEP Goal Mastery!`);
     }
 
     async function saveCurrentWorksheetToHistory(alsoNotify = false) {
@@ -2271,7 +3076,7 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
         author: activePerson,
         to: "All Parents & ABA Team",
         tag: "New Worksheet",
-        subject: `Saved New Worksheet: ${copy.title}`,
+        subject: `Saved New Worksheet: ${copy.goalId ? '[' + copy.goalId + '] ' : ''}${copy.title}`,
         body: `Created in AI Worksheet Studio (${copy.domain} · ${copy.template}). Script: "${copy.adultScript}"`,
         emailed: alsoNotify
       });
@@ -2282,36 +3087,52 @@ Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact s
       showToast(`Saved "${copy.title}" to Worksheet History!`);
 
       if (alsoNotify) {
-        await triggerNotification(`New Worksheet Ready: ${copy.title}`, `Created by ${activePerson}.\nAdult Script: ${copy.adultScript}\nLog in to Team VeGu Hub -> AI Worksheet Creator -> Saved History to print!`, "New Worksheet");
+        await triggerNotification(`New Worksheet Ready: ${copy.title}`, `Created by ${activePerson}.\nGoal: ${copy.goalId || copy.domain}\nAdult Script: ${copy.adultScript}\nLog in to Team VeGu Hub -> AI Worksheet Creator -> Saved History to print!`, "New Worksheet");
       }
     }
 
     function renderSavedWorksheetsHistory() {
       const grid = document.getElementById("savedWorksheetsGrid");
       document.getElementById("savedWsCountBadge").textContent = appState.savedWorksheets.length;
-      document.getElementById("savedWsSummaryLabel").textContent = `${appState.savedWorksheets.length} saved worksheet(s)`;
-      grid.innerHTML = appState.savedWorksheets.map((ws, idx) => `
-        <div class="saved-ws-item">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="tag-pill tag-blue" style="font-size:9.5px;">${ws.domain || 'ABA'} · ${ws.template}</span>
-              <span style="font-size:10.5px; color:var(--muted);">${ws.createdAt}</span>
+      document.getElementById("savedWsSummaryLabel").textContent = `${appState.savedWorksheets.length} saved item(s)`;
+      grid.innerHTML = appState.savedWorksheets.map((ws, idx) => {
+        const packCount = Array.isArray(ws.packSheets) && ws.packSheets.length > 1 ? ws.packSheets.length : 1;
+        return `
+          <div class="saved-ws-item">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+                <span class="tag-pill tag-blue" style="font-size:9.5px;">${ws.goalId ? ws.goalId + ' · ' : ''}${ws.domain || 'ABA'}</span>
+                ${packCount > 1 ? `<span class="tag-pill tag-teal" style="font-size:9.5px;">📦 ${packCount}-Sheet Pack</span>` : `<span style="font-size:10.5px; color:var(--muted);">${ws.createdAt}</span>`}
+              </div>
+              <div style="font-size:13.5px; font-weight:900; margin-top:5px;">${ws.title}</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                By ${ws.createdBy} · ${(ws.cards || []).length} cards ${ws.lastLoggedPct != null ? '· <strong style="color:#15803d;">✅ Last: ' + ws.lastLoggedPct + '%</strong>' : ''}
+              </div>
             </div>
-            <div style="font-size:14px; font-weight:900; margin-top:5px;">${ws.title}</div>
-            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">By ${ws.createdBy} · ${(ws.cards || []).length} cards</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-primary" style="padding:5px 10px; font-size:11.5px; flex:1; justify-content:center;" onclick="loadSavedWorksheet(${idx})">📂 Load, Print &amp; Track</button>
+              <button class="btn-outline edit-only" style="padding:5px 9px; font-size:11.5px; color:var(--danger);" onclick="deleteSavedWorksheet(${idx})">🗑️</button>
+            </div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-primary" style="padding:5px 10px; font-size:11.5px; flex:1; justify-content:center;" onclick="loadSavedWorksheet(${idx})">📂 Load &amp; Print</button>
-            <button class="btn-outline edit-only" style="padding:5px 9px; font-size:11.5px; color:var(--danger);" onclick="deleteSavedWorksheet(${idx})">🗑️</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function loadSavedWorksheet(idx) {
-      appState.currentWorksheet = JSON.parse(JSON.stringify(appState.savedWorksheets[idx]));
+      const saved = JSON.parse(JSON.stringify(appState.savedWorksheets[idx]));
+      if (Array.isArray(saved.packSheets) && saved.packSheets.length > 1) {
+        appState.currentSeries = saved.packSheets;
+        appState.activeSeriesIdx = 0;
+        appState.currentWorksheet = appState.currentSeries[0];
+      } else {
+        appState.currentSeries = [saved];
+        appState.activeSeriesIdx = 0;
+        appState.currentWorksheet = saved;
+      }
+      renderSeriesNav();
       renderStudioControlsFromCurrentWs();
       renderStudioWorksheet();
+      renderSheetPaperTracker();
       window.scrollTo({ top: 240, behavior: "smooth" });
       showToast(`Loaded "${appState.currentWorksheet.title}" into Studio!`);
     }
