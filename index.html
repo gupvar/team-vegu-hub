@@ -452,6 +452,19 @@
       color: #fff; border-radius: 20px; padding: 18px 20px; margin-bottom: 18px;
       box-shadow: var(--shadow);
     }
+    .copilot-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 10px;
+    }
+    .copilot-card {
+      background: #fff; border: 1.5px solid #cbd5e1; border-left: 5px solid #0d9488;
+      border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .copilot-card.urg-high { border-left-color: #d97706; background: #fffdf7; }
+    .copilot-card.urg-win { border-left-color: #16a34a; background: #f8fff9; }
+    .copilot-why-box {
+      background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 9px;
+      padding: 7px 9px; font-size: 11.5px; color: #134e4a; line-height: 1.45;
+    }
 
     #printPackHost { display: none; }
 
@@ -658,6 +671,23 @@
           </div>
         </div>
         <div id="assignedQueueList"></div>
+      </div>
+
+      <!-- HUMAN-IN-THE-LOOP AI NEXT-STEP COPILOT (Auto-Suggests Next Steps WITH a Clear "Why?" for Human Approval) -->
+      <div class="card-box no-print" id="nextStepCopilotCard" style="border:2px solid #0d9488; background:linear-gradient(180deg, #f0fdfa 0%, #fff 40%); padding:14px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span class="tag-pill tag-teal" id="copilotSourceBadge">🧠 HUMAN-IN-THE-LOOP NEXT-STEP COPILOT · AUTO-UPDATED FROM LIVE DATA</span>
+            <h3 style="font-size:16.5px; font-weight:900; margin-top:3px;" id="copilotHeadingTitle">✨ Recommended Next Steps for VeGu (Approve Before Running)</h3>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-primary edit-only" id="btnRefreshAiCopilot" style="padding:6px 12px; font-size:11.5px; background:#0f766e;" onclick="refreshNextStepsWithGemini()">
+              ✨ Ask Gemini AI for Deep Next Steps
+            </button>
+            <button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="resetInstantNextSteps()">🔄 Reset Rules</button>
+          </div>
+        </div>
+        <div class="copilot-grid" id="nextStepCopilotGrid"></div>
       </div>
 
       <!-- SCERTS Sensory-Arousal Real-Time Matcher -->
@@ -2177,6 +2207,7 @@
       renderRoleSmartLens();
       renderNotificationsUI();
       renderAssignedQueue();
+      renderNextStepCopilot();
       renderTodayFocus();
       renderIepGoalMasteryBoard();
       renderSeriesNav();
@@ -2389,6 +2420,7 @@
       renderTodayTrials();
       renderIepGoalMasteryBoard();
       renderRoleSmartLens();
+      renderNextStepCopilot();
       renderMessagesAndHistory();
       showToast(`Saved ${goalObj ? goalObj.id : track} session (${pct}% Indep) with ${keywords.length} keyword(s)!`);
 
@@ -2963,6 +2995,317 @@
       }).catch(() => {
         prompt("Copy Weekly Care-Team Digest:", digest);
       });
+    }
+
+    // ==================== HUMAN-IN-THE-LOOP NEXT-STEP COPILOT (INSTANT RULES + GEMINI AI) ====================
+    let activeCopilotSuggestions = null;
+    let copilotSourceLabel = "⚡ Live Clinical Rules Engine (Auto-Updated)";
+    let dismissedSuggestionIds = new Set();
+
+    function computeInstantNextSteps() {
+      const goals = getAllGoals().map(g => ({ ...g, stats: getGoalProgressStats(g) }));
+      const isAba = currentUser && currentUser.roleKey === "aba";
+      const recentLogs = (appState.sessionHistory || []).slice(0, 6);
+      const recentKws = new Set(recentLogs.flatMap(h => h.keywords || []));
+      const suggestions = [];
+
+      // Rule 1: Highest-Need / Lowest-Score Goal (Needs Research-Driven Scaffold)
+      const lowest = [...goals].sort((a, b) => a.stats.currentPct - b.stats.currentPct)[0];
+      if (lowest && lowest.stats.currentPct < 60) {
+        suggestions.push({
+          id: "rule-low-" + lowest.id,
+          category: "Scaffold / Fade Prompts",
+          urgency: "high",
+          title: `Build 2-Week Scaffolded Pack for ${lowest.shortName}`,
+          why: `Why: ${lowest.id} is currently at ${lowest.stats.currentPct}% (Target ${lowest.targetPct}%). Starting with a Research-Driven 3D-to-2D or visual checkpoint bridge leverages VeGu's 100% visual & 3D toy strengths while capping blocks at 5 trials.`,
+          recommendedMode: "research",
+          goalId: lowest.id,
+          domain: lowest.domain,
+          template: lowest.recommendedTemplate || "jasper_map",
+          cadence: "weekly",
+          sheetCount: 2,
+          assignTo: isAba ? "parents" : "both",
+          worksheetPrompt: lowest.defaultPrompt
+        });
+      }
+
+      // Rule 2: Growing / Near-Mastery Goal (60%–79%) -> Ready for Prompt Fading or Generalization
+      const growing = goals.find(g => g.stats.currentPct >= 60 && g.stats.currentPct < g.targetPct);
+      if (growing) {
+        suggestions.push({
+          id: "rule-grow-" + growing.id,
+          category: isAba ? "IEP Mastery Probe" : "Home Carryover",
+          urgency: "medium",
+          title: isAba
+            ? `Run 3-Session Prompt-Fade Probe on ${growing.shortName}`
+            : `Practice 10-Min Home Carryover on ${growing.shortName}`,
+          why: `Why: VeGu is already at ${growing.stats.currentPct}% on ${growing.id} (only ${growing.targetPct - growing.stats.currentPct}% away from target!). Consistent 3–5 word cues + 8s silent wait across home & clinic will lock in ${growing.targetPct}% mastery.`,
+          recommendedMode: isAba ? "traditional" : "research",
+          goalId: growing.id,
+          domain: growing.domain,
+          template: isAba ? "dtt" : (growing.recommendedTemplate || "nla_gestalt"),
+          cadence: "sessions",
+          sheetCount: 3,
+          assignTo: isAba ? "parents" : "aba",
+          worksheetPrompt: growing.defaultPrompt
+        });
+      }
+
+      // Rule 3: Behavior / Fatigue Trigger OR Mastered Goal Generalization
+      const hasTrigger = recentKws.has("#TangibleDenial") || recentKws.has("#Fatigue") || recentLogs.some(h => /tantrum|denial|fatigue|0\/6/i.test(h.note || ""));
+      const metGoal = goals.find(g => g.stats.met);
+      if (hasTrigger) {
+        suggestions.push({
+          id: "rule-beh-wait",
+          category: "Behavior & Regulation",
+          urgency: "high",
+          title: "Print & Share Proactive 60s Wait Mat + Break FCT Sheet",
+          why: "Why: Recent ABA logs flagged tangible denial or 6-trial fatigue triggers, whereas WiCo achieved 0 aggressions using proactive Break FCT, 60s Wait Mat, and a strict 5-trial cap.",
+          recommendedMode: "research",
+          goalId: "ABA-01",
+          domain: "ABA",
+          template: "wait_fct",
+          cadence: "single",
+          sheetCount: 1,
+          assignTo: "both",
+          worksheetPrompt: "Create a proactive 60-Second Delayed Reinforcement Wait Mat paired with First-Then visuals and FCT cards (Open, Help, Stop, Break) for lunch and toy transitions"
+        });
+      } else if (metGoal) {
+        suggestions.push({
+          id: "rule-win-" + metGoal.id,
+          category: "Advance / Generalize",
+          urgency: "win",
+          title: `Celebrate & Generalize ${metGoal.shortName} (${metGoal.stats.currentPct}%)`,
+          why: `Why: VeGu met target (${metGoal.stats.currentPct}% ≥ ${metGoal.targetPct}%) on ${metGoal.id}! Pair this mastered strength with a fresh home/community generalization sheet so skills transfer cleanly.`,
+          recommendedMode: "research",
+          goalId: metGoal.id,
+          domain: metGoal.domain,
+          template: metGoal.recommendedTemplate || "nla_gestalt",
+          cadence: "single",
+          sheetCount: 1,
+          assignTo: "both",
+          worksheetPrompt: `Create a fun generalization worksheet expanding VeGu's mastered skill (${metGoal.shortName}) into fresh everyday home and park scenarios`
+        });
+      }
+
+      return suggestions.slice(0, 3);
+    }
+
+    function resetInstantNextSteps() {
+      activeCopilotSuggestions = null;
+      dismissedSuggestionIds.clear();
+      copilotSourceLabel = "⚡ Live Clinical Rules Engine (Auto-Updated)";
+      renderNextStepCopilot();
+      showToast("Refreshed rule-based Next Steps from live data!");
+    }
+
+    function renderNextStepCopilot() {
+      const grid = document.getElementById("nextStepCopilotGrid");
+      const badge = document.getElementById("copilotSourceBadge");
+      const title = document.getElementById("copilotHeadingTitle");
+      if (!grid) return;
+
+      const isAba = currentUser && currentUser.roleKey === "aba";
+      if (badge) badge.textContent = `🧠 HUMAN-IN-THE-LOOP COPILOT · ${copilotSourceLabel}`;
+      if (title) {
+        title.textContent = isAba
+          ? `✨ Suggested Clinical Next Steps for ${activePerson} (Review "Why?" & Approve)`
+          : `✨ Suggested Home Next Steps for ${activePerson} (Review "Why?" & Approve)`;
+      }
+
+      const list = (activeCopilotSuggestions || computeInstantNextSteps()).filter(s => !dismissedSuggestionIds.has(s.id));
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:8px;">All suggestions reviewed! Click <strong>✨ Ask Gemini AI for Deep Next Steps</strong> or <strong>🔄 Reset Rules</strong> anytime.</div>`;
+        return;
+      }
+
+      window._renderedCopilotSuggestions = list;
+      grid.innerHTML = list.map((s, idx) => {
+        const urgCls = s.urgency === "high" ? "urg-high" : (s.urgency === "win" ? "urg-win" : "");
+        const modeTag = s.recommendedMode === "traditional" ? "🏛️ Traditional DTT" : "🚀 Research-Driven";
+        const countLabel = (s.sheetCount || 1) > 1 ? `${s.sheetCount} Sheets` : "1 Sheet";
+        return `
+          <div class="copilot-card ${urgCls}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span class="tag-pill ${s.urgency === 'win' ? 'tag-speech' : (s.urgency === 'high' ? 'tag-aba' : 'tag-blue')}" style="font-size:9.5px;">${escapeHtmlAttr(s.category)}</span>
+                <div style="display:flex; gap:4px; align-items:center;">
+                  <span class="tag-pill tag-purple" style="font-size:9px;">${modeTag} · ${countLabel}</span>
+                  <button type="button" title="Dismiss suggestion" onclick="dismissSuggestion('${escapeHtmlAttr(s.id)}')" style="border:none; background:transparent; color:#94a3b8; cursor:pointer; font-size:12px; font-weight:900;">✕</button>
+                </div>
+              </div>
+              <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin:6px 0 6px;">${escapeHtmlAttr(s.title)}</div>
+              <div class="copilot-why-box">${escapeHtmlAttr(s.why)}</div>
+            </div>
+            <div class="edit-only" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              <button type="button" class="btn-primary" style="flex:1; justify-content:center; padding:6px 9px; font-size:11px; background:#0f766e;" onclick="approveSuggestionBuildSheet(${idx})">
+                ✨ Approve &amp; Auto-Build
+              </button>
+              <button type="button" class="btn-outline" style="padding:6px 8px; font-size:11px; border-color:#7c3aed; color:#6d28d9;" title="Assign this next step to Parents/ABA" onclick="approveSuggestionAssign(${idx})">
+                📌 Assign
+              </button>
+              <button type="button" class="btn-outline" style="padding:6px 8px; font-size:11px;" title="Share this Why? to Team Messages" onclick="shareSuggestionWhy(${idx})">
+                💬
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function dismissSuggestion(id) {
+      dismissedSuggestionIds.add(id);
+      renderNextStepCopilot();
+    }
+
+    async function approveSuggestionBuildSheet(idx) {
+      const s = (window._renderedCopilotSuggestions || [])[idx];
+      if (!s) return;
+      setStudioWorksheetMode(s.recommendedMode || "research");
+      const gSel = document.getElementById("aiGoalSelect");
+      if (gSel && s.goalId) gSel.value = s.goalId;
+      const dSel = document.getElementById("aiDomainSelect");
+      if (dSel && s.domain) {
+        const opts = [...dSel.options].map(o => o.value);
+        dSel.value = opts.includes(s.domain) ? s.domain : "ABA";
+      }
+      const tSel = document.getElementById("studioTemplateSelect");
+      if (tSel && s.template) tSel.value = s.template;
+      const cSel = document.getElementById("aiCadenceSelect");
+      if (cSel) cSel.value = s.cadence || ((s.sheetCount || 1) > 1 ? "weekly" : "single");
+      const slider = document.getElementById("aiSheetCountSlider");
+      if (slider) { slider.value = Math.min(8, Math.max(1, Number(s.sheetCount) || 1)); onAiSliderChanged(); }
+      document.getElementById("aiPromptInput").value = s.worksheetPrompt || s.title;
+      switchTab("studio");
+      showToast(`✅ Approved "${s.title}" — generating worksheet(s) now!`);
+      await generateWorksheetWithAI();
+    }
+
+    async function approveSuggestionAssign(idx) {
+      if (currentUser && currentUser.permission === "readonly") return;
+      const s = (window._renderedCopilotSuggestions || [])[idx];
+      if (!s) return;
+      const toRole = s.assignTo || (getMyRoleKey() === "aba" ? "parents" : "both");
+      const nowStr = new Date().toLocaleDateString();
+      const asg = {
+        id: "asg-" + Date.now(),
+        kind: "goal",
+        title: `✨ Next Step: ${s.title}`,
+        goalId: s.goalId || "",
+        assignedBy: activePerson,
+        assignedTo: toRole,
+        window: "This Week",
+        note: s.why,
+        status: "open",
+        createdAt: nowStr
+      };
+      if (!Array.isArray(appState.assignments)) appState.assignments = [];
+      appState.assignments.unshift(asg);
+      saveState(true);
+      renderAssignedQueue();
+      await pushTeamNotification({
+        targetRole: toRole === "both" ? "all" : toRole,
+        type: "goal",
+        title: `✨ Approved Next Step: ${s.title}`,
+        body: `Approved by ${activePerson}. ${s.why}`,
+        actionTab: "today",
+        refId: asg.id,
+        alsoExternal: true
+      });
+      showToast(`📌 Assigned next step to ${toRole === 'parents' ? 'Parents' : (toRole === 'aba' ? 'ABA Team' : 'Parents & ABA')}!`);
+    }
+
+    function shareSuggestionWhy(idx) {
+      const s = (window._renderedCopilotSuggestions || [])[idx];
+      if (!s) return;
+      document.getElementById("msgTagSelect").value = "Handoff";
+      document.getElementById("msgSubjectInput").value = `Recommended Next Step: ${s.title}`;
+      document.getElementById("msgBodyInput").value = `${s.why}\n\nSuggested Mode: ${(s.recommendedMode || 'research').toUpperCase()} · Goal: ${s.goalId || s.domain}\nProposed Action: ${s.worksheetPrompt || s.title}`;
+      switchTab("messages");
+      showToast("💬 Loaded Next-Step Rationale into Message Composer — edit & click Send!");
+    }
+
+    async function refreshNextStepsWithGemini() {
+      const btn = document.getElementById("btnRefreshAiCopilot");
+      const localKey = getActiveLocalGeminiKey();
+      const rk = getMyRoleKey();
+      const goalsSnapshot = getAllGoals().map(g => {
+        const st = getGoalProgressStats(g);
+        return { id: g.id, isIep: g.isIep, domain: g.domain, shortName: g.shortName, currentPct: st.currentPct, targetPct: g.targetPct, sessionsCount: st.sessionsCount };
+      });
+      const payload = {
+        roleKey: rk,
+        activePerson,
+        curriculumMode: appState.curriculumMode,
+        goalsSnapshot,
+        recentLogs: (appState.sessionHistory || []).slice(0, 8),
+        recentPhrases: (appState.phrases || []).slice(0, 5)
+      };
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Analyzing VeGu's Data...";
+      try {
+        let aiSuggestions = null;
+        let usedModel = "gemini-3.5-flash-lite";
+
+        if (window.location.protocol !== "file:") {
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (localKey) headers["x-gemini-key"] = localKey;
+            const res = await fetch("/api/suggest-next-steps", { method: "POST", headers, body: JSON.stringify(payload) });
+            const data = await res.json();
+            if (res.ok && Array.isArray(data.suggestions) && data.suggestions.length) {
+              aiSuggestions = data.suggestions;
+              usedModel = data.model || usedModel;
+            }
+          } catch (e) {}
+        }
+
+        if (!aiSuggestions && localKey) {
+          const isAba = rk === "aba";
+          const goalsTxt = goalsSnapshot.map(g => `- ${g.id} (${g.domain}): ${g.shortName} | ${g.currentPct}% vs ${g.targetPct}%`).join("\n");
+          const logsTxt = payload.recentLogs.map(h => `- ${h.date} ${h.author} ${h.goalId || h.track}: ${h.pct}% [${(h.trials||[]).join(' ')}] ${(h.keywords||[]).join(' ')} | ${h.note}`).join("\n");
+          const pTxt = `You are a pediatric BCBA & SLP Copilot for 4-year-old VeGu assisting ${isAba ? activePerson + ' (ABA)' : activePerson + ' (Parent)'}. Use short 4-letter codes only. English only.
+LIVE GOALS:\n${goalsTxt}\nRECENT LOGS:\n${logsTxt}
+Return ONLY valid JSON with 3 concrete human-in-the-loop next steps explaining a data-grounded "why":
+{"suggestions":[{"id":"ai-1","category":"Advance / Generalize | Scaffold / Fade Prompts | Behavior & Regulation | Home Carryover | IEP Mastery Probe","urgency":"high | medium | win","title":"...","why":"Why: 2 data-grounded sentences...","recommendedMode":"research | traditional","goalId":"...","domain":"ABA | Speech | OT / Fine Motor | IEP Goal","template":"dtt | nla_gestalt | jasper_map | vsd_kitchen | praxis_road | wait_fct","cadence":"single | sessions | weekly","sheetCount":2,"assignTo":"parents | aba | both","worksheetPrompt":"..."}]}`;
+
+          const models = [...new Set([(window.TEAM_VEGU_LOCAL_CONFIG && window.TEAM_VEGU_LOCAL_CONFIG.geminiModel) || "gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-flash-lite-latest"])];
+          for (const m of models) {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(localKey)}`, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: pTxt }] }], generationConfig: { temperature: 0.4, responseMimeType: "application/json" } })
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok) {
+              const parts = d?.candidates?.[0]?.content?.parts || [];
+              const tp = parts.find(p => typeof p.text === "string" && !p.thought) || parts.find(p => typeof p.text === "string");
+              const parsed = JSON.parse((tp ? tp.text : "").replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+              if (Array.isArray(parsed.suggestions) && parsed.suggestions.length) {
+                aiSuggestions = parsed.suggestions;
+                usedModel = m;
+                break;
+              }
+            }
+          }
+        }
+
+        if (aiSuggestions && aiSuggestions.length) {
+          activeCopilotSuggestions = aiSuggestions;
+          dismissedSuggestionIds.clear();
+          copilotSourceLabel = `✨ Gemini AI Clinical Copilot (${usedModel})`;
+          renderNextStepCopilot();
+          showToast(`✨ Generated 3 bespoke Next Steps with "Why?" (${usedModel})!`);
+        } else {
+          showToast("Showing Instant Clinical Rules Engine (check Gemini key for deep AI mode).");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Kept instant rule-based suggestions (Gemini error: " + (err.message || "try again") + ").");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Ask Gemini AI for Deep Next Steps";
+      }
     }
 
     // ==================== ROLE-AWARE PARENT vs BCBA/RBT SMART LENS & LIVE IEP/NON-IEP GOAL BOARD ====================
@@ -4414,6 +4757,7 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       renderSeriesNav();
       renderIepGoalMasteryBoard();
       renderRoleSmartLens();
+      renderNextStepCopilot();
       renderMessagesAndHistory();
       if (pct >= 80) {
         pushTeamNotification({
@@ -4897,6 +5241,7 @@ Return ONLY valid JSON:
       populateGoalSelectors();
       renderIepGoalMasteryBoard();
       renderRoleSmartLens();
+      renderNextStepCopilot();
       renderQuickPhraseWall();
       renderRevisionHistory();
       renderMessagesAndHistory();
