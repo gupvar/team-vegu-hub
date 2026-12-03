@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <style>
     :root {
       --primary: #1270da;
@@ -437,6 +438,20 @@
       background: #fff; border-radius: 20px; max-width: 560px; width: 100%; max-height: 88vh;
       overflow-y: auto; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
     }
+    .kw-chip {
+      padding: 4px 9px; border-radius: 99px; border: 1.5px solid #cbd5e1; background: #fff;
+      font-family: inherit; font-size: 10.5px; font-weight: 800; color: #475569; cursor: pointer; transition: 0.12s;
+    }
+    .kw-chip.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    .kw-badge {
+      display: inline-block; background: #f3e8ff; color: #6d28d9; border: 1px solid #d8b4fe;
+      border-radius: 99px; padding: 1px 7px; font-size: 9.5px; font-weight: 800; margin: 2px 3px 0 0; cursor: pointer;
+    }
+    .report-synth-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+      color: #fff; border-radius: 20px; padding: 18px 20px; margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
 
     #printPackHost { display: none; }
 
@@ -724,6 +739,14 @@
                     <option value="IEP Goal">📋 IEP Goal Probe</option>
                   </select>
                 </div>
+              </div>
+
+              <div style="background:#faf5ff; border:1.5px solid #e9d5ff; border-radius:11px; padding:8px 10px; margin-bottom:9px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                  <span style="font-size:10.5px; font-weight:900; color:#6d28d9; text-transform:uppercase;">🏷️ Clinical Keywords (Tap to Tag Session &amp; Trials)</span>
+                  <input type="text" id="customTrialKeywordsInput" class="form-input" style="width:190px; padding:3px 8px; font-size:11px;" placeholder="+ Custom tags (e.g. #CarToy, #Lunch)" />
+                </div>
+                <div id="trialKeywordChipsBar" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
               </div>
 
               <div id="todayTrialRowsContainer"></div>
@@ -1089,8 +1112,38 @@
       </div>
     </section>
 
-    <!-- ================= TAB 3: MESSAGES, EMAIL NOTIFICATIONS & FULL SESSION HISTORY ================= -->
+    <!-- ================= TAB 3: MESSAGES, MULTIMODAL REPORT SYNTHESIZER & FULL SESSION HISTORY ================= -->
     <section class="view-panel" id="panel-messages">
+      <!-- GEMINI MULTIMODAL REPORT IMPORTER & GOAL/TRACKER SYNTHESIZER -->
+      <div class="report-synth-hero edit-only" id="reportImporterCard">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <span class="tag-pill" style="background:#fef08a; color:#713f12;">🧠 GEMINI MULTIMODAL CLINICAL REPORT SYNTHESIZER</span>
+            <h2 style="font-size:20px; font-weight:900; margin-top:4px;">📥 Upload RBT, IEP, Speech, or OT Reports (PDF, DOCX, TXT, Image)</h2>
+            <p style="font-size:12px; color:#cbd5e1; margin-top:2px;">
+              Upload any clinic/school report (or paste raw text). Gemini reads tables, trial scores, and narrative notes — automatically converting names to 4-letter codes (<code>VeGu</code>) — and lets you review &amp; apply updates to Goals, Trackers, NLA Phrases, and History in 1 click!
+            </p>
+          </div>
+          <span class="tag-pill" style="background:rgba(255,255,255,0.16); color:#fff;">Supports: .PDF · .DOCX · .TXT · .MD · .CSV · .PNG/.JPG</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.3fr 1fr 200px; gap:10px; align-items:stretch; margin-bottom:10px;">
+          <input type="file" id="reportFileInput" class="form-input" style="background:#fff; color:#0f172a; border:none; padding:7px 10px; font-size:12px;" accept=".pdf,.docx,.txt,.md,.csv,.png,.jpg,.jpeg,.webp,application/pdf,image/*" onchange="onReportFilePicked(event)" />
+          <input type="text" id="reportContextHintInput" class="form-input" style="background:#fff; color:#0f172a; border:none; font-size:12px;" placeholder="Optional hint (e.g., '12/05 VyNg ABA session' or 'IEP Q2')" />
+          <button type="button" class="btn-primary" id="btnSynthesizeReport" style="background:#facc15; color:#713f12; justify-content:center; font-weight:900; font-size:13px;" onclick="synthesizeUploadedReport()">
+            ✨ Synthesize Report
+          </button>
+        </div>
+
+        <details style="background:rgba(255,255,255,0.09); border-radius:10px; padding:7px 11px;">
+          <summary style="font-size:11.5px; font-weight:800; color:#e2e8f0; cursor:pointer;">📋 Or Paste Raw Report / CentralReach / Email Text Directly (Optional)</summary>
+          <textarea id="reportPasteTextInput" class="form-input" rows="3" style="margin-top:8px; background:#fff; color:#0f172a; font-size:12px;" placeholder="Paste RBT session notes, SLP/OT summary, or IEP progress text here..."></textarea>
+        </details>
+
+        <!-- Interactive Review & Selective Apply Container -->
+        <div id="reportSynthesisPreview" style="display:none; margin-top:12px; background:#fff; color:#0f172a; border-radius:14px; padding:14px 16px;"></div>
+      </div>
+
       <div class="two-col">
         <!-- Left: Direct Team Messaging & Email Notification Composer -->
         <div>
@@ -1154,7 +1207,8 @@
                 <span class="tag-pill tag-teal">PERMANENT CLINICAL ARCHIVE</span>
                 <h3 style="font-size:17px; font-weight:900; margin-top:3px;">📈 Session &amp; Trial History Log</h3>
               </div>
-              <div style="display:flex; gap:6px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="historyKeywordSearch" class="form-input" style="width:155px; padding:5px 8px; font-size:11.5px;" placeholder="🔍 Filter keyword / note..." oninput="renderSessionHistoryTable()" />
                 <select id="historyFilterTrack" class="form-input" style="width:125px; padding:5px 8px; font-size:11.5px;" onchange="renderSessionHistoryTable()">
                   <option value="all">All Tracks</option>
                   <option value="ABA">🧩 ABA</option>
@@ -2190,17 +2244,47 @@
       showToast(`Active focus switched to Week ${wNum}`);
     }
 
+    const CLINICAL_KEYWORDS_BANK = [
+      "#PromptFade", "#8sWait", "#3D-to-2D", "#5TrialCap", "#60sWaitMat",
+      "#FCT-Break", "#FCT-Help", "#SpontaneousPhrase", "#JointAttention",
+      "#SensoryPrime", "#Fatigue", "#TangibleDenial", "#Generalization"
+    ];
+    let selectedTrialKeywords = new Set(["#8sWait"]);
+    let todayTrialNotes = ["", "", "", "", ""];
+
+    function renderTrialKeywordChips() {
+      const bar = document.getElementById("trialKeywordChipsBar");
+      if (!bar) return;
+      bar.innerHTML = CLINICAL_KEYWORDS_BANK.map(kw => `
+        <button type="button" class="kw-chip ${selectedTrialKeywords.has(kw) ? 'active' : ''}" onclick="toggleTrialKeyword('${kw}')">${kw}</button>
+      `).join("");
+    }
+
+    function toggleTrialKeyword(kw) {
+      if (selectedTrialKeywords.has(kw)) selectedTrialKeywords.delete(kw);
+      else selectedTrialKeywords.add(kw);
+      renderTrialKeywordChips();
+    }
+
+    function setTodayTrialNote(idx, val) {
+      todayTrialNotes[idx] = val;
+    }
+
     function renderTodayTrials() {
+      renderTrialKeywordChips();
       const labels = [
         { code: "I", name: "Indep (I)" }, { code: "V", name: "Visual (V)" },
         { code: "G", name: "Gesture (G)" }, { code: "M", name: "Model (M)" },
         { code: "Vb", name: "Verbal (Vb)" }, { code: "P", name: "Physical (P)" }
       ];
       document.getElementById("todayTrialRowsContainer").innerHTML = appState.todayTrials.map((sel, tIdx) => `
-        <div class="trial-row">
-          <div style="font-weight:800; font-size:12.5px; min-width:80px;">⭐ Trial ${tIdx + 1}</div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            ${labels.map(l => `<button class="p-btn ${sel === l.code ? 'selected' : ''}" data-p="${l.code}" onclick="setTodayTrial(${tIdx}, '${l.code}')">${l.name}</button>`).join("")}
+        <div class="trial-row" style="flex-direction:column; align-items:stretch; gap:5px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="font-weight:800; font-size:12.5px; min-width:74px;">⭐ Trial ${tIdx + 1}</div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; flex:1;">
+              ${labels.map(l => `<button class="p-btn ${sel === l.code ? 'selected' : ''}" data-p="${l.code}" onclick="setTodayTrial(${tIdx}, '${l.code}')">${l.name}</button>`).join("")}
+            </div>
+            <input type="text" class="form-input" style="width:190px; padding:4px 8px; font-size:11px;" value="${escapeHtmlAttr(todayTrialNotes[tIdx] || '')}" placeholder="Trial ${tIdx + 1} note (optional)..." oninput="setTodayTrialNote(${tIdx}, this.value)" />
           </div>
         </div>
       `).join("");
@@ -2224,6 +2308,15 @@
       const indep = appState.todayTrials.filter(t => t === "I").length;
       const pct = indep * 20;
       const note = document.getElementById("todaySessionNoteInput").value.trim();
+      const customKwRaw = (document.getElementById("customTrialKeywordsInput")?.value || "").trim();
+      const customKws = customKwRaw
+        ? customKwRaw.split(/[,\s]+/).filter(Boolean).map(w => w.startsWith("#") ? w : "#" + w)
+        : [];
+      const keywords = [...new Set([...selectedTrialKeywords, ...customKws])];
+      const perTrialNotesClean = todayTrialNotes
+        .map((txt, idx) => txt.trim() ? `T${idx + 1}: ${txt.trim()}` : "")
+        .filter(Boolean);
+
       const activeW = appState.weeks16.find(w => w.week === appState.activeWeekNum);
       const notify = document.getElementById("notifyOnLogCheck").checked;
 
@@ -2242,6 +2335,8 @@
         goalTitle: goalObj ? goalObj.shortName : "",
         mode: appState.curriculumMode === "research" ? "Research" : "Traditional",
         trials: [...appState.todayTrials],
+        trialNotes: perTrialNotesClean,
+        keywords,
         pct,
         ja,
         note: note || `Completed 5 trials on ${goalObj ? goalObj.id + ' (' + goalObj.shortName + ')' : 'Week ' + activeW.week}`
@@ -2255,16 +2350,19 @@
         to: "All Parents & ABA Team",
         tag: pct >= 80 ? "Win" : "Handoff",
         subject: `${goalObj ? goalObj.id + ' · ' : 'Week ' + activeW.week + ' '}${track} Logged (${pct}% Indep)`,
-        body: `Trials: [${entry.trials.join(', ')}] (${indep}/5 Indep)${ja.length ? ' | Joint Attn: ' + ja.join(', ') : ''}.\n${entry.note}`,
+        body: `Trials: [${entry.trials.join(', ')}] (${indep}/5 Indep)${keywords.length ? ' | Keywords: ' + keywords.join(' ') : ''}${ja.length ? ' | Joint Attn: ' + ja.join(', ') : ''}.\n${entry.note}${perTrialNotesClean.length ? '\nPer-Trial Notes: ' + perTrialNotesClean.join(' · ') : ''}`,
         emailed: notify
       });
 
       document.getElementById("todaySessionNoteInput").value = "";
+      if (document.getElementById("customTrialKeywordsInput")) document.getElementById("customTrialKeywordsInput").value = "";
+      todayTrialNotes = ["", "", "", "", ""];
       saveState(true);
+      renderTodayTrials();
       renderIepGoalMasteryBoard();
       renderRoleSmartLens();
       renderMessagesAndHistory();
-      showToast(`Saved ${goalObj ? goalObj.id : track} session (${pct}% Indep) & updated Goal Mastery!`);
+      showToast(`Saved ${goalObj ? goalObj.id : track} session (${pct}% Indep) with ${keywords.length} keyword(s)!`);
 
       if (notify) {
         await triggerNotification(`${goalObj ? goalObj.id + ' ' : ''}${track} Session (${pct}% Indep)`, entry.note + `\nTrials: ${entry.trials.join(', ')}`, "Session Log");
@@ -2901,6 +2999,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-outline" style="background:#facc15; color:#713f12; border:none; font-weight:900; font-size:12px;" onclick="switchTab('studio')">✨ Build &amp; Assign Pack</button>
+            <button type="button" class="btn-outline edit-only" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="switchTab('messages')">📥 Import RBT / IEP Report (AI)</button>
             <button type="button" class="btn-outline edit-only" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="draftParentHandoffFromToday()">📋 Auto-Draft Parent Handoff</button>
           </div>
         `;
@@ -2914,6 +3013,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-outline" style="background:#facc15; color:#713f12; border:none; font-weight:900; font-size:12px;" onclick="switchTab('studio')">✨ Create Weekly Home Pack</button>
+            <button type="button" class="btn-outline edit-only" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="switchTab('messages')">📥 Import Report (AI)</button>
             <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4); font-size:12px;" onclick="openCustomGoalModal()">➕ Add Home Goal</button>
           </div>
         `;
@@ -4407,23 +4507,375 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       renderSessionHistoryTable();
     }
 
+    function filterHistoryByKeyword(kw) {
+      const inp = document.getElementById("historyKeywordSearch");
+      if (inp) {
+        inp.value = kw;
+        renderSessionHistoryTable();
+      }
+    }
+
     function renderSessionHistoryTable() {
       const filterTrack = document.getElementById("historyFilterTrack").value;
-      const rows = appState.sessionHistory.filter(h => filterTrack === "all" || h.track === filterTrack);
-      document.getElementById("sessionHistoryTableBody").innerHTML = rows.map(h => `
+      const searchQ = (document.getElementById("historyKeywordSearch")?.value || "").trim().toLowerCase();
+      const rows = appState.sessionHistory.filter(h => {
+        if (filterTrack !== "all" && h.track !== filterTrack) return false;
+        if (!searchQ) return true;
+        const blob = [
+          h.author, h.track, h.goalId, h.goalTitle, h.note,
+          ...(h.keywords || []), ...(h.trialNotes || []), ...(h.ja || [])
+        ].join(" ").toLowerCase();
+        return blob.includes(searchQ);
+      });
+      document.getElementById("sessionHistoryTableBody").innerHTML = rows.length === 0
+        ? `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:18px;">No matching sessions found. Clear the filter to view all logs.</td></tr>`
+        : rows.map(h => `
         <tr>
           <td><strong>${h.author}</strong><div style="font-size:10.5px; color:var(--muted);">${h.date}</div></td>
-          <td><span class="tag-pill tag-blue" style="font-size:9.5px;">${h.track}</span><div style="font-size:10.5px; color:var(--muted);">Wk ${h.week} · ${h.mode}</div></td>
+          <td>
+            <span class="tag-pill tag-blue" style="font-size:9.5px;">${h.track}</span>
+            ${h.goalId ? `<div style="font-size:10px; font-weight:800; color:#6d28d9; margin-top:2px;">🎯 ${h.goalId}</div>` : ''}
+            <div style="font-size:10.5px; color:var(--muted);">Wk ${h.week} · ${h.mode}</div>
+          </td>
           <td>
             <strong style="color:${h.pct >= 80 ? '#16a34a' : '#d97706'}; font-size:13px;">${h.pct}% Indep</strong>
             <div style="font-size:10.5px; color:var(--muted);">[${(h.trials || []).join(', ')}]</div>
           </td>
           <td style="font-size:11.5px; color:#334155;">
-            ${h.note}
+            <div>${h.note}</div>
+            ${(h.trialNotes && h.trialNotes.length) ? `<div style="font-size:10.5px; color:#1e40af; background:#eff6ff; border-radius:6px; padding:3px 6px; margin-top:3px;"><strong>Per-Trial:</strong> ${h.trialNotes.join(' · ')}</div>` : ''}
+            ${(h.keywords && h.keywords.length) ? `<div style="margin-top:3px;">${h.keywords.map(k => `<span class="kw-badge" onclick="filterHistoryByKeyword('${escapeHtmlAttr(k)}')">${escapeHtmlAttr(k)}</span>`).join('')}</div>` : ''}
             ${(h.ja && h.ja.length) ? `<div style="font-size:10.5px; color:#0f766e; font-weight:700; margin-top:2px;">👀 JA: ${h.ja.join(', ')}</div>` : ''}
           </td>
         </tr>
       `).join("");
+    }
+
+    // ==================== GEMINI MULTIMODAL REPORT IMPORTER & GOAL SYNTHESIZER ====================
+    let pendingReportFile = null;
+    let lastReportSynthesis = null;
+
+    function onReportFilePicked(ev) {
+      pendingReportFile = (ev.target.files && ev.target.files[0]) || null;
+      if (pendingReportFile) {
+        showToast(`📎 Selected "${pendingReportFile.name}" — click ✨ Synthesize Report!`);
+      }
+    }
+
+    async function readUploadedReportPayload(file, pastedText) {
+      if (!file) {
+        return { fileName: "Pasted_Clinical_Report.txt", mimeType: "text/plain", base64Data: "", extractedText: pastedText };
+      }
+      const name = file.name || "Uploaded_Report";
+      const ext = name.split(".").pop().toLowerCase();
+      const mime = file.type || (ext === "pdf" ? "application/pdf" : (ext === "png" ? "image/png" : (ext === "jpg" || ext === "jpeg" ? "image/jpeg" : "text/plain")));
+
+      // Native PDF or Image -> send base64 directly to Gemini Multimodal!
+      if (ext === "pdf" || /^(pdf|png|jpg|jpeg|webp)$/.test(ext) || /^(application\/pdf|image\/)/.test(mime)) {
+        const base64Data = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || "").split(",")[1] || "");
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        return { fileName: name, mimeType: ext === "pdf" ? "application/pdf" : mime, base64Data, extractedText: pastedText };
+      }
+
+      // Word .docx -> extract clean text via Mammoth.js
+      if (ext === "docx") {
+        if (typeof window.mammoth !== "object" || !window.mammoth.extractRawText) {
+          throw new Error("DOCX parser (mammoth.js) needs internet once, or paste the Word document text into the box below.");
+        }
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await window.mammoth.extractRawText({ arrayBuffer });
+        return { fileName: name, mimeType: "text/plain", base64Data: "", extractedText: (result.value || "") + (pastedText ? "\n\n" + pastedText : "") };
+      }
+
+      // TXT / MD / CSV -> plain text
+      const txt = await file.text();
+      return { fileName: name, mimeType: "text/plain", base64Data: "", extractedText: txt + (pastedText ? "\n\n" + pastedText : "") };
+    }
+
+    async function callGeminiMultimodalDirectFromBrowser(apiKey, payload, existingGoals, reportHint) {
+      const preferred = (window.TEAM_VEGU_LOCAL_CONFIG && window.TEAM_VEGU_LOCAL_CONFIG.geminiModel) || "gemini-3.5-flash-lite";
+      const candidateModels = [...new Set([
+        preferred, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite",
+        "gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.5-flash"
+      ])];
+
+      const goalsSummary = existingGoals.map(g => `- ${g.id} (${g.isIep ? 'IEP' : 'Non-IEP'} · ${g.domain}): ${g.shortName} [${g.baselinePct}%->${g.targetPct}%]`).join("\n");
+      const promptText = `You are a pediatric BCBA, SLP, and IEP Coordinator synthesizing an uploaded clinical/school report for 4-year-old VeGu.
+PRIVACY: Never output full personal names. Convert every name to a 4-letter short code (e.g., Vedant Gupta -> VeGu, Stephi Mathew -> StMa, Vy Nguyen -> VyNg, Winston Codling -> WiCo, Matthew Garavaglia -> MaGa). English only.
+EXISTING GOALS IN HUB:
+${goalsSummary}
+FILE: ${payload.fileName} (${payload.mimeType}) ${reportHint ? '| HINT: ' + reportHint : ''}
+Return ONLY valid JSON:
+{"reportType":"...","reportDate":"...","providerInitials":"...","reportSummary":"2-3 crisp sentences...","keywords":["#PromptFade"],"trialLogsToAdd":[{"goalId":"IEP-SP-01","track":"ABA","pct":80,"trials":["I","I","I","I","G"],"keywords":["#PromptFade"],"note":"..."}],"newGoalsSuggested":[{"isIep":true,"domain":"Speech","shortName":"...","baselinePct":30,"targetPct":80,"assignedTo":"both","tip":"..."}],"phrasesHeard":[{"stage":"Stage 2 Mitigated","phrase":"\\"...\\"","context":"..."}],"methodInsights":["..."],"recommendedNextWorksheet":{"goalId":"IEP-SP-01","domain":"Speech","template":"vsd_kitchen","prompt":"..."}}`;
+
+      const parts = [{ text: promptText }];
+      if (payload.base64Data && /^(application\/pdf|image\/)/.test(payload.mimeType)) {
+        parts.push({ inlineData: { mimeType: payload.mimeType === "image/jpg" ? "image/jpeg" : payload.mimeType, data: payload.base64Data } });
+      } else {
+        parts.push({ text: "\n=== REPORT TEXT ===\n" + String(payload.extractedText || "").slice(0, 60000) });
+      }
+
+      let lastErr = "Gemini Multimodal failed";
+      for (const model of candidateModels) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const r = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts }],
+            generationConfig: { temperature: 0.3, responseMimeType: "application/json" }
+          })
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.ok) {
+          const outParts = data?.candidates?.[0]?.content?.parts || [];
+          const textPart = outParts.find(p => typeof p.text === "string" && !p.thought) || outParts.find(p => typeof p.text === "string");
+          const cleaned = (textPart ? textPart.text : "").replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+          return { model, synthesis: JSON.parse(cleaned) };
+        }
+        lastErr = data?.error?.message || `HTTP ${r.status} on ${model}`;
+        if (r.status !== 404 && r.status !== 503 && r.status !== 429) throw new Error(lastErr);
+      }
+      throw new Error(lastErr);
+    }
+
+    async function synthesizeUploadedReport() {
+      if (currentUser && currentUser.permission === "readonly") return;
+      const pastedText = (document.getElementById("reportPasteTextInput")?.value || "").trim();
+      const reportHint = (document.getElementById("reportContextHintInput")?.value || "").trim();
+      if (!pendingReportFile && !pastedText) {
+        showToast("Select a PDF, DOCX, TXT, or Image report (or paste text) first!");
+        return;
+      }
+
+      const btn = document.getElementById("btnSynthesizeReport");
+      const localKey = getActiveLocalGeminiKey();
+      btn.disabled = true;
+      btn.textContent = "⏳ Reading & Synthesizing...";
+
+      try {
+        const payload = await readUploadedReportPayload(pendingReportFile, pastedText);
+        const existingGoals = getAllGoals();
+        let synthesis = null;
+        let usedModel = "gemini-3.5-flash-lite";
+
+        if (window.location.protocol !== "file:") {
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (localKey) headers["x-gemini-key"] = localKey;
+            const res = await fetch("/api/analyze-report", {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ ...payload, existingGoals, reportHint })
+            });
+            const data = await res.json();
+            if (res.ok && data.synthesis) {
+              synthesis = data.synthesis;
+              usedModel = data.model || usedModel;
+            }
+          } catch (e) {}
+        }
+
+        if (!synthesis && localKey) {
+          const direct = await callGeminiMultimodalDirectFromBrowser(localKey, payload, existingGoals, reportHint);
+          synthesis = direct.synthesis;
+          usedModel = direct.model;
+        }
+
+        if (!synthesis) {
+          showToast("Add a Google Gemini API key (in local-config.js, Parent Admin, or Vercel) to synthesize reports!");
+          return;
+        }
+
+        lastReportSynthesis = { ...synthesis, sourceFile: payload.fileName, model: usedModel };
+        renderReportSynthesisPreview(lastReportSynthesis);
+        showToast(`✨ Synthesized "${payload.fileName}" with Gemini Multimodal (${usedModel})!`);
+      } catch (err) {
+        console.error(err);
+        showToast("Could not synthesize report: " + (err.message || "check file format or API key"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Synthesize Report";
+      }
+    }
+
+    function renderReportSynthesisPreview(s) {
+      const box = document.getElementById("reportSynthesisPreview");
+      if (!box) return;
+      box.style.display = "block";
+      const trials = s.trialLogsToAdd || [];
+      const newGoals = s.newGoalsSuggested || [];
+      const phrases = s.phrasesHeard || [];
+      const insights = s.methodInsights || [];
+      const kws = s.keywords || [];
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <span class="tag-pill tag-teal">✨ GEMINI MULTIMODAL SYNTHESIS · ${escapeHtmlAttr(s.reportType || 'Clinical Report')}</span>
+            <span class="tag-pill tag-purple" style="margin-left:4px;">Provider: ${escapeHtmlAttr(s.providerInitials || 'Team')} · ${escapeHtmlAttr(s.reportDate || '')}</span>
+          </div>
+          <button type="button" class="btn-outline" style="padding:3px 9px; font-size:11px;" onclick="document.getElementById('reportSynthesisPreview').style.display='none'">✕ Close</button>
+        </div>
+        <div style="font-size:13px; color:#0f172a; font-weight:700; background:#f0fdfa; border-left:4px solid #0f766e; padding:9px 12px; border-radius:8px; margin-bottom:8px;">
+          ${escapeHtmlAttr(s.reportSummary || '')}
+        </div>
+        ${kws.length ? `<div style="margin-bottom:8px;">${kws.map(k => `<span class="kw-badge">${escapeHtmlAttr(k)}</span>`).join('')}</div>` : ''}
+        ${insights.length ? `<div style="font-size:11.5px; color:#334155; margin-bottom:10px;"><strong>💡 Method Insights:</strong><ul style="margin:3px 0 0 18px;">${insights.map(x => `<li>${escapeHtmlAttr(x)}</li>`).join('')}</ul></div>` : ''}
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-bottom:12px;">
+          <div style="border:1.5px solid #bfdbfe; background:#eff6ff; border-radius:11px; padding:9px 11px;">
+            <label style="font-size:12px; font-weight:900; color:#1e40af; cursor:pointer;">
+              <input type="checkbox" id="applySynthTrialsChk" checked /> 📊 Add ${trials.length} Trial Log(s) → History &amp; Goal Mastery
+            </label>
+            <div style="font-size:11px; color:#334155; margin-top:5px;">
+              ${trials.length ? trials.map(t => `<div style="margin-bottom:4px;">• <strong>${escapeHtmlAttr(t.goalId || t.track)}</strong>: <strong>${t.pct}%</strong> [${(t.trials||[]).join(' ')}] — ${escapeHtmlAttr(t.note)}</div>`).join('') : '<em>None extracted</em>'}
+            </div>
+          </div>
+
+          <div style="border:1.5px solid #d8b4fe; background:#faf5ff; border-radius:11px; padding:9px 11px;">
+            <label style="font-size:12px; font-weight:900; color:#6d28d9; cursor:pointer;">
+              <input type="checkbox" id="applySynthGoalsChk" ${newGoals.length ? 'checked' : ''} /> 🎯 Add ${newGoals.length} New IEP / Non-IEP Goal(s)
+            </label>
+            <div style="font-size:11px; color:#334155; margin-top:5px;">
+              ${newGoals.length ? newGoals.map(g => `<div style="margin-bottom:4px;">• <strong>[${g.isIep ? 'IEP' : 'Non-IEP'}]</strong> ${escapeHtmlAttr(g.shortName)} (${g.baselinePct}%→${g.targetPct}%)</div>`).join('') : '<em>All report targets map cleanly to existing goals!</em>'}
+            </div>
+          </div>
+
+          <div style="border:1.5px solid #86efac; background:#f0fdf4; border-radius:11px; padding:9px 11px;">
+            <label style="font-size:12px; font-weight:900; color:#15803d; cursor:pointer;">
+              <input type="checkbox" id="applySynthPhrasesChk" ${phrases.length ? 'checked' : ''} /> 🎵 Add ${phrases.length} NLA Phrase(s) + Post Summary Alert
+            </label>
+            <div style="font-size:11px; color:#334155; margin-top:5px;">
+              ${phrases.length ? phrases.map(p => `<div style="margin-bottom:3px;">• ${escapeHtmlAttr(p.phrase)} (${escapeHtmlAttr(p.stage)})</div>`).join('') : '<em>No new quotes extracted (Summary will still post).</em>'}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-primary" style="background:#16a34a;" onclick="applyReportSynthesisUpdates()">✅ Apply Selected Updates to Hub &amp; Notify Team</button>
+          ${s.recommendedNextWorksheet && s.recommendedNextWorksheet.prompt ? `<button type="button" class="btn-outline" style="border-color:#7c3aed; color:#6d28d9;" onclick="launchRecommendedWorksheetFromReport()">✨ Build Recommended Next Worksheet</button>` : ''}
+        </div>
+      `;
+    }
+
+    async function applyReportSynthesisUpdates() {
+      if (!lastReportSynthesis) return;
+      const s = lastReportSynthesis;
+      const addTrials = document.getElementById("applySynthTrialsChk")?.checked;
+      const addGoals = document.getElementById("applySynthGoalsChk")?.checked;
+      const addPhrases = document.getElementById("applySynthPhrasesChk")?.checked;
+      const nowStr = new Date().toLocaleString([], { month: '2-digit', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      let addedCount = 0;
+
+      if (addTrials && Array.isArray(s.trialLogsToAdd)) {
+        s.trialLogsToAdd.forEach((t, i) => {
+          appState.sessionHistory.unshift({
+            id: `h-ai-${Date.now()}-${i}`,
+            date: s.reportDate || nowStr,
+            author: `${s.providerInitials || activePerson} (AI Import)`,
+            week: appState.activeWeekNum,
+            track: t.track || "ABA",
+            goalId: t.goalId || "",
+            mode: appState.curriculumMode === "research" ? "Research" : "Traditional",
+            trials: Array.isArray(t.trials) && t.trials.length ? t.trials : ["I","I","I","G","G"],
+            keywords: [...new Set([...(t.keywords || []), ...(s.keywords || []), "#AI-Import"])],
+            pct: Number(t.pct) || 0,
+            ja: [],
+            note: `[Report: ${s.sourceFile}] ${t.note || ''}`
+          });
+          addedCount++;
+        });
+      }
+
+      if (addGoals && Array.isArray(s.newGoalsSuggested)) {
+        if (!Array.isArray(appState.customGoals)) appState.customGoals = [];
+        s.newGoalsSuggested.forEach(g => {
+          const num = appState.customGoals.length + 1;
+          const prefix = g.isIep ? "IEP-IMP" : "CLINIC";
+          appState.customGoals.unshift({
+            id: `${prefix}-${String(num).padStart(2, "0")}`,
+            isIep: !!g.isIep,
+            domain: g.domain || "ABA",
+            assignedTo: g.assignedTo || "both",
+            shortName: g.shortName,
+            title: `${g.isIep ? 'IEP Goal' : 'Non-IEP Goal'}: ${g.shortName}`,
+            baselinePct: Number(g.baselinePct) || 20,
+            targetPct: Number(g.targetPct) || 80,
+            recommendedTemplate: "dtt",
+            masteryCriteria: `≥ ${Math.round((Number(g.targetPct) || 80) / 20)}/5 (${g.targetPct || 80}%) Independent across 2 sessions`,
+            provenMethod: g.tip || "3–5 word cue + visual + 8s silent wait",
+            parentPlainTip: g.tip || "Use visual cue + 8s silent wait!",
+            rbtProtocolTip: g.tip || "Cap at 5 trials + prompt fade.",
+            defaultPrompt: `Create a high-contrast visual practice worksheet for VeGu targeting: ${g.shortName}`
+          });
+          addedCount++;
+        });
+      }
+
+      if (addPhrases && Array.isArray(s.phrasesHeard)) {
+        s.phrasesHeard.forEach(p => {
+          appState.phrases.unshift({
+            stage: p.stage || "Stage 2 Mitigated",
+            phrase: p.phrase,
+            context: `${p.context || s.sourceFile}`,
+            author: `${s.providerInitials || activePerson} (Import)`
+          });
+        });
+      }
+
+      appState.revisions.unshift({
+        date: new Date().toLocaleDateString(),
+        author: activePerson,
+        week: `Report Import (${s.sourceFile})`,
+        note: `AI Multimodal synthesis (${s.reportType}): ${s.reportSummary}`
+      });
+
+      appState.messages.unshift({
+        id: "m-" + Date.now(),
+        date: nowStr,
+        author: activePerson,
+        to: "All Parents & ABA Team",
+        tag: "Handoff",
+        subject: `📥 AI Report Synthesized: ${s.sourceFile} (${s.providerInitials || 'Team'})`,
+        body: `${s.reportSummary}\nKeywords: ${(s.keywords || []).join(' ')}\nUpdated ${addedCount} tracker/goal item(s) in Hub.`,
+        emailed: false
+      });
+
+      saveState(true);
+      populateGoalSelectors();
+      renderIepGoalMasteryBoard();
+      renderRoleSmartLens();
+      renderQuickPhraseWall();
+      renderRevisionHistory();
+      renderMessagesAndHistory();
+
+      await pushTeamNotification({
+        targetRole: "all",
+        type: "goal",
+        title: `📥 Report Synthesized & Goals Updated: ${s.sourceFile}`,
+        body: `${s.reportSummary}`,
+        actionTab: "today",
+        alsoExternal: true
+      });
+
+      document.getElementById("reportSynthesisPreview").style.display = "none";
+      document.getElementById("reportFileInput").value = "";
+      document.getElementById("reportPasteTextInput").value = "";
+      pendingReportFile = null;
+      showToast(`✅ Applied ${addedCount} report update(s) to Goal Mastery, Trackers & History!`);
+    }
+
+    function launchRecommendedWorksheetFromReport() {
+      if (!lastReportSynthesis || !lastReportSynthesis.recommendedNextWorksheet) return;
+      const rec = lastReportSynthesis.recommendedNextWorksheet;
+      useAiPromptPreset(rec.prompt, rec.domain || "ABA", rec.template || "dtt", rec.goalId || "");
+      switchTab("studio");
+      showToast("✨ Loaded recommended next worksheet prompt — click Generate!");
     }
 
     async function sendTeamMessage() {
@@ -4523,16 +4975,16 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
     }
 
     function exportHistoryCSV() {
-      const header = "Date,Author,Week,Track,Mode,PercentIndep,Trials,JointAttention,Notes\n";
+      const header = "Date,Author,Week,Track,GoalID,Mode,PercentIndep,Trials,Keywords,PerTrialNotes,JointAttention,Notes\n";
       const rows = appState.sessionHistory.map(h =>
-        `"${h.date}","${h.author}","Week ${h.week}","${h.track}","${h.mode}","${h.pct}%","${(h.trials||[]).join(' ')}","${(h.ja||[]).join('; ')}","${(h.note||'').replace(/"/g, '""')}"`
+        `"${h.date}","${h.author}","Week ${h.week}","${h.track}","${h.goalId||''}","${h.mode}","${h.pct}%","${(h.trials||[]).join(' ')}","${(h.keywords||[]).join(' ')}","${(h.trialNotes||[]).join(' | ').replace(/"/g, '""')}","${(h.ja||[]).join('; ')}","${(h.note||'').replace(/"/g, '""')}"`
       ).join("\n");
       const blob = new Blob([header + rows], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "Team_VeGu_Session_History.csv";
       a.click();
-      showToast("Exported Team_VeGu_Session_History.csv!");
+      showToast("Exported Team_VeGu_Session_History.csv with Keywords & Per-Trial Notes!");
     }
 
     // ==================== TAB 4: 16-WEEK LIVING PLAN ====================
