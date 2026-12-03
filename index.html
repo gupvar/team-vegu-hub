@@ -659,6 +659,18 @@
             </select>
           </div>
 
+          <div class="form-group">
+            <label>Illustration Style (Verified Crisp Art)</label>
+            <select id="studioArtStyleSelect" class="form-input" onchange="renderStudioWorksheet()">
+              <option value="openmoji_color" selected>🎨 Picture-Book Vectors (Bold Outlines · Color)</option>
+              <option value="openmoji_bw">🖍️ Coloring Line-Art (Black &amp; White to Color!)</option>
+              <option value="twemoji">✨ Flat Color Vectors (Twemoji)</option>
+              <option value="native">📱 Offline System Color Icons (Zero Internet)</option>
+            </select>
+          </div>
+
+          <input type="file" id="cardPhotoUploadInput" accept="image/*" style="display:none;" onchange="handleCardPhotoSelected(event)" />
+
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
             <div class="form-group">
               <label>Print Dots (🟢 ●)</label>
@@ -1757,8 +1769,8 @@
       const candidateModels = [...new Set([preferred, "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash"])];
       const fullPrompt = `You are a pediatric BCBA & SLP creating a printable visual worksheet for 4-year-old VeGu (Receptive < Expressive, 5-trial fine-motor cap, 8s wait, 100% Letters B/V/C, loves dinosaurs/cars/kitchen, English only, always use short name VeGu). Mode: ${appState.curriculumMode}. Domain: ${domain}. Template: ${template}.
 Return ONLY valid JSON:
-{"title":"...","subtitleTag":"...","adultScript":"...","whyItHelpsVeGu":"...","sensoryPrime":"...","template":"${template}","gestaltStem1":"LET'S GO...","gestaltStem2":"PUT IT IN...","zoneATitle":"ZONE A","zoneBTitle":"ZONE B","jointAttentionPrompt":"...","cards":[{"label":"...","sub":"...","cat":"...","icon":"🦖","svg":"<svg viewBox='0 0 100 100' width='60' height='60'>...</svg>","wordCount":2}]}
-Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prompt}`;
+{"title":"...","subtitleTag":"...","adultScript":"...","whyItHelpsVeGu":"...","sensoryPrime":"...","template":"${template}","gestaltStem1":"LET'S GO...","gestaltStem2":"PUT IT IN...","zoneATitle":"ZONE A","zoneBTitle":"ZONE B","jointAttentionPrompt":"...","cards":[{"label":"...","sub":"...","cat":"...","icon":"🚗","wordCount":2}]}
+Provide 6 cards. Do NOT output raw SVG markup — choose the single most exact standard Unicode emoji in "icon" for every card (e.g., 🚗, 🚕, 🚒, 🚚, 🦖, 🦕, 🏠, 🍎, 🍴, 🪥, ✂️, ☂️) so our studio renders verified professional vector art. Request: ${prompt}`;
 
       let lastErr = "Gemini API request failed";
       for (const model of candidateModels) {
@@ -1852,10 +1864,92 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
       renderStudioWorksheet();
     }
 
+    let pendingPhotoCardIndex = -1;
+
+    function triggerCardPhotoUpload(cardIdx) {
+      pendingPhotoCardIndex = cardIdx;
+      const input = document.getElementById("cardPhotoUploadInput");
+      if (input) {
+        input.value = "";
+        input.click();
+      }
+    }
+
+    function clearCardPhoto(cardIdx) {
+      const cards = (appState.currentWorksheet && appState.currentWorksheet.cards) || [];
+      if (cards[cardIdx]) {
+        delete cards[cardIdx].photoDataUrl;
+        renderStudioWorksheet();
+        showToast("Switched card back to vector illustration.");
+      }
+    }
+
+    function handleCardPhotoSelected(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file || pendingPhotoCardIndex < 0) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 240;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL("image/jpeg", 0.85);
+          const cards = (appState.currentWorksheet && appState.currentWorksheet.cards) || [];
+          if (cards[pendingPhotoCardIndex]) {
+            cards[pendingPhotoCardIndex].photoDataUrl = dataUrl;
+            renderStudioWorksheet();
+            showToast("📷 Added real photo to card!");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function emojiToHexList(emoji, keepFe0f) {
+      return [...String(emoji || "⭐")]
+        .map(ch => ch.codePointAt(0).toString(16))
+        .filter(h => keepFe0f || h !== "fe0f");
+    }
+
+    function getArtUrlsForEmoji(emoji, style) {
+      const clean = (emoji || "⭐").trim();
+      const hexNo = emojiToHexList(clean, false);
+      const hexYes = emojiToHexList(clean, true);
+      const omBase = style === "openmoji_bw"
+        ? "https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji@latest/black/svg/"
+        : "https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji@latest/color/svg/";
+      const omNo = omBase + hexNo.join("-").toUpperCase() + ".svg";
+      const omYes = omBase + hexYes.join("-").toUpperCase() + ".svg";
+      const tw = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/" + hexNo.join("-") + ".svg";
+      if (style === "twemoji") return [tw, omNo, omYes];
+      return omNo === omYes ? [omNo, tw] : [omNo, omYes, tw];
+    }
+
+    window.handleArtImgError = function(imgEl) {
+      const fallbacks = (imgEl.dataset.fallbacks || "").split("|").filter(Boolean);
+      if (fallbacks.length > 0) {
+        const nextUrl = fallbacks.shift();
+        imgEl.dataset.fallbacks = fallbacks.join("|");
+        imgEl.src = nextUrl;
+      } else {
+        const span = document.createElement("div");
+        span.style.cssText = "font-size:52px; line-height:1.1; margin:4px 0;";
+        span.textContent = imgEl.dataset.emoji || "⭐";
+        imgEl.replaceWith(span);
+      }
+    };
+
     function renderStudioWorksheet() {
       const ws = appState.currentWorksheet || DEFAULT_WORKSHEET;
       const tpl = document.getElementById("studioTemplateSelect").value;
       ws.template = tpl;
+      const artStyleEl = document.getElementById("studioArtStyleSelect");
+      const artStyle = artStyleEl ? artStyleEl.value : "openmoji_color";
       const showDots = document.getElementById("studioPrintDotsSelect").value === "on";
       const cols = document.getElementById("studioColsSelect").value;
       const theme = document.getElementById("studioThemeSelect").value;
@@ -1868,9 +1962,25 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
         ? `<div style="margin-top:4px; letter-spacing:4px; font-size:13px;"><span style="color:#16a34a;">🟢</span>${" <span style='color:#2563eb;'>●</span>".repeat(Math.max(0, n - 1))}</div>`
         : "";
 
-      const renderArt = (c) => (c.svg && c.svg.trim().startsWith("<svg"))
-        ? `<div style="height:68px; display:flex; align-items:center; justify-content:center;">${c.svg}</div>`
-        : `<div style="font-size:44px; line-height:1.1; margin:6px 0;">${c.icon || '⭐'}</div>`;
+      const renderArt = (c, idx, sizePx = 74) => {
+        const photoBtn = typeof idx === "number"
+          ? `<div class="no-print" style="position:absolute; top:4px; left:6px; display:flex; gap:3px;">
+               <button type="button" title="Upload real photo of VeGu's toy/object" onclick="triggerCardPhotoUpload(${idx})" style="border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:10px; padding:1px 5px; cursor:pointer; color:#334155;">📷</button>
+               ${c.photoDataUrl ? `<button type="button" title="Remove photo" onclick="clearCardPhoto(${idx})" style="border:1px solid #fca5a5; background:#fef2f2; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer; color:#dc2626;">✕</button>` : ""}
+             </div>`
+          : "";
+        if (c.photoDataUrl) {
+          return `${photoBtn}<div style="height:${sizePx + 4}px; display:flex; align-items:center; justify-content:center; margin:4px 0;"><img src="${c.photoDataUrl}" alt="${c.label || ''}" style="max-height:${sizePx}px; max-width:92%; border-radius:10px; object-fit:contain; border:1px solid #e2e8f0;" /></div>`;
+        }
+        const emoji = (c.icon || "⭐").trim();
+        if (artStyle === "native") {
+          return `${photoBtn}<div style="font-size:${Math.round(sizePx * 0.72)}px; line-height:1.1; margin:4px 0;">${emoji}</div>`;
+        }
+        const urls = getArtUrlsForEmoji(emoji, artStyle);
+        const primary = urls[0];
+        const rest = urls.slice(1).join("|");
+        return `${photoBtn}<div style="height:${sizePx + 4}px; display:flex; align-items:center; justify-content:center; margin:3px 0;"><img src="${primary}" data-fallbacks="${rest}" data-emoji="${emoji}" alt="${c.label || ''}" onerror="handleArtImgError(this)" style="width:${sizePx}px; height:${sizePx}px; object-fit:contain;" /></div>`;
+      };
 
       const cards = ws.cards || DEFAULT_WORKSHEET.cards;
       let bodyHtml = "";
@@ -1886,7 +1996,7 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
               </div>
               <div style="font-size:20px; font-weight:900; color:#2563eb; text-align:center;">+</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
-                ${cards.slice(0, 3).map(c => `<div class="ws-live-card" style="padding:8px;">${renderArt(c)}<div style="font-size:12px; font-weight:900;">"${c.label}"</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:8px;">${renderArt(c, i, 64)}<div style="font-size:12px; font-weight:900;">"${c.label}"</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
             <div style="border:3px solid #16a34a; border-radius:16px; padding:11px; background:#f0fdf4; display:grid; grid-template-columns: 180px 22px 1fr; align-items:center; gap:8px;">
@@ -1897,7 +2007,7 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
               </div>
               <div style="font-size:20px; font-weight:900; color:#16a34a; text-align:center;">+</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
-                ${cards.slice(3, 6).map(c => `<div class="ws-live-card" style="padding:8px; border-color:#16a34a;">${renderArt(c)}<div style="font-size:12px; font-weight:900;">"${c.label}"</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:8px; border-color:#16a34a;">${renderArt(c, i + 3, 64)}<div style="font-size:12px; font-weight:900;">"${c.label}"</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
           </div>
@@ -1908,13 +2018,13 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
             <div style="border:3.5px solid #16a34a; border-radius:18px; background:#f0fdf4; padding:12px; text-align:center;">
               <div style="background:#16a34a; color:#fff; font-weight:900; font-size:12.5px; padding:5px 10px; border-radius:8px;">${ws.zoneATitle || 'ZONE A: 3D TOY -> 2D CARD'}</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px;">
-                ${cards.slice(0, 3).map(c => `<div class="ws-live-card" style="padding:7px; border-color:#16a34a;">${renderArt(c)}<div style="font-size:11px; font-weight:900;">${c.label}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="padding:7px; border-color:#16a34a;">${renderArt(c, i, 66)}<div style="font-size:11px; font-weight:900;">${c.label}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
             <div style="border:3.5px solid #ea580c; border-radius:18px; background:#fff7ed; padding:12px; text-align:center;">
               <div style="background:#ea580c; color:#fff; font-weight:900; font-size:12.5px; padding:5px 10px; border-radius:8px;">${ws.zoneBTitle || 'ZONE B: 3D TOY -> 2D CARD'}</div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px;">
-                ${cards.slice(3, 6).map(c => `<div class="ws-live-card" style="padding:7px; border-color:#ea580c;">${renderArt(c)}<div style="font-size:11px; font-weight:900;">${c.label}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
+                ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="padding:7px; border-color:#ea580c;">${renderArt(c, i + 3, 66)}<div style="font-size:11px; font-weight:900;">${c.label}</div>${makeDots(c.wordCount || 2)}</div>`).join("")}
               </div>
             </div>
           </div>
@@ -1926,13 +2036,13 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
         bodyHtml = `
           <div style="border:3px solid #0f172a; border-radius:18px; padding:14px; background:linear-gradient(180deg, #f0f9ff 0%, #fefce8 60%, #f1f5f9 60%);">
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:10px;">
-              ${cards.slice(0, 3).map(c => `<div class="ws-live-card" style="border-style:solid; border-color:#2563eb;"><span class="tag-pill tag-blue">${c.cat || 'ON / IN'}</span>${renderArt(c)}<div style="font-weight:900; font-size:13px;">"${c.label}"</div><div style="font-size:10.5px; color:#475569;">${c.sub || ''}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
+              ${cards.slice(0, 3).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#2563eb;"><span class="tag-pill tag-blue">${c.cat || 'ON / IN'}</span>${renderArt(c, i, 70)}<div style="font-weight:900; font-size:13px;">"${c.label}"</div><div style="font-size:10.5px; color:#475569;">${c.sub || ''}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
             </div>
             <div style="background:#b45309; color:#fff; font-weight:900; font-size:11px; text-align:center; padding:4px; border-radius:6px; margin-bottom:10px;">
               ▲ ABOVE / ON THE TABLE &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ▼ UNDER THE TABLE
             </div>
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
-              ${cards.slice(3, 6).map(c => `<div class="ws-live-card" style="border-style:solid; border-color:#d97706;"><span class="tag-pill tag-aba">${c.cat || 'UNDER'}</span>${renderArt(c)}<div style="font-weight:900; font-size:13px;">"${c.label}"</div><div style="font-size:10.5px; color:#475569;">${c.sub || ''}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
+              ${cards.slice(3, 6).map((c, i) => `<div class="ws-live-card" style="border-style:solid; border-color:#d97706;"><span class="tag-pill tag-aba">${c.cat || 'UNDER'}</span>${renderArt(c, i + 3, 70)}<div style="font-weight:900; font-size:13px;">"${c.label}"</div><div style="font-size:10.5px; color:#475569;">${c.sub || ''}</div>${makeDots(c.wordCount || 3)}</div>`).join("")}
             </div>
           </div>
         `;
@@ -1940,13 +2050,13 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
         bodyHtml = `
           <div style="display:grid; grid-template-columns: 155px 1fr; gap:14px;">
             <div style="border:3.5px dashed #2563eb; border-radius:16px; background:#eff6ff; padding:12px; text-align:center; display:flex; flex-direction:column; justify-content:center;">
-              <div style="font-size:50px;">🖐️</div>
+              ${renderArt({ icon: "🖐️", label: "Helper Hand" }, null, 64)}
               <div style="font-weight:900; font-size:13.5px; color:#1e3a8a;">HELPER HAND HERE</div>
               <div style="font-size:10.5px; color:#1d4ed8; margin-top:4px;">Hold paper flat or tape vertically on wall!</div>
             </div>
             <div style="display:flex; flex-direction:column; gap:11px;">
               <div style="border:3px solid #db2777; border-radius:14px; padding:12px 16px; background:#fdf2f8; display:flex; align-items:center; justify-content:space-between;">
-                <span style="font-size:28px;">🚗✂</span>
+                <div style="display:flex; align-items:center; gap:4px;">${renderArt({ icon: "🚗", label: "Car" }, null, 46)}${renderArt({ icon: "✂️", label: "Scissors" }, null, 38)}</div>
                 <div style="flex:1; border-top:7px dashed #be185d; margin:0 12px; display:flex; justify-content:space-around;">
                   <span style="background:#fef08a; border:2px solid #ca8a04; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:900; margin-top:-13px;">⛽ PIT STOP 1 (1.5")</span>
                   <span style="background:#bae6fd; border:2px solid #0284c7; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:900; margin-top:-13px;">🔧 PIT STOP 2 (3.0")</span>
@@ -1970,24 +2080,26 @@ Provide 6 cards with colorful simple child-friendly inline SVGs. Request: ${prom
             </div>
             <div style="border:3px solid #16a34a; border-radius:16px; padding:12px; background:#f0fdf4; text-align:center;">
               <div style="font-weight:900; font-size:14px; color:#14532d;">FIRST 5 TRIALS ➔ THEN REWARD</div>
-              <div style="font-size:38px; margin:10px 0;">🦖 🤸 🌊 🎵</div>
+              <div style="display:flex; justify-content:center; gap:8px; margin:8px 0;">
+                ${["🦖","🚗","⚽","🎵"].map(ic => renderArt({ icon: ic }, null, 44)).join("")}
+              </div>
             </div>
           </div>
           <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
-            <div class="ws-live-card" style="border-color:#16a34a;"><div style="font-size:30px;">📦</div><strong>"OPEN BOX"</strong>${makeDots(2)}</div>
-            <div class="ws-live-card" style="border-color:#d97706;"><div style="font-size:30px;">🙋‍♂️</div><strong>"HELP PLEASE"</strong>${makeDots(2)}</div>
-            <div class="ws-live-card" style="border-color:#dc2626;"><div style="font-size:30px;">🛑</div><strong>"STOP"</strong>${makeDots(1)}</div>
-            <div class="ws-live-card" style="border-color:#7c3aed;"><div style="font-size:30px;">⏸️</div><strong>"BREAK PLEASE"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#16a34a;">${renderArt({ icon: "📦", label: "Open Box" }, null, 52)}<strong>"OPEN BOX"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#d97706;">${renderArt({ icon: "🙋‍♂️", label: "Help Please" }, null, 52)}<strong>"HELP PLEASE"</strong>${makeDots(2)}</div>
+            <div class="ws-live-card" style="border-color:#dc2626;">${renderArt({ icon: "🛑", label: "Stop" }, null, 52)}<strong>"STOP"</strong>${makeDots(1)}</div>
+            <div class="ws-live-card" style="border-color:#7c3aed;">${renderArt({ icon: "⏸️", label: "Break Please" }, null, 52)}<strong>"BREAK PLEASE"</strong>${makeDots(2)}</div>
           </div>
         `;
       } else {
         bodyHtml = `
           <div class="ws-live-grid ${cols}">
-            ${cards.map(c => `
+            ${cards.map((c, i) => `
               <div class="ws-live-card">
                 <div style="position:absolute; top:4px; right:8px; font-size:10px; color:#94a3b8;">✂</div>
                 <div style="font-size:9.5px; font-weight:800; color:#2563eb; text-transform:uppercase;">${c.cat || 'Target'}</div>
-                ${renderArt(c)}
+                ${renderArt(c, i, 78)}
                 <div style="font-size:14px; font-weight:900; color:#0f172a;">${c.label}</div>
                 <div style="font-size:10.5px; color:#475569; margin:2px 0;">${c.sub || ''}</div>
                 ${makeDots(c.wordCount || 2)}

@@ -65,13 +65,12 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
       "label": "SHORT BOLD LABEL (1-3 words)",
       "sub": "Short prompt or function clue (3-6 words)",
       "cat": "Category badge",
-      "icon": "Single clear emoji",
-      "svg": "Optional simple inline <svg viewBox='0 0 100 100' width='64' height='64'>...</svg> colorful kid-friendly vector illustration with clean shapes and stroke",
+      "icon": "Single exact standard Unicode emoji matching the object (e.g. 🚗, 🚕, 🚒, 🚚, 🦖, 🦕, 🏠, 🍎, 🍴, 🪥, ✂️, ☂️, 🐶, 🐱, ⚽, ☀️). NEVER include raw SVG markup.",
       "wordCount": 2
     }
   ]
 }
-Provide exactly ${Math.min(Math.max(Number(cardCount) || 6, 3), 10)} cards in the cards array. Make every inline SVG crisp, bright, high-contrast, child-friendly, and valid XML.`;
+Provide exactly ${Math.min(Math.max(Number(cardCount) || 6, 3), 10)} cards in the cards array. Do NOT generate raw SVG code — pick the single most accurate, concrete Unicode emoji for each card so the app renders a verified professional picture-book vector illustration.`;
 
     const preferredModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     const candidateModels = [...new Set([preferredModel, 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3.5-flash'])];
