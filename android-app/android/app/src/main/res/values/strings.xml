@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Team VeGu Hub</string>
+    <string name="title_activity_main">Team VeGu Hub</string>
+    <string name="package_name">com.teamvegu.hub</string>
+    <string name="custom_url_scheme">com.teamvegu.hub</string>
+</resources>

@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Team VeGu: Parents & ABA Hub — AI Worksheet Creator, History & Progress</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -638,6 +640,9 @@
           <span>👤</span>
           <select id="activePersonSelect" onchange="updateActivePerson(this.value)"></select>
         </div>
+        <button type="button" class="control-pill" onclick="window.location.href='mobile.html'" title="Switch to Phone-Friendly Mobile App (Camera, Video & Quick Logs)" style="background:rgba(255,255,255,0.2);">
+          <span>📱 Mobile</span>
+        </button>
         <button type="button" class="control-pill" onclick="openHowToModal()" title="Role-Based How-To Guide & Videos" style="background:rgba(255,255,255,0.2);">
           <span>📖 How-To</span>
         </button>
@@ -2374,6 +2379,7 @@
       notifyPrefsByRole: JSON.parse(JSON.stringify(DEFAULT_NOTIFY_PREFS)),
       sessionHistory: JSON.parse(JSON.stringify(DEFAULT_SESSION_HISTORY)),
       messages: JSON.parse(JSON.stringify(DEFAULT_MESSAGES)),
+      mediaGallery: [],
       phrases: JSON.parse(JSON.stringify(DEFAULT_PHRASES)),
       revisions: JSON.parse(JSON.stringify(DEFAULT_REVISIONS)),
       notifyEmails: "",
@@ -6055,12 +6061,18 @@ Provide EXACTLY ${panelCount} panels for this situation: ${situation}`;
           </div>
           <div style="font-weight:800; color:#0f172a; margin-top:2px;">${m.subject}</div>
           <div style="color:#475569;">${m.body}</div>
+          ${m.mediaDataUrl ? `<img src="${m.mediaDataUrl}" style="width:100%; max-height:110px; object-fit:cover; border-radius:8px; margin-top:6px;" />` : ''}
         </div>
       `).join("");
 
       // Full message thread
       document.getElementById("fullMessageThread").innerHTML = appState.messages.map((m, idx) => {
         const cls = m.tag.includes("Behavior") ? "priority-alert" : (m.tag.includes("Win") ? "priority-win" : (m.tag.includes("Worksheet") ? "priority-sheet" : ""));
+        const mediaAttachHtml = m.videoUrl && (/\.(mp4|webm|mov)(\?|$)/i.test(m.videoUrl) || m.videoUrl.includes("blob.vercel-storage.com"))
+          ? `<video src="${m.videoUrl}" controls playsinline style="width:100%; max-width:440px; max-height:280px; border-radius:10px; margin-top:8px; background:#0f172a;"></video>`
+          : (m.mediaDataUrl
+              ? `<div style="margin-top:8px;"><img src="${m.mediaDataUrl}" style="max-width:340px; width:100%; max-height:240px; object-fit:cover; border-radius:10px; border:1px solid #cbd5e1;" />${m.videoUrl ? `<div style="margin-top:4px;"><a href="${m.videoUrl}" target="_blank" rel="noopener" style="font-size:12px; font-weight:800; color:var(--primary);">🎬 Open Linked Video ↗</a></div>` : ''}</div>`
+              : '');
         return `
           <div class="msg-card ${cls}">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
@@ -6073,6 +6085,7 @@ Provide EXACTLY ${panelCount} panels for this situation: ${situation}`;
             </div>
             <div style="font-size:14.5px; font-weight:900; color:#0f172a; margin-bottom:4px;">${m.subject}</div>
             <div style="font-size:12.5px; color:#334155; white-space:pre-wrap;">${m.body}</div>
+            ${mediaAttachHtml}
             <div style="margin-top:8px; display:flex; gap:8px;">
               <button class="btn-outline" style="padding:4px 9px; font-size:11px;" onclick="emailSpecificMessage(${idx})">📧 Forward via Email</button>
               <button class="btn-outline" style="padding:4px 9px; font-size:11px;" onclick="copySpecificMessage(${idx})">📋 Copy</button>

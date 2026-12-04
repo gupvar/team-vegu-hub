@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1270da" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Team VeGu" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Team VeGu Mobile</title>
+  <style>
+    :root {
+      --primary: #1270da;
+      --primary-dark: #0f4c9c;
+      --primary-soft: #e8f2ff;
+      --accent: #0ea5e9;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overscroll-behavior-y: contain;
+      min-height: 100vh;
+    }
+
+    body.is-readonly .edit-only { display: none !important; }
+
+    /* ==================== LOGIN SCREEN ==================== */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: linear-gradient(155deg, #0f4c9c 0%, #1270da 52%, #0ea5e9 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: calc(20px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+    #loginScreen.hidden { display: none; }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .login-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #0f4c9c, #0ea5e9);
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(18, 112, 218, 0.35);
+    }
+    .login-dots { display: flex; gap: 4px; margin-top: 3px; }
+    .login-dots span { width: 6px; height: 6px; border-radius: 50%; display: block; }
+
+    .login-brand h1 { margin: 0; font-size: 20px; font-weight: 900; color: var(--primary-dark); }
+    .login-brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .quick-role-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .role-chip {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .role-chip:active { transform: scale(0.97); }
+    .role-chip.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin: 10px 0 5px;
+    }
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+      outline: none;
+    }
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(18, 112, 218, 0.14);
+    }
+    .textarea-input { min-height: 78px; resize: vertical; }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #1270da, #0f4c9c);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 14px 16px;
+      border-radius: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(18, 112, 218, 0.28);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-green {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-green:active { transform: scale(0.98); }
+
+    .btn-outline {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline:active { background: #f1f5f9; transform: scale(0.98); }
+
+    .error-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--red-soft);
+      color: #991b1b;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .server-config-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .server-toggle-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    /* ==================== APP SHELL ==================== */
+    #appShell {
+      display: none;
+      min-height: 100vh;
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+    #appShell.visible { display: block; }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #0f4c9c 0%, #1270da 100%);
+      color: #ffffff;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+    .top-bar-left { min-width: 0; }
+    .top-bar-title {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-bar-sub {
+      font-size: 11.5px;
+      opacity: 0.9;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .top-bar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sync-pill {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .sync-pill:active { background: rgba(255,255,255,0.28); }
+
+    .content-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 12px 18px;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary-dark); }
+    .badge-green { background: var(--green-soft); color: #166534; }
+    .badge-amber { background: var(--amber-soft); color: #92400e; }
+    .badge-red { background: var(--red-soft); color: #991b1b; }
+    .badge-purple { background: var(--purple-soft); color: #6b21a8; }
+
+    /* ==================== SCERTS & TIMERS ==================== */
+    .scerts-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .scerts-btn {
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .scerts-btn.active-reg { border-color: var(--green); background: var(--green-soft); color: #166534; }
+    .scerts-btn.active-esc { border-color: var(--amber); background: var(--amber-soft); color: #92400e; }
+    .scerts-btn.active-melt { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .scerts-tip {
+      margin-top: 9px;
+      font-size: 12.5px;
+      color: #334155;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 9px 11px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .timer-tile {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 10px;
+      background: #f8fafc;
+      text-align: center;
+      cursor: pointer;
+    }
+    .timer-tile.running {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .timer-big {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+    .timer-label { font-size: 11.5px; font-weight: 800; color: #334155; margin-top: 3px; }
+    .star-bar {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 18px;
+    }
+    .star-bar span { opacity: 0.25; transition: transform 0.2s, opacity 0.2s; }
+    .star-bar span.lit { opacity: 1; transform: scale(1.18); }
+
+    /* ==================== 5-TRIAL LOGGER ==================== */
+    .trials-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .trial-pill {
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 4px;
+      text-align: center;
+      background: #ffffff;
+      cursor: pointer;
+      user-select: none;
+    }
+    .trial-pill:active { transform: scale(0.94); }
+    .trial-num { font-size: 10px; font-weight: 800; color: var(--muted); }
+    .trial-code { font-size: 20px; font-weight: 900; margin-top: 2px; }
+    .trial-I { border-color: #16a34a; background: #dcfce7; color: #166534; }
+    .trial-G { border-color: #0284c7; background: #e0f2fe; color: #075985; }
+    .trial-V { border-color: #d97706; background: #fef3c7; color: #92400e; }
+    .trial-P { border-color: #9333ea; background: #f3e8ff; color: #6b21a8; }
+    .trial-M { border-color: #ea580c; background: #ffedd5; color: #9a3412; }
+    .trial-NR { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+
+    .trial-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .check-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .check-pill input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    /* ==================== CAMERA & VIDEO CAPTURE ==================== */
+    .capture-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .capture-action {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+    .capture-action:active { transform: scale(0.97); }
+    .cap-photo { background: linear-gradient(145deg, #1270da, #0284c7); }
+    .cap-video { background: linear-gradient(145deg, #dc2626, #ea580c); }
+    .cap-gallery { background: linear-gradient(145deg, #16a34a, #0d9488); }
+    .cap-scan { background: linear-gradient(145deg, #7c3aed, #4f46e5); }
+    .capture-icon { font-size: 28px; line-height: 1; }
+    .capture-title { font-size: 14.5px; font-weight: 900; margin-top: 4px; }
+    .capture-sub { font-size: 11px; opacity: 0.92; font-weight: 600; }
+
+    .media-preview-box {
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 10px 0;
+      position: relative;
+      text-align: center;
+    }
+    .media-preview-box img, .media-preview-box video {
+      max-width: 100%;
+      max-height: 300px;
+      width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .media-thumb-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .media-thumb-wrap {
+      position: relative;
+      height: 132px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .media-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .video-play-badge {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .media-thumb-meta {
+      padding: 8px 9px;
+      font-size: 11.5px;
+    }
+    .media-thumb-title {
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .media-thumb-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ==================== POCKET VISUAL CARDS ==================== */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .pocket-card {
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      background: #ffffff;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 138px;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+    }
+    .pocket-card:active { transform: scale(0.96); }
+    .pocket-card .p-emoji { font-size: 46px; line-height: 1.05; }
+    .pocket-card img { width: 74px; height: 74px; object-fit: cover; border-radius: 12px; }
+    .pocket-card .p-label {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .pocket-card .p-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ==================== GOALS & FEED ==================== */
+    .goal-row {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .goal-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .goal-bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .goal-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1270da, #16a34a);
+      border-radius: 999px;
+    }
+
+    .feed-item {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .feed-item.win { border-left-color: var(--green); }
+    .feed-item.alert { border-left-color: var(--red); }
+    .feed-media-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    /* ==================== BOTTOM NAV ==================== */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 2px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .nav-btn .n-ico { font-size: 21px; line-height: 1.1; }
+    .nav-btn .n-lbl { font-size: 10.5px; font-weight: 800; margin-top: 2px; }
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .nav-btn.capture-center .n-ico {
+      background: linear-gradient(135deg, #1270da, #0ea5e9);
+      color: #ffffff;
+      width: 40px;
+      height: 30px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 3px 8px rgba(18, 112, 218, 0.35);
+    }
+
+    /* ==================== MODALS (FULLSCREEN CARD / MEDIA LIGHTBOX) ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(15, 23, 42, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .fullscreen-visual-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 6px solid #0f172a;
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .fullscreen-visual-card .big-emoji { font-size: 118px; line-height: 1.05; }
+    .fullscreen-visual-card img { width: 220px; height: 220px; object-fit: cover; border-radius: 20px; border: 3px solid #cbd5e1; }
+    .fullscreen-visual-card .big-word {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-top: 14px;
+      color: #0f172a;
+    }
+    .fullscreen-visual-card .big-cue {
+      font-size: 16px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(86px + var(--safe-bottom));
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 4000;
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .pill-filter {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-filter.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">
+          <span>VeGu</span>
+          <div class="login-dots">
+            <span style="background:#4ade80;"></span>
+            <span style="background:#bae6fd;"></span>
+            <span style="background:#fde047;"></span>
+          </div>
+        </div>
+        <div>
+          <h1>Team VeGu Mobile</h1>
+          <p>Same Hub Login · Camera, Video &amp; Quick Logs</p>
+        </div>
+      </div>
+
+      <div class="quick-role-row" id="mobileRolePills"></div>
+
+      <form onsubmit="handleMobileLogin(event)">
+        <label class="field-label" for="loginId">Login ID</label>
+        <input class="text-input" id="loginId" type="text" placeholder="parents or aba" autocomplete="username" autocapitalize="none" required />
+
+        <label class="field-label" for="loginPw">Password</label>
+        <input class="text-input" id="loginPw" type="password" placeholder="Enter your hub password" autocomplete="current-password" required />
+
+        <label class="check-pill" style="margin:12px 0 14px; width:100%; justify-content:flex-start;">
+          <input type="checkbox" id="staySignedInCheck" checked />
+          <span>Keep me signed in on this phone</span>
+        </label>
+
+        <button type="submit" class="btn-primary">🔓 Sign In to Team VeGu</button>
+        <div class="error-banner" id="loginError">Invalid Login ID or Password (or role is inactive in Parent Admin).</div>
+      </form>
+
+      <div class="server-config-box">
+        <button type="button" class="server-toggle-btn" onclick="toggleServerConfig()">🌐 Hub Server URL (for Android APK sync) ▾</button>
+        <div id="serverConfigFields" style="display:none; margin-top:8px;">
+          <input class="text-input" id="loginHubUrlInput" type="url" placeholder="https://team-vegu-hub.vercel.app" style="font-size:13px; padding:10px 12px;" />
+          <div style="font-size:11px; color:var(--muted); margin-top:5px; line-height:1.35;">
+            Enter your deployed Vercel Team VeGu Hub URL so the Android app syncs accounts, photos, videos, trials &amp; messages with the web portal.
+          </div>
+          <button type="button" class="btn-outline" style="margin-top:8px; width:100%;" onclick="saveHubUrlFromLogin()">☁️ Save URL &amp; Fetch Latest Accounts</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN MOBILE SHELL ==================== -->
+  <div id="appShell">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="top-bar-title" id="topBarTitle">Team VeGu Mobile</div>
+        <div class="top-bar-sub" id="topBarSub">VaGu (Parent) · Parents Admin</div>
+      </div>
+      <div class="top-bar-actions">
+        <button type="button" class="sync-pill" id="topSyncBtn" onclick="syncFromCloud(true)">☁️ Sync</button>
+      </div>
+    </header>
+
+    <main class="content-wrap">
+
+      <!-- ==================== TAB 1: TODAY ==================== -->
+      <section class="tab-view active" id="view-today">
+        <!-- SCERTS Quick Check -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">🧠 Right Now: SCERTS State</h2>
+            <span class="badge badge-blue" id="todayWeekBadge">Week 1</span>
+          </div>
+          <div class="scerts-row">
+            <button type="button" class="scerts-btn" id="scerts-reg" onclick="setScerts('reg')">🟢<br/>Regulated</button>
+            <button type="button" class="scerts-btn" id="scerts-esc" onclick="setScerts('esc')">🟡<br/>Escalating</button>
+            <button type="button" class="scerts-btn" id="scerts-melt" onclick="setScerts('melt')">🔴<br/>Big Feelings</button>
+          </div>
+          <div class="scerts-tip" id="scertsTipBox"></div>
+        </div>
+
+        <!-- Pocket Visual Timers -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">⏱️ Pocket Visual Timers</h2>
+            <span class="badge badge-green">Haptic Ready</span>
+          </div>
+          <div class="timer-grid">
+            <div class="timer-tile" id="timer8Tile" onclick="toggle8SecTimer()">
+              <div class="timer-big" id="timer8Display">8.0s</div>
+              <div class="timer-label">8s Silent Wait</div>
+              <div style="font-size:10.5px; color:var(--muted); margin-top:4px;" id="timer8Sub">Tap to start</div>
+            </div>
+            <div class="timer-tile" id="timer60Tile" onclick="toggle60SecTimer()">
+              <div class="timer-big" id="timer60Display">60s</div>
+              <div class="timer-label">60s Star Wait Mat</div>
+              <div class="star-bar" id="timer60Stars">
+                <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick 5-Trial Logger -->
+        <div class="card edit-only">
+          <div class="card-head">
+            <h2 class="card-title">✅ Quick 5-Trial Logger</h2>
+            <span class="badge badge-green" id="liveTrialPctBadge">4/5 (80%)</span>
+          </div>
+
+          <label class="field-label" style="margin-top:2px;">Goal</label>
+          <select class="select-input" id="mobileGoalSelect" style="padding:10px 12px; font-size:13.5px;"></select>
+
+          <label class="field-label">Track</label>
+          <select class="select-input" id="mobileTrackSelect" style="padding:10px 12px; font-size:13.5px;">
+            <option value="ABA">🧩 ABA</option>
+            <option value="Speech">🗣️ Speech</option>
+            <option value="OT / Fine Motor">✂️ OT / Fine Motor</option>
+            <option value="IEP Goal">🏫 IEP Goal</option>
+          </select>
+
+          <div class="trials-row" id="mobileTrialsRow"></div>
+          <div class="trial-legend">
+            <span>Tap each pill to cycle:</span>
+            <span><b>I</b>=Indep</span>
+            <span><b>G</b>=Gestural</span>
+            <span><b>V</b>=Verbal</span>
+            <span><b>P</b>=Partial</span>
+            <span><b>M</b>=Model</span>
+            <span><b>NR</b>=No Resp</span>
+          </div>
+
+          <div class="check-pills">
+            <label class="check-pill"><input type="checkbox" id="mJaEye" /> 👀 Eye</label>
+            <label class="check-pill"><input type="checkbox" id="mJaPoint" /> 👆 Point</label>
+            <label class="check-pill"><input type="checkbox" id="mJaShow" /> 🦖 Show Toy</label>
+          </div>
+
+          <textarea class="textarea-input" id="mobileTrialNote" placeholder="Quick note (e.g., 5-trial cap worked great, used Wait Mat before dinner)..."></textarea>
+
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="quickSnapForTrial()">📷 Photo</button>
+            <button type="button" class="btn-green" style="flex:1;" onclick="saveMobileTrialLog()">💾 Save &amp; Sync Trial Log</button>
+          </div>
+          <div id="trialPhotoMiniPreview" style="display:none; margin-top:8px; align-items:center; gap:8px; background:#f8fafc; padding:8px; border-radius:12px;">
+            <img id="trialPhotoMiniImg" style="width:48px; height:48px; object-fit:cover; border-radius:8px;" />
+            <span style="font-size:12px; font-weight:700; flex:1;">Photo attached to trial</span>
+            <button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="clearTrialPhoto()">✕</button>
+          </div>
+        </div>
+
+        <!-- Quick NLA Phrase Capture -->
+        <div class="card edit-only">
+          <div class="card-head">
+            <h2 class="card-title">🗣️ Catch a Spontaneous Phrase</h2>
+            <span class="badge badge-purple">NLA Wall</span>
+          </div>
+          <input class="text-input" id="mobilePhraseText" placeholder='What did VeGu say? e.g. "Open yellow car please!"' style="padding:11px 12px; font-size:14px;" />
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <select class="select-input" id="mobilePhraseStage" style="flex:1; padding:10px; font-size:12.5px;">
+              <option value="Stage 2 Mitigated">Stage 2 Mitigated</option>
+              <option value="Stage 3+ Generated">Stage 3+ Generated</option>
+              <option value="Stage 1 Gestalt">Stage 1 Gestalt</option>
+            </select>
+            <button type="button" class="btn-primary" style="width:auto; padding:10px 16px; font-size:13.5px;" onclick="saveMobilePhrase()">+ Log Phrase</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CAMERA & MEDIA ==================== -->
+      <section class="tab-view" id="view-capture">
+        <!-- Hidden native Android camera / gallery file inputs -->
+        <input type="file" id="inputTakePhoto" accept="image/*" capture="environment" style="display:none;" onchange="handlePickedMedia(event, 'photo')" />
+        <input type="file" id="inputRecordVideo" accept="video/*" capture="camcorder" style="display:none;" onchange="handlePickedMedia(event, 'video')" />
+        <input type="file" id="inputPickGallery" accept="image/*,video/*" style="display:none;" onchange="handlePickedMedia(event, 'auto')" />
+        <input type="file" id="inputScanReport" accept="image/*,application/pdf" capture="environment" style="display:none;" onchange="handleScanReportPhoto(event)" />
+        <input type="file" id="inputTrialPhoto" accept="image/*" capture="environment" style="display:none;" onchange="handleTrialPhotoPicked(event)" />
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">📷 Camera &amp; Video Studio</h2>
+            <span class="badge badge-blue">Motorola Ready</span>
+          </div>
+          <div class="capture-grid">
+            <button type="button" class="capture-action cap-photo" onclick="launchCameraPhoto()">
+              <span class="capture-icon">📸</span>
+              <span class="capture-title">Take Photo</span>
+              <span class="capture-sub">Snap toys, worksheets, wins</span>
+            </button>
+            <button type="button" class="capture-action cap-video" onclick="launchRecordVideo()">
+              <span class="capture-icon">🎥</span>
+              <span class="capture-title">Record Video</span>
+              <span class="capture-sub">Capture speech/ABA clips</span>
+            </button>
+            <button type="button" class="capture-action cap-gallery" onclick="document.getElementById('inputPickGallery').click()">
+              <span class="capture-icon">🖼️</span>
+              <span class="capture-title">Upload Gallery</span>
+              <span class="capture-sub">Existing photos or videos</span>
+            </button>
+            <button type="button" class="capture-action cap-scan" onclick="document.getElementById('inputScanReport').click()">
+              <span class="capture-icon">📄</span>
+              <span class="capture-title">Scan Report (AI)</span>
+              <span class="capture-sub">Snap RBT/IEP sheet → Gemini</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pending Upload Composer -->
+        <div class="card" id="mediaComposerCard" style="display:none; border-color:var(--primary);">
+          <div class="card-head">
+            <h2 class="card-title" id="composerHeading">📤 Ready to Upload</h2>
+            <button type="button" class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="cancelPendingMedia()">✕ Cancel</button>
+          </div>
+
+          <div class="media-preview-box" id="composerPreviewBox"></div>
+          <div id="composerMetaLine" style="font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:8px;"></div>
+
+          <label class="field-label">Title / Caption</label>
+          <input class="text-input" id="mediaTitleInput" placeholder="e.g., VeGu saying 'Open yellow car' during play!" style="padding:11px 12px; font-size:14px;" />
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+            <div>
+              <label class="field-label" style="margin-top:0;">Related Goal</label>
+              <select class="select-input" id="mediaGoalSelect" style="padding:9px; font-size:12.5px;"></select>
+            </div>
+            <div>
+              <label class="field-label" style="margin-top:0;">Tag</label>
+              <select class="select-input" id="mediaTagSelect" style="padding:9px; font-size:12.5px;">
+                <option value="Win">🌟 Win</option>
+                <option value="Handoff">🤝 Handoff</option>
+                <option value="Session Clip">🎬 Session Clip</option>
+                <option value="Behavior / Trigger">⚠️ Behavior</option>
+                <option value="Visual Card">🃏 Visual Card</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="videoExternalLinkWrap" style="display:none; margin-top:8px;">
+            <label class="field-label" style="margin-top:0;">Optional Cloud Video Link (Google Drive / Photos / YouTube Unlisted)</label>
+            <input class="text-input" id="mediaExternalUrlInput" type="url" placeholder="https://drive.google.com/... (optional)" style="padding:10px 12px; font-size:13px;" />
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">
+              Full video is always saved on your phone vault + thumbnail syncs to Team Hub. If Vercel Blob is enabled, the video uploads automatically!
+            </div>
+          </div>
+
+          <div class="check-pills" style="margin-top:10px;">
+            <label class="check-pill"><input type="checkbox" id="destTeamFeed" checked /> 💬 Team Feed</label>
+            <label class="check-pill" id="destVisualCardWrap"><input type="checkbox" id="destVisualCard" /> 🃏 Save as Visual Card</label>
+            <label class="check-pill" id="destStoryboardWrap"><input type="checkbox" id="destStoryboard" /> 📖 Add to Storyboard</label>
+            <label class="check-pill"><input type="checkbox" id="destNotifyTeam" /> ✉️ Email/Notify</label>
+          </div>
+
+          <div id="storyboardPanelPickWrap" style="display:none; margin-bottom:10px;">
+            <label class="field-label" style="margin-top:0;">Replace Photo on Storyboard Panel:</label>
+            <select class="select-input" id="storyboardPanelSelect" style="padding:9px; font-size:12.5px;"></select>
+          </div>
+
+          <button type="button" class="btn-green" id="uploadMediaSubmitBtn" onclick="submitPendingMedia()">☁️ Save &amp; Share to Team VeGu</button>
+        </div>
+
+        <!-- AI Report Scan Results Card -->
+        <div class="card" id="scanResultCard" style="display:none; border-color:var(--purple);">
+          <div class="card-head">
+            <h2 class="card-title">✨ AI Report Scan Summary</h2>
+            <button type="button" class="btn-outline" style="padding:4px 9px; font-size:11px;" onclick="document.getElementById('scanResultCard').style.display='none'">Close</button>
+          </div>
+          <div id="scanResultBody" style="font-size:13px; line-height:1.45;"></div>
+          <button type="button" class="btn-primary" id="applyScanBtn" style="margin-top:10px; display:none;" onclick="applyMobileScanResult()">✅ Apply Trials &amp; Phrases to Hub</button>
+        </div>
+
+        <!-- Media Vault Gallery -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">🗂️ Team Media Vault</h2>
+            <span class="badge badge-blue" id="mediaCountBadge">0 items</span>
+          </div>
+          <div class="filter-row">
+            <button type="button" class="pill-filter active" onclick="setMediaFilter('all', this)">All</button>
+            <button type="button" class="pill-filter" onclick="setMediaFilter('photo', this)">📸 Photos</button>
+            <button type="button" class="pill-filter" onclick="setMediaFilter('video', this)">🎥 Videos</button>
+          </div>
+          <div class="gallery-grid" id="mediaGalleryGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: POCKET VISUALS & GOALS ==================== -->
+      <section class="tab-view" id="view-visuals">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">🃏 Pocket Visual Cards for VeGu</h2>
+            <span class="badge badge-green">Tap to Fullscreen</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px; font-weight:600;">
+            Tap any card to show full-screen on your phone (with optional voice cue). Add real photos of VeGu's toys/rooms in the 📷 Capture tab!
+          </div>
+          <div class="visual-grid" id="pocketVisualGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">🎯 Goal Mastery Snapshot</h2>
+            <span class="badge badge-blue" id="goalCountBadge">0 Goals</span>
+          </div>
+          <div id="mobileGoalsList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: TEAM FEED ==================== -->
+      <section class="tab-view" id="view-feed">
+        <div class="card edit-only">
+          <div class="card-head">
+            <h2 class="card-title">💬 Post to Parents &amp; ABA Team</h2>
+            <button type="button" class="btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="switchMobileTab('capture')">📷 Add Photo/Video</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <select class="select-input" id="feedTagSelect" style="padding:9px; font-size:12.5px;">
+              <option value="Handoff">🤝 Handoff</option>
+              <option value="Win">🌟 Win</option>
+              <option value="Behavior / Trigger">⚠️ Behavior</option>
+              <option value="Question">❓ Question</option>
+            </select>
+            <select class="select-input" id="feedToSelect" style="padding:9px; font-size:12.5px;">
+              <option value="All Parents & ABA Team">All Parents &amp; ABA</option>
+              <option value="All Kids First ABA (StMa/RBTs)">ABA Team</option>
+              <option value="Parents (VaGu & ShGu)">Parents</option>
+            </select>
+          </div>
+          <input class="text-input" id="feedSubjectInput" placeholder="Short headline (optional)" style="margin-top:8px; padding:10px 12px; font-size:13.5px;" />
+          <textarea class="textarea-input" id="feedBodyInput" placeholder="Write a quick update for the team..." style="margin-top:8px;"></textarea>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;">
+            <label class="check-pill" style="margin:0;"><input type="checkbox" id="feedNotifyCheck" checked /> ✉️ Notify</label>
+            <button type="button" class="btn-primary" style="width:auto; padding:11px 18px; font-size:14px;" onclick="postMobileFeedMessage()">Send Update</button>
+          </div>
+        </div>
+
+        <div id="mobileFeedList"></div>
+      </section>
+
+      <!-- ==================== TAB 5: SYNC & SETTINGS ==================== -->
+      <section class="tab-view" id="view-sync">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">👤 Active Profile</h2>
+            <span class="badge badge-blue" id="syncRoleBadge">Parents</span>
+          </div>
+          <label class="field-label" style="margin-top:2px;">Who is logging right now?</label>
+          <select class="select-input" id="mobilePersonSelect" onchange="changeMobilePerson(this.value)"></select>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button type="button" class="btn-outline" style="flex:1;" onclick="syncFromCloud(true)">⬇️ Pull Cloud</button>
+            <button type="button" class="btn-primary" style="flex:1; font-size:13.5px; padding:11px;" onclick="pushToCloud(true)">⬆️ Push Cloud</button>
+          </div>
+          <div id="syncStatusDetail" style="font-size:12px; color:var(--muted); margin-top:8px; font-weight:600;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">🌐 Hub Server &amp; AI Settings</h2>
+          </div>
+          <label class="field-label" style="margin-top:2px;">Team VeGu Hub URL (Vercel)</label>
+          <input class="text-input" id="settingsHubUrlInput" type="url" placeholder="https://team-vegu-hub.vercel.app" style="padding:10px 12px; font-size:13.5px;" />
+          <label class="field-label">Optional Gemini API Key (Local Phone Only)</label>
+          <input class="text-input" id="settingsGeminiKeyInput" type="password" placeholder="Only needed if not set in Vercel Env Vars" style="padding:10px 12px; font-size:13.5px;" />
+          <button type="button" class="btn-green" style="margin-top:10px;" onclick="saveMobileSettings()">💾 Save Phone Settings</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">📱 Phone Storage &amp; Desktop Hub</h2>
+          </div>
+          <div id="storageStatsText" style="font-size:12.5px; color:#334155; line-height:1.5; margin-bottom:12px;"></div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn-outline" style="width:100%;" onclick="openDesktopHub()">🖥️ Open Full Desktop Hub (Worksheets &amp; PDFs)</button>
+            <button type="button" class="btn-outline" style="width:100%; border-color:#fca5a5; color:#b91c1c;" onclick="logoutMobile()">🚪 Sign Out</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" id="nav-today" onclick="switchMobileTab('today')">
+        <span class="n-ico">🏠</span>
+        <span class="n-lbl">Today</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-visuals" onclick="switchMobileTab('visuals')">
+        <span class="n-ico">🃏</span>
+        <span class="n-lbl">Visuals</span>
+      </button>
+      <button type="button" class="nav-btn capture-center" id="nav-capture" onclick="switchMobileTab('capture')">
+        <span class="n-ico">📷</span>
+        <span class="n-lbl">Camera</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-feed" onclick="switchMobileTab('feed')">
+        <span class="n-ico">💬</span>
+        <span class="n-lbl">Feed</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-sync" onclick="switchMobileTab('sync')">
+        <span class="n-ico">⚙️</span>
+        <span class="n-lbl">Sync</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Full-Screen Pocket Visual Card Modal -->
+  <div class="modal-overlay" id="visualCardModal" onclick="closeVisualModal(event)">
+    <div class="fullscreen-visual-card" onclick="event.stopPropagation()">
+      <div id="fsVisualGraphic"></div>
+      <div class="big-word" id="fsVisualWord">WAIT</div>
+      <div class="big-cue" id="fsVisualCue">Count 6 stars calmly!</div>
+      <div style="display:flex; gap:10px; margin-top:20px;">
+        <button type="button" class="btn-primary" style="flex:1;" onclick="speakCurrentVisual()">🔊 Speak</button>
+        <button type="button" class="btn-outline" style="flex:1;" onclick="document.getElementById('visualCardModal').classList.remove('open')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Media Lightbox / Video Player Modal -->
+  <div class="modal-overlay" id="mediaViewerModal" onclick="closeMediaModal(event)">
+    <div style="width:100%; max-width:480px; background:#ffffff; border-radius:22px; overflow:hidden;" onclick="event.stopPropagation()">
+      <div id="lightboxMediaContainer" style="background:#0f172a; max-height:58vh; display:flex; align-items:center; justify-content:center;"></div>
+      <div style="padding:14px 16px;">
+        <div id="lightboxTitle" style="font-size:16px; font-weight:900; color:var(--ink);"></div>
+        <div id="lightboxMeta" style="font-size:12px; color:var(--muted); margin-top:3px; font-weight:600;"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+          <button type="button" class="btn-primary" id="lightboxShareBtn" style="flex:1; padding:10px; font-size:13px;" onclick="shareCurrentLightboxMedia()">📤 Share</button>
+          <a id="lightboxExternalLink" target="_blank" rel="noopener" class="btn-outline" style="display:none; text-decoration:none;">🔗 Open Link</a>
+          <button type="button" class="btn-outline" style="color:#b91c1c; border-color:#fca5a5;" onclick="deleteCurrentLightboxMedia()">🗑️</button>
+          <button type="button" class="btn-outline" onclick="closeMediaModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="mobileToast"></div>
+
+  <script>
+    // ==================== SHARED CONSTANTS (MATCHES DESKTOP index.html) ====================
+    const STATE_KEY = "team_vegu_hub_state_v5";
+    const MOBILE_SESSION_KEY = "team_vegu_mobile_session_v1";
+    const HUB_URL_KEY = "team_vegu_mobile_hub_url";
+    const GEMINI_LOCAL_KEY = "team_vegu_gemini_local_key";
+    const TRIAL_CYCLE = ["I", "G", "V", "P", "M", "NR"];
+
+    const DEFAULT_ACCOUNTS = [
+      { active: true, roleKey: "admin", roleTitle: "👨‍👩‍👦 Parents (Admin)", loginId: "parents", password: "vegu2026", permission: "edit", defaultTab: "today", members: ["VaGu (Parent)", "ShGu (Parent)"] },
+      { active: true, roleKey: "aba", roleTitle: "🧩 All Kids First ABA", loginId: "aba", password: "aba2026", permission: "edit", defaultTab: "today", members: ["StMa (BCBA)", "VyNg (RBT)", "WiCo (RBT)", "MaGa (RBT)"] },
+      { active: false, roleKey: "clinic", roleTitle: "🗣️ Building Bridges SLP/OT", loginId: "clinic", password: "speech2026", permission: "edit", defaultTab: "today", members: ["Building Bridges SLP", "Building Bridges OT"] },
+      { active: false, roleKey: "viewer", roleTitle: "🔒 District IEP (View-Only)", loginId: "iep", password: "view2026", permission: "readonly", defaultTab: "insights", members: ["JuWi (Case Mgr)", "JeFa (IEP SLP)", "DaHa (IEP OT)"] }
+    ];
+
+    const CORE_GOALS = [
+      { id: "IEP-SP-01", domain: "Speech", shortName: "Spatial Prepositions (In/On/Under)", baselinePct: 20, targetPct: 80 },
+      { id: "IEP-SP-02", domain: "Speech", shortName: "2–4 Word Spontaneous Phrases (NLA)", baselinePct: 40, targetPct: 80 },
+      { id: "IEP-SP-03", domain: "ABA", shortName: "Non-Identical Sorting & Categories", baselinePct: 60, targetPct: 80 },
+      { id: "IEP-SP-04", domain: "Speech", shortName: "Emotions & Community Helpers", baselinePct: 67, targetPct: 80 },
+      { id: "ABA-01", domain: "ABA", shortName: "Proactive FCT & 60s Wait Mat", baselinePct: 65, targetPct: 90 },
+      { id: "ABA-02", domain: "ABA", shortName: "3D Toy-to-2D Card Bridge", baselinePct: 40, targetPct: 80 },
+      { id: "IEP-OT-01", domain: "OT / Fine Motor", shortName: "5-Inch Scissor Cutting (3-Pit-Stop)", baselinePct: 10, targetPct: 80 },
+      { id: "IEP-OT-02", domain: "OT / Fine Motor", shortName: "5-Inch Coloring (5-Trial Cap)", baselinePct: 55, targetPct: 80 },
+      { id: "IEP-ADL-01", domain: "IEP Goal", shortName: "9-Step Hand-Washing Routine", baselinePct: 78, targetPct: 90 }
+    ];
+
+    const DEFAULT_POCKET_VISUALS = [
+      { id: "pv-stop", label: "STOP", cue: "Freeze hands & check in safely", emoji: "🛑", border: "#dc2626" },
+      { id: "pv-wait", label: "WAIT", cue: "Count 6 stars calmly!", emoji: "⏱️", border: "#d97706" },
+      { id: "pv-help", label: "HELP PLEASE", cue: "Ask calmly — I can help you!", emoji: "🙋‍♂️", border: "#1270da" },
+      { id: "pv-break", label: "BREAK PLEASE", cue: "Quiet pillow, chewy, or 5 jumps", emoji: "⏸️", border: "#7c3aed" },
+      { id: "pv-first-then", label: "FIRST → THEN", cue: "First 1 small step → Then favorite toy!", emoji: "1️⃣➡️⭐", border: "#16a34a" },
+      { id: "pv-potty", label: "POTTY", cue: "Time to use the bathroom", emoji: "🚽", border: "#0284c7" },
+      { id: "pv-wash", label: "WASH HANDS", cue: "Water → Soap → Scrub → Rinse → Dry", emoji: "🧼", border: "#0d9488" },
+      { id: "pv-alldone", label: "ALL DONE", cue: "Great job! Time for what's next", emoji: "✅", border: "#16a34a" }
+    ];
+
+    const SCERTS_TIPS = {
+      reg: "🟢 Regulated & Ready: Great window for 5-trial NLA phrases, 3D→2D play maps, or 3-Pit-Stop cutting! Cap each task at 5 trials.",
+      esc: "🟡 Escalating: Pause verbal demands immediately! Show the 60s Star Wait Mat or offer FCT choices ('Help please', 'Break please', chewy, or 5 jumps).",
+      melt: "🔴 Big Feelings: Zero verbal lecturing. Show STOP / BREAK visual silently, keep space safe, offer deep pressure or quiet pillow, then reconnect warmly."
+    };
+
+    // ==================== STATE ====================
+    let appState = {
+      curriculumMode: "research",
+      scertsState: "reg",
+      accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+      activeWeekNum: 1,
+      todayTrials: ["I", "I", "G", "I", "I"],
+      customGoals: [],
+      customVisuals: [],
+      sessionHistory: [],
+      messages: [],
+      phrases: [],
+      mediaGallery: [],
+      cloudSyncUrl: "/api/sync"
+    };
+
+    let currentUser = null;
+    let activePerson = "VaGu (Parent)";
+    let pendingMedia = null;       // { kind: 'photo'|'video', file, blob, dataUrl, thumbDataUrl, durationSec, sizeBytes, mimeType, fileName }
+    let pendingTrialPhotoUrl = ""; // compressed photo attached to quick trial log
+    let currentMediaFilter = "all";
+    let currentLightboxItem = null;
+    let currentVisualCard = null;
+    let lastScanSynthesis = null;
+
+    let timer8Handle = null;
+    let timer60Handle = null;
+
+    // ==================== SERVER BASE URL RESOLUTION (WEB vs ANDROID APK) ====================
+    function isStandaloneApp() {
+      const proto = window.location.protocol;
+      const host = window.location.hostname;
+      return proto === "capacitor:" || proto === "file:" || (host === "localhost" && window.Capacitor?.isNativePlatform?.());
+    }
+
+    function getHubBaseUrl() {
+      const saved = (localStorage.getItem(HUB_URL_KEY) || "").trim().replace(/\/+$/, "");
+      if (saved && /^https?:\/\//i.test(saved)) return saved;
+      if (window.location.protocol === "https:" || (window.location.protocol === "http:" && !window.Capacitor?.isNativePlatform?.())) {
+        return window.location.origin;
+      }
+      // Default Vercel deployment URL for standalone APK (user can customize on Login / Sync screen)
+      return "https://team-vegu-hub.vercel.app";
+    }
+
+    function apiUrl(path) {
+      const cleanPath = path.startsWith("/") ? path : "/" + path;
+      if (!isStandaloneApp() && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
+        const saved = (localStorage.getItem(HUB_URL_KEY) || "").trim().replace(/\/+$/, "");
+        return saved ? (saved + cleanPath) : cleanPath;
+      }
+      return getHubBaseUrl() + cleanPath;
+    }
+
+    function haptic(ms = 25) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("mobileToast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2900);
+    }
+
+    // ==================== INDEXEDDB VIDEO VAULT (LARGE VIDEOS ON MOTOROLA PHONE) ====================
+    const IDB_NAME = "team_vegu_media_db";
+    const IDB_STORE = "blobs";
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveBlobToIDB(id, blob, meta = {}) {
+      try {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put({ id, blob, size: blob.size, type: blob.type, ...meta });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) { return false; }
+    }
+
+    async function getBlobFromIDB(id) {
+      try {
+        const db = await openMediaDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function deleteBlobFromIDB(id) {
+      try {
+        const db = await openMediaDB();
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(id);
+      } catch (e) {}
+    }
+
+    async function getIDBStats() {
+      try {
+        const db = await openMediaDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => {
+            const rows = req.result || [];
+            const totalBytes = rows.reduce((s, r) => s + (r.size || 0), 0);
+            resolve({ count: rows.length, mb: (totalBytes / (1024 * 1024)).toFixed(1) });
+          };
+          req.onerror = () => resolve({ count: 0, mb: "0.0" });
+        });
+      } catch (e) { return { count: 0, mb: "0.0" }; }
+    }
+
+    // ==================== STATE LOAD / SAVE / CLOUD SYNC ====================
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = Object.assign(appState, parsed);
+        }
+      } catch (e) {}
+      if (!Array.isArray(appState.accounts) || !appState.accounts.length) {
+        appState.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      }
+      if (!Array.isArray(appState.todayTrials) || appState.todayTrials.length !== 5) {
+        appState.todayTrials = ["I", "I", "G", "I", "I"];
+      }
+      if (!Array.isArray(appState.sessionHistory)) appState.sessionHistory = [];
+      if (!Array.isArray(appState.messages)) appState.messages = [];
+      if (!Array.isArray(appState.phrases)) appState.phrases = [];
+      if (!Array.isArray(appState.mediaGallery)) appState.mediaGallery = [];
+      if (!Array.isArray(appState.customGoals)) appState.customGoals = [];
+      if (!Array.isArray(appState.customVisuals)) appState.customVisuals = [];
+    }
+
+    function saveLocalState(shouldPushCloud = true) {
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Trim oldest heavy thumbnails if localStorage nears 5MB quota
+        if (Array.isArray(appState.mediaGallery) && appState.mediaGallery.length > 25) {
+          appState.mediaGallery = appState.mediaGallery.slice(0, 25);
+          try { localStorage.setItem(STATE_KEY, JSON.stringify(appState)); } catch (_) {}
+        }
+      }
+      if (shouldPushCloud) pushToCloud(false);
+    }
+
+    async function syncFromCloud(manual = false) {
+      const btn = document.getElementById("topSyncBtn");
+      if (btn) btn.textContent = "⏳ Sync...";
+      try {
+        const res = await fetch(apiUrl("/api/sync"), { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && (data.accounts || data.weeks16 || data.messages)) {
+            appState = Object.assign(appState, data);
+            if (!Array.isArray(appState.mediaGallery)) appState.mediaGallery = [];
+            if (!Array.isArray(appState.customVisuals)) appState.customVisuals = [];
+            saveLocalState(false);
+            renderLoginRolePills();
+            if (currentUser) renderAllMobile();
+            if (btn) btn.textContent = "☁️ Synced";
+            updateSyncDetail("Last synced from cloud: " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+            if (manual) showToast("☁️ Synced latest data from Team VeGu Hub!");
+            return true;
+          }
+        }
+      } catch (e) {
+        if (manual) showToast("Offline mode — check Hub Server URL or internet.");
+      }
+      if (btn) btn.textContent = "☁️ Local";
+      return false;
+    }
+
+    async function pushToCloud(manual = false) {
+      const btn = document.getElementById("topSyncBtn");
+      try {
+        const res = await fetch(apiUrl("/api/sync"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(appState)
+        });
+        if (res.ok) {
+          if (btn) btn.textContent = "☁️ Synced";
+          updateSyncDetail("Last pushed to cloud: " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+          if (manual) showToast("☁️ Pushed updates to Team VeGu Hub!");
+          return true;
+        }
+      } catch (e) {
+        if (manual) showToast("Saved on phone (will sync when online).");
+      }
+      if (btn) btn.textContent = "☁️ Local";
+      return false;
+    }
+
+    function updateSyncDetail(text) {
+      const el = document.getElementById("syncStatusDetail");
+      if (el) el.textContent = text;
+    }
+
+    // ==================== LOGIN & SESSION ====================
+    function renderLoginRolePills() {
+      const box = document.getElementById("mobileRolePills");
+      if (!box) return;
+      const activeAccs = (appState.accounts || DEFAULT_ACCOUNTS).filter(a => a.active !== false);
+      box.innerHTML = activeAccs.map(a => `
+        <button type="button" class="role-chip" onclick="quickFillMobileRole('${a.loginId}', this)">
+          ${a.roleTitle}
+        </button>
+      `).join("");
+    }
+
+    function quickFillMobileRole(loginId, btn) {
+      const acc = (appState.accounts || DEFAULT_ACCOUNTS).find(a => a.loginId === loginId);
+      if (!acc) return;
+      document.querySelectorAll(".role-chip").forEach(c => c.classList.remove("selected"));
+      if (btn) btn.classList.add("selected");
+      document.getElementById("loginId").value = acc.loginId;
+      document.getElementById("loginPw").value = acc.password;
+      document.getElementById("loginError").style.display = "none";
+      haptic(15);
+    }
+
+    function toggleServerConfig() {
+      const box = document.getElementById("serverConfigFields");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+      document.getElementById("loginHubUrlInput").value = getHubBaseUrl();
+    }
+
+    async function saveHubUrlFromLogin() {
+      const val = document.getElementById("loginHubUrlInput").value.trim().replace(/\/+$/, "");
+      if (val && /^https?:\/\//i.test(val)) {
+        localStorage.setItem(HUB_URL_KEY, val);
+        const ok = await syncFromCloud(true);
+        if (!ok) showToast("Saved URL: " + val);
+      } else {
+        showToast("Please enter a valid https:// URL.");
+      }
+    }
+
+    function handleMobileLogin(ev) {
+      ev.preventDefault();
+      const idVal = document.getElementById("loginId").value.trim().toLowerCase();
+      const pwVal = document.getElementById("loginPw").value.trim();
+      const acc = (appState.accounts || DEFAULT_ACCOUNTS).find(
+        a => a.active !== false && a.loginId.toLowerCase() === idVal && a.password === pwVal
+      );
+      if (!acc) {
+        document.getElementById("loginError").style.display = "block";
+        haptic(60);
+        return;
+      }
+      document.getElementById("loginError").style.display = "none";
+      const keepSigned = document.getElementById("staySignedInCheck").checked;
+      applyMobileLogin(acc, keepSigned);
+      showToast("Welcome, " + acc.roleTitle + "!");
+      haptic(25);
+    }
+
+    function applyMobileLogin(acc, persist = true) {
+      currentUser = acc;
+      activePerson = (acc.members && acc.members[0]) || acc.roleTitle;
+      if (persist) {
+        localStorage.setItem(MOBILE_SESSION_KEY, JSON.stringify({ roleKey: acc.roleKey, activePerson }));
+      }
+      sessionStorage.setItem("team_vegu_logged_user", JSON.stringify(acc));
+      document.body.classList.toggle("is-readonly", acc.permission === "readonly");
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.add("visible");
+
+      const sel = document.getElementById("mobilePersonSelect");
+      sel.innerHTML = (acc.members || [acc.roleTitle]).map(m => `<option value="${m}">${m}</option>`).join("");
+      sel.value = activePerson;
+
+      document.getElementById("syncRoleBadge").textContent = acc.roleTitle;
+      updateTopBar();
+      renderAllMobile();
+    }
+
+    function changeMobilePerson(val) {
+      activePerson = val;
+      try {
+        const s = JSON.parse(localStorage.getItem(MOBILE_SESSION_KEY) || "{}");
+        if (s.roleKey) {
+          s.activePerson = val;
+          localStorage.setItem(MOBILE_SESSION_KEY, JSON.stringify(s));
+        }
+      } catch (e) {}
+      updateTopBar();
+      showToast("Active logger: " + val);
+    }
+
+    function updateTopBar() {
+      document.getElementById("topBarSub").textContent = `${activePerson} · ${currentUser ? currentUser.roleTitle : ''}`;
+    }
+
+    function logoutMobile() {
+      currentUser = null;
+      localStorage.removeItem(MOBILE_SESSION_KEY);
+      sessionStorage.removeItem("team_vegu_logged_user");
+      document.getElementById("loginPw").value = "";
+      document.getElementById("appShell").classList.remove("visible");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      renderLoginRolePills();
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchMobileTab(tabName) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const view = document.getElementById("view-" + tabName);
+      const nav = document.getElementById("nav-" + tabName);
+      if (view) view.classList.add("active");
+      if (nav) nav.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      haptic(12);
+      if (tabName === "sync") refreshStorageStats();
+      if (tabName === "capture") renderMediaGallery();
+      if (tabName === "visuals") { renderPocketVisuals(); renderMobileGoals(); }
+      if (tabName === "feed") renderMobileFeed();
+    }
+
+    // ==================== RENDER ALL ====================
+    function getAllGoals() {
+      const custom = Array.isArray(appState.customGoals) ? appState.customGoals : [];
+      const seen = new Set(CORE_GOALS.map(g => g.id));
+      return [...CORE_GOALS, ...custom.filter(g => g && g.id && !seen.has(g.id))];
+    }
+
+    function renderAllMobile() {
+      document.getElementById("todayWeekBadge").textContent = "Week " + (appState.activeWeekNum || 1);
+      renderScerts();
+      populateMobileGoalSelectors();
+      renderMobileTrials();
+      renderMediaGallery();
+      renderPocketVisuals();
+      renderMobileGoals();
+      renderMobileFeed();
+      document.getElementById("settingsHubUrlInput").value = getHubBaseUrl();
+      document.getElementById("settingsGeminiKeyInput").value = localStorage.getItem(GEMINI_LOCAL_KEY) || "";
+      refreshStorageStats();
+    }
+
+    // ==================== SCERTS & TIMERS ====================
+    function setScerts(key) {
+      appState.scertsState = key;
+      saveLocalState(false);
+      renderScerts();
+      haptic(15);
+    }
+
+    function renderScerts() {
+      const k = appState.scertsState || "reg";
+      ["reg", "esc", "melt"].forEach(id => {
+        const el = document.getElementById("scerts-" + id);
+        if (el) el.className = "scerts-btn" + (k === id ? " active-" + id : "");
+      });
+      document.getElementById("scertsTipBox").textContent = SCERTS_TIPS[k] || SCERTS_TIPS.reg;
+    }
+
+    function toggle8SecTimer() {
+      const tile = document.getElementById("timer8Tile");
+      const disp = document.getElementById("timer8Display");
+      const sub = document.getElementById("timer8Sub");
+      if (timer8Handle) {
+        clearInterval(timer8Handle);
+        timer8Handle = null;
+        tile.classList.remove("running");
+        disp.textContent = "8.0s";
+        sub.textContent = "Tap to start";
+        return;
+      }
+      let rem = 80;
+      tile.classList.add("running");
+      sub.textContent = "Hands still · Wait...";
+      haptic(20);
+      timer8Handle = setInterval(() => {
+        rem--;
+        disp.textContent = (rem / 10).toFixed(1) + "s";
+        if (rem <= 0) {
+          clearInterval(timer8Handle);
+          timer8Handle = null;
+          tile.classList.remove("running");
+          disp.textContent = "DONE!";
+          sub.textContent = "Model or prompt gently";
+          haptic([80, 60, 120]);
+        }
+      }, 100);
+    }
+
+    function toggle60SecTimer() {
+      const tile = document.getElementById("timer60Tile");
+      const disp = document.getElementById("timer60Display");
+      const stars = document.querySelectorAll("#timer60Stars span");
+      if (timer60Handle) {
+        clearInterval(timer60Handle);
+        timer60Handle = null;
+        tile.classList.remove("running");
+        disp.textContent = "60s";
+        stars.forEach(s => s.classList.remove("lit"));
+        return;
+      }
+      let elapsed = 0;
+      tile.classList.add("running");
+      stars.forEach(s => s.classList.remove("lit"));
+      haptic(20);
+      timer60Handle = setInterval(() => {
+        elapsed++;
+        const left = 60 - elapsed;
+        disp.textContent = left + "s";
+        const litCount = Math.floor(elapsed / 10);
+        stars.forEach((s, i) => {
+          if (i < litCount && !s.classList.contains("lit")) {
+            s.classList.add("lit");
+            haptic(30);
+          }
+        });
+        if (elapsed >= 60) {
+          clearInterval(timer60Handle);
+          timer60Handle = null;
+          tile.classList.remove("running");
+          disp.textContent = "⭐ 6/6!";
+          haptic([100, 70, 100, 70, 160]);
+          showToast("⭐ 60-Second Calm Wait Complete! Reinforce immediately!");
+        }
+      }, 1000);
+    }
+
+    // ==================== QUICK 5-TRIAL LOGGER & NLA PHRASE ====================
+    function populateMobileGoalSelectors() {
+      const goals = getAllGoals();
+      const opts = goals.map(g => `<option value="${g.id}">${g.id} · ${g.shortName}</option>`).join("");
+      const g1 = document.getElementById("mobileGoalSelect");
+      const g2 = document.getElementById("mediaGoalSelect");
+      if (g1) g1.innerHTML = opts;
+      if (g2) g2.innerHTML = `<option value="">General / All Goals</option>` + opts;
+    }
+
+    function renderMobileTrials() {
+      const row = document.getElementById("mobileTrialsRow");
+      if (!row) return;
+      row.innerHTML = appState.todayTrials.map((code, idx) => `
+        <button type="button" class="trial-pill trial-${code}" onclick="cycleMobileTrial(${idx})">
+          <div class="trial-num">T${idx + 1}</div>
+          <div class="trial-code">${code}</div>
+        </button>
+      `).join("");
+      const indep = appState.todayTrials.filter(c => c === "I").length;
+      document.getElementById("liveTrialPctBadge").textContent = `${indep}/5 (${indep * 20}%)`;
+    }
+
+    function cycleMobileTrial(idx) {
+      const cur = appState.todayTrials[idx] || "I";
+      const next = TRIAL_CYCLE[(TRIAL_CYCLE.indexOf(cur) + 1) % TRIAL_CYCLE.length];
+      appState.todayTrials[idx] = next;
+      saveLocalState(false);
+      renderMobileTrials();
+      haptic(15);
+    }
+
+    function quickSnapForTrial() {
+      document.getElementById("inputTrialPhoto").value = "";
+      document.getElementById("inputTrialPhoto").click();
+    }
+
+    async function handleTrialPhotoPicked(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      pendingTrialPhotoUrl = await compressImageFile(file, 800, 0.72);
+      document.getElementById("trialPhotoMiniImg").src = pendingTrialPhotoUrl;
+      document.getElementById("trialPhotoMiniPreview").style.display = "flex";
+      showToast("📷 Photo attached to trial log!");
+    }
+
+    function clearTrialPhoto() {
+      pendingTrialPhotoUrl = "";
+      document.getElementById("trialPhotoMiniPreview").style.display = "none";
+    }
+
+    async function saveMobileTrialLog() {
+      if (currentUser?.permission === "readonly") return;
+      const goalId = document.getElementById("mobileGoalSelect").value;
+      const goalObj = getAllGoals().find(g => g.id === goalId);
+      const track = document.getElementById("mobileTrackSelect").value;
+      const note = document.getElementById("mobileTrialNote").value.trim();
+      const indep = appState.todayTrials.filter(c => c === "I").length;
+      const pct = indep * 20;
+      const ja = [];
+      if (document.getElementById("mJaEye").checked) ja.push("Eye Contact");
+      if (document.getElementById("mJaPoint").checked) ja.push("Pointed");
+      if (document.getElementById("mJaShow").checked) ja.push("Showed Toy");
+
+      const stamp = new Date().toLocaleString([], { month: "2-digit", day: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      const entry = {
+        id: "h-" + Date.now(),
+        date: stamp,
+        author: activePerson,
+        week: appState.activeWeekNum || 1,
+        track,
+        goalId: goalId || "",
+        goalTitle: goalObj ? goalObj.shortName : "",
+        mode: appState.curriculumMode === "research" ? "Research" : "Traditional",
+        trials: [...appState.todayTrials],
+        keywords: ["#MobileLog"],
+        pct,
+        ja,
+        note: note || `Logged 5 trials via Mobile App (${indep}/5 Indep)`
+      };
+
+      appState.sessionHistory.unshift(entry);
+      const msg = {
+        id: "m-" + Date.now(),
+        date: stamp,
+        author: activePerson,
+        to: "All Parents & ABA Team",
+        tag: pct >= 80 ? "Win" : "Handoff",
+        subject: `${goalId ? goalId + " · " : ""}${track} (${pct}% Indep)`,
+        body: `Trials: [${entry.trials.join(", ")}] (${indep}/5 Indep)${ja.length ? " | Joint Attn: " + ja.join(", ") : ""}.\n${entry.note}`,
+        emailed: false
+      };
+      if (pendingTrialPhotoUrl) {
+        msg.mediaType = "photo";
+        msg.mediaDataUrl = pendingTrialPhotoUrl;
+        appState.mediaGallery.unshift({
+          id: "med-" + Date.now(),
+          kind: "photo",
+          title: msg.subject,
+          goalId,
+          tag: msg.tag,
+          author: activePerson,
+          date: stamp,
+          thumbDataUrl: pendingTrialPhotoUrl,
+          mediaDataUrl: pendingTrialPhotoUrl
+        });
+      }
+      appState.messages.unshift(msg);
+
+      document.getElementById("mobileTrialNote").value = "";
+      document.getElementById("mJaEye").checked = false;
+      document.getElementById("mJaPoint").checked = false;
+      document.getElementById("mJaShow").checked = false;
+      clearTrialPhoto();
+
+      saveLocalState(true);
+      renderMobileFeed();
+      renderMobileGoals();
+      renderMediaGallery();
+      haptic(35);
+      showToast(`✅ Saved ${goalId || track} (${pct}% Indep)!`);
+    }
+
+    function saveMobilePhrase() {
+      if (currentUser?.permission === "readonly") return;
+      const phrase = document.getElementById("mobilePhraseText").value.trim();
+      const stage = document.getElementById("mobilePhraseStage").value;
+      if (!phrase) { showToast("Type the phrase VeGu said first."); return; }
+      const stamp = new Date().toLocaleDateString();
+      appState.phrases.unshift({
+        id: "p-" + Date.now(),
+        date: stamp,
+        author: activePerson,
+        stage,
+        phrase: phrase.startsWith('"') ? phrase : `"${phrase}"`,
+        context: "Captured on Mobile App"
+      });
+      appState.messages.unshift({
+        id: "m-" + Date.now(),
+        date: new Date().toLocaleString([], { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }),
+        author: activePerson,
+        to: "All Parents & ABA Team",
+        tag: "Win",
+        subject: `🗣️ New Spontaneous Phrase (${stage})`,
+        body: `${activePerson} heard VeGu say: "${phrase}"`,
+        emailed: false
+      });
+      document.getElementById("mobilePhraseText").value = "";
+      saveLocalState(true);
+      renderMobileFeed();
+      haptic(30);
+      showToast("🗣️ Saved to VeGu's NLA Phrase Wall!");
+    }
+
+    // ==================== CAMERA, PHOTO & VIDEO CAPTURE ====================
+    async function launchCameraPhoto() {
+      // If running inside Capacitor Android APK with @capacitor/camera plugin installed, use native camera directly!
+      const capCam = window.Capacitor?.Plugins?.Camera;
+      if (window.Capacitor?.isNativePlatform?.() && capCam) {
+        try {
+          const photo = await capCam.getPhoto({
+            quality: 82,
+            allowEditing: false,
+            resultType: "dataUrl",
+            source: "CAMERA",
+            width: 1200
+          });
+          if (photo && photo.dataUrl) {
+            const compressed = await compressDataUrl(photo.dataUrl, 960, 0.76);
+            openMediaComposer({
+              kind: "photo",
+              dataUrl: compressed,
+              thumbDataUrl: compressed,
+              mimeType: "image/jpeg",
+              fileName: `vegu-photo-${Date.now()}.jpg`,
+              sizeBytes: Math.round((compressed.length * 3) / 4)
+            });
+            return;
+          }
+        } catch (err) {
+          if (String(err?.message || "").toLowerCase().includes("cancel")) return;
+          // Fall through cleanly to HTML file capture input
+        }
+      }
+      const inp = document.getElementById("inputTakePhoto");
+      inp.value = "";
+      inp.click();
+    }
+
+    function launchRecordVideo() {
+      const inp = document.getElementById("inputRecordVideo");
+      inp.value = "";
+      inp.click();
+    }
+
+    async function handlePickedMedia(ev, forcedKind = "auto") {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const isVideo = forcedKind === "video" || file.type.startsWith("video/");
+      if (isVideo) {
+        showToast("🎬 Preparing video thumbnail...");
+        const info = await extractVideoInfo(file);
+        openMediaComposer({
+          kind: "video",
+          file,
+          blob: file,
+          objectUrl: URL.createObjectURL(file),
+          thumbDataUrl: info.thumbDataUrl,
+          durationSec: info.durationSec,
+          mimeType: file.type || "video/mp4",
+          fileName: file.name || `vegu-video-${Date.now()}.mp4`,
+          sizeBytes: file.size
+        });
+      } else {
+        const compressed = await compressImageFile(file, 960, 0.76);
+        openMediaComposer({
+          kind: "photo",
+          file,
+          dataUrl: compressed,
+          thumbDataUrl: compressed,
+          mimeType: "image/jpeg",
+          fileName: file.name || `vegu-photo-${Date.now()}.jpg`,
+          sizeBytes: Math.round((compressed.length * 3) / 4)
+        });
+      }
+    }
+
+    function openMediaComposer(mediaObj) {
+      pendingMedia = mediaObj;
+      const card = document.getElementById("mediaComposerCard");
+      const preview = document.getElementById("composerPreviewBox");
+      const meta = document.getElementById("composerMetaLine");
+      const isVid = mediaObj.kind === "video";
+
+      document.getElementById("composerHeading").textContent = isVid ? "🎥 Video Ready to Save & Share" : "📸 Photo Ready to Save & Share";
+      document.getElementById("videoExternalLinkWrap").style.display = isVid ? "block" : "none";
+      document.getElementById("destVisualCardWrap").style.display = isVid ? "none" : "inline-flex";
+      document.getElementById("destStoryboardWrap").style.display = isVid ? "none" : "inline-flex";
+      document.getElementById("destVisualCard").checked = false;
+      document.getElementById("destStoryboard").checked = false;
+      document.getElementById("storyboardPanelPickWrap").style.display = "none";
+
+      if (isVid) {
+        preview.innerHTML = `<video src="${mediaObj.objectUrl}" controls playsinline></video>`;
+        const mb = (mediaObj.sizeBytes / (1024 * 1024)).toFixed(1);
+        const dur = mediaObj.durationSec ? `${Math.round(mediaObj.durationSec)}s · ` : "";
+        meta.textContent = `🎬 ${mediaObj.fileName} (${dur}${mb} MB)`;
+      } else {
+        preview.innerHTML = `<img src="${mediaObj.dataUrl}" alt="Captured photo" />`;
+        const kb = Math.round(mediaObj.sizeBytes / 1024);
+        meta.textContent = `📸 Compressed for fast Hub sync (${kb} KB)`;
+      }
+
+      // Populate storyboard panels if available
+      const sb = appState.currentStoryboard;
+      const sbSel = document.getElementById("storyboardPanelSelect");
+      if (sb && Array.isArray(sb.panels) && sb.panels.length) {
+        sbSel.innerHTML = sb.panels.map((p, idx) => `<option value="${idx}">Panel ${idx + 1}: ${p.headline || 'Step ' + (idx + 1)}</option>`).join("");
+      } else {
+        sbSel.innerHTML = `<option value="0">Panel 1</option>`;
+      }
+
+      card.style.display = "block";
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.getElementById("destStoryboard").addEventListener("change", (e) => {
+      document.getElementById("storyboardPanelPickWrap").style.display = e.target.checked ? "block" : "none";
+    });
+
+    function cancelPendingMedia() {
+      if (pendingMedia?.objectUrl) URL.revokeObjectURL(pendingMedia.objectUrl);
+      pendingMedia = null;
+      document.getElementById("mediaComposerCard").style.display = "none";
+    }
+
+    async function submitPendingMedia() {
+      if (!pendingMedia) return;
+      const btn = document.getElementById("uploadMediaSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Saving & Syncing...";
+
+      try {
+        const title = document.getElementById("mediaTitleInput").value.trim() ||
+          (pendingMedia.kind === "video" ? "VeGu Session Video Clip" : "VeGu Photo Update");
+        const goalId = document.getElementById("mediaGoalSelect").value;
+        const tag = document.getElementById("mediaTagSelect").value;
+        const externalUrl = document.getElementById("mediaExternalUrlInput").value.trim();
+        const postFeed = document.getElementById("destTeamFeed").checked;
+        const addVisual = pendingMedia.kind === "photo" && document.getElementById("destVisualCard").checked;
+        const addSb = pendingMedia.kind === "photo" && document.getElementById("destStoryboard").checked;
+        const notifyTeam = document.getElementById("destNotifyTeam").checked;
+
+        const mediaId = "med-" + Date.now();
+        const stamp = new Date().toLocaleString([], { month: "2-digit", day: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        let cloudVideoUrl = externalUrl || "";
+
+        if (pendingMedia.kind === "video") {
+          // 1. Always save full-resolution video locally on the phone in IndexedDB
+          await saveBlobToIDB(mediaId, pendingMedia.blob, { fileName: pendingMedia.fileName, title });
+
+          // 2. If clip <= 3.2 MB, attempt Vercel Blob cloud upload via /api/upload-media
+          if (pendingMedia.sizeBytes <= 3.2 * 1024 * 1024) {
+            try {
+              const b64 = await blobToBase64(pendingMedia.blob);
+              const upRes = await fetch(apiUrl("/api/upload-media"), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  fileName: pendingMedia.fileName,
+                  mimeType: pendingMedia.mimeType,
+                  base64Data: b64
+                })
+              });
+              const upData = await upRes.json().catch(() => ({}));
+              if (upData.ok && upData.url) {
+                cloudVideoUrl = upData.url;
+              }
+            } catch (e) {}
+          }
+        }
+
+        const galleryItem = {
+          id: mediaId,
+          kind: pendingMedia.kind,
+          title,
+          goalId,
+          tag,
+          author: activePerson,
+          date: stamp,
+          thumbDataUrl: pendingMedia.thumbDataUrl,
+          ...(pendingMedia.kind === "photo" ? { mediaDataUrl: pendingMedia.dataUrl } : {}),
+          ...(pendingMedia.kind === "video" ? {
+            durationSec: Math.round(pendingMedia.durationSec || 0),
+            sizeMB: (pendingMedia.sizeBytes / (1024 * 1024)).toFixed(1),
+            localStored: true,
+            videoUrl: cloudVideoUrl
+          } : {})
+        };
+
+        appState.mediaGallery.unshift(galleryItem);
+
+        // Optional: Add photo straight to VeGu's Custom Visual Cards library!
+        if (addVisual && pendingMedia.dataUrl) {
+          if (!Array.isArray(appState.customVisuals)) appState.customVisuals = [];
+          appState.customVisuals.unshift({
+            id: "cv-" + Date.now(),
+            label: title.toUpperCase().slice(0, 26),
+            category: "Custom Photo",
+            cue: "Real photo captured on Team VeGu Mobile",
+            emoji: "📷",
+            photoDataUrl: pendingMedia.dataUrl
+          });
+        }
+
+        // Optional: Attach photo straight to active Social Storyboard panel!
+        if (addSb && pendingMedia.dataUrl && appState.currentStoryboard?.panels) {
+          const pIdx = parseInt(document.getElementById("storyboardPanelSelect").value, 10) || 0;
+          if (appState.currentStoryboard.panels[pIdx]) {
+            appState.currentStoryboard.panels[pIdx].photoDataUrl = pendingMedia.dataUrl;
+          }
+        }
+
+        // Post to shared Team Feed (visible on Desktop Hub + Mobile!)
+        if (postFeed) {
+          const extraVidNote = pendingMedia.kind === "video"
+            ? (cloudVideoUrl
+                ? `\n🎬 Watch Cloud Video: ${cloudVideoUrl}`
+                : `\n🎬 Video (${galleryItem.durationSec || '?'}s, ${galleryItem.sizeMB} MB) saved in phone vault — tap Share in Mobile App to send clip or add a Drive link.`)
+            : "";
+          appState.messages.unshift({
+            id: "m-" + Date.now(),
+            date: stamp,
+            author: activePerson,
+            to: "All Parents & ABA Team",
+            tag,
+            subject: `${pendingMedia.kind === "video" ? "🎥" : "📸"} ${title}${goalId ? " (" + goalId + ")" : ""}`,
+            body: `Uploaded from Team VeGu Mobile by ${activePerson}.${extraVidNote}`,
+            mediaId,
+            mediaType: pendingMedia.kind,
+            mediaDataUrl: pendingMedia.thumbDataUrl,
+            videoUrl: cloudVideoUrl,
+            emailed: notifyTeam
+          });
+        }
+
+        saveLocalState(true);
+
+        if (notifyTeam) {
+          triggerMobileNotify(
+            `${pendingMedia.kind === "video" ? "New Video" : "New Photo"}: ${title}`,
+            `Uploaded by ${activePerson} for ${goalId || "Team VeGu"}. ${cloudVideoUrl ? "Video link: " + cloudVideoUrl : "Open Team VeGu Hub to view."}`,
+            tag
+          );
+        }
+
+        const uploadedKind = pendingMedia.kind;
+        document.getElementById("mediaTitleInput").value = "";
+        document.getElementById("mediaExternalUrlInput").value = "";
+        cancelPendingMedia();
+        renderMediaGallery();
+        renderMobileFeed();
+        renderPocketVisuals();
+        haptic(40);
+        showToast(
+          uploadedKind === "video" && !cloudVideoUrl
+            ? "🎥 Video saved on phone + thumbnail synced to Hub!"
+            : "☁️ Uploaded & synced to Team VeGu Hub!"
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "☁️ Save & Share to Team VeGu";
+      }
+    }
+
+    // ==================== AI REPORT PHOTO SCANNER (GEMINI /api/analyze-report) ====================
+    async function handleScanReportPhoto(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const card = document.getElementById("scanResultCard");
+      const body = document.getElementById("scanResultBody");
+      const applyBtn = document.getElementById("applyScanBtn");
+      card.style.display = "block";
+      applyBtn.style.display = "none";
+      body.innerHTML = "⏳ Scanning paper report with Gemini Multimodal AI...";
+      card.scrollIntoView({ behavior: "smooth" });
+
+      try {
+        let base64Data = "";
+        let mimeType = file.type || "image/jpeg";
+        if (mimeType.startsWith("image/")) {
+          const comp = await compressImageFile(file, 1400, 0.84);
+          base64Data = comp.split(",")[1];
+          mimeType = "image/jpeg";
+        } else {
+          base64Data = await blobToBase64(file);
+        }
+
+        const headers = { "Content-Type": "application/json" };
+        const localKey = (localStorage.getItem(GEMINI_LOCAL_KEY) || "").trim();
+        if (localKey) headers["x-gemini-key"] = localKey;
+
+        const res = await fetch(apiUrl("/api/analyze-report"), {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            fileName: file.name || "Mobile_Camera_Scan.jpg",
+            mimeType,
+            base64Data,
+            existingGoals: getAllGoals().map(g => ({
+              id: g.id, isIep: !g.id.startsWith("HOME"), domain: g.domain,
+              shortName: g.shortName, baselinePct: g.baselinePct || 50, targetPct: g.targetPct || 80
+            }))
+          })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.synthesis) {
+          body.innerHTML = `<div style="color:#b91c1c; font-weight:700;">⚠️ ${data.error || "Could not analyze scan. Make sure GEMINI_API_KEY is set on Vercel or in ⚙️ Sync settings."}</div>`;
+          return;
+        }
+        lastScanSynthesis = data.synthesis;
+        const s = data.synthesis;
+        body.innerHTML = `
+          <div style="font-weight:900; color:var(--primary-dark); margin-bottom:6px;">${s.reportType || "Clinical Report"} (${s.reportDate || "Today"} · ${s.providerInitials || "Team"})</div>
+          <div style="margin-bottom:8px;">${s.reportSummary || ""}</div>
+          <div style="font-size:12px; color:#334155;">
+            <b>Trials detected:</b> ${(s.trialLogsToAdd || []).length} ·
+            <b>Phrases detected:</b> ${(s.phrasesHeard || []).length}
+          </div>
+        `;
+        applyBtn.style.display = "inline-flex";
+      } catch (err) {
+        body.innerHTML = `<div style="color:#b91c1c; font-weight:700;">⚠️ Network error: ${err.message}</div>`;
+      }
+    }
+
+    function applyMobileScanResult() {
+      if (!lastScanSynthesis) return;
+      const s = lastScanSynthesis;
+      const stamp = s.reportDate || new Date().toLocaleDateString();
+      (s.trialLogsToAdd || []).forEach((t, i) => {
+        appState.sessionHistory.unshift({
+          id: "h-scan-" + Date.now() + "-" + i,
+          date: stamp,
+          author: s.providerInitials || activePerson,
+          week: appState.activeWeekNum || 1,
+          track: t.track || "ABA",
+          goalId: t.goalId || "",
+          goalTitle: t.goalId || "",
+          mode: "Research",
+          trials: Array.isArray(t.trials) ? t.trials : ["I", "I", "I", "G", "I"],
+          keywords: t.keywords || ["#MobileScan"],
+          pct: typeof t.pct === "number" ? t.pct : 80,
+          note: t.note || s.reportSummary || "Imported via Mobile Camera AI Scan"
+        });
+      });
+      (s.phrasesHeard || []).forEach((p, i) => {
+        appState.phrases.unshift({
+          id: "p-scan-" + Date.now() + "-" + i,
+          date: stamp,
+          author: s.providerInitials || activePerson,
+          stage: p.stage || "Stage 2 Mitigated",
+          phrase: p.phrase,
+          context: p.context || "From scanned report"
+        });
+      });
+      appState.messages.unshift({
+        id: "m-scan-" + Date.now(),
+        date: new Date().toLocaleString([], { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }),
+        author: activePerson,
+        to: "All Parents & ABA Team",
+        tag: "Handoff",
+        subject: `📄 AI Report Scan: ${s.reportType || "Session Summary"}`,
+        body: s.reportSummary || "Imported report updates from mobile camera scan.",
+        emailed: false
+      });
+      saveLocalState(true);
+      document.getElementById("scanResultCard").style.display = "none";
+      renderMobileFeed();
+      renderMobileGoals();
+      showToast("✅ Applied scanned report trials & phrases to Hub!");
+    }
+
+    // ==================== MEDIA GALLERY & LIGHTBOX ====================
+    function setMediaFilter(filter, btn) {
+      currentMediaFilter = filter;
+      document.querySelectorAll(".pill-filter").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderMediaGallery();
+    }
+
+    function renderMediaGallery() {
+      const grid = document.getElementById("mediaGalleryGrid");
+      const badge = document.getElementById("mediaCountBadge");
+      if (!grid) return;
+      const items = (appState.mediaGallery || []).filter(m => currentMediaFilter === "all" || m.kind === currentMediaFilter);
+      badge.textContent = `${items.length} item${items.length === 1 ? "" : "s"}`;
+      if (!items.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px 12px; color:var(--muted); font-size:13px; font-weight:700;">No ${currentMediaFilter === "all" ? "photos or videos" : currentMediaFilter + "s"} yet — tap 📸 Take Photo or 🎥 Record Video above!</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(m => `
+        <div class="media-thumb-card" onclick="openMediaLightbox('${m.id}')">
+          <div class="media-thumb-wrap">
+            ${m.thumbDataUrl ? `<img src="${m.thumbDataUrl}" alt="${escapeHtml(m.title)}" />` : `<span style="font-size:38px;">${m.kind === "video" ? "🎬" : "📸"}</span>`}
+            ${m.kind === "video" ? `<span class="video-play-badge">▶ ${m.durationSec ? m.durationSec + "s" : "VIDEO"}</span>` : ""}
+          </div>
+          <div class="media-thumb-meta">
+            <div class="media-thumb-title">${escapeHtml(m.title || "Untitled")}</div>
+            <div class="media-thumb-sub">${escapeHtml(m.author || "")} · ${escapeHtml(m.date || "")}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function openMediaLightbox(mediaId) {
+      const item = (appState.mediaGallery || []).find(m => m.id === mediaId);
+      if (!item) return;
+      currentLightboxItem = item;
+      const container = document.getElementById("lightboxMediaContainer");
+      const extLink = document.getElementById("lightboxExternalLink");
+      document.getElementById("lightboxTitle").textContent = item.title || "Media Item";
+      document.getElementById("lightboxMeta").textContent = `${item.kind === "video" ? "🎥 Video" : "📸 Photo"} · ${item.author || ""} · ${item.date || ""}${item.goalId ? " · " + item.goalId : ""}`;
+      extLink.style.display = "none";
+
+      if (item.kind === "video") {
+        // Check local phone IndexedDB first, then cloud videoUrl
+        const localRec = await getBlobFromIDB(item.id);
+        if (localRec && localRec.blob) {
+          const url = URL.createObjectURL(localRec.blob);
+          container.innerHTML = `<video src="${url}" controls autoplay playsinline style="width:100%; max-height:56vh;"></video>`;
+        } else if (item.videoUrl && /\.(mp4|webm|mov)(\?|$)/i.test(item.videoUrl) || (item.videoUrl || "").includes("blob.vercel-storage.com")) {
+          container.innerHTML = `<video src="${item.videoUrl}" controls playsinline style="width:100%; max-height:56vh;"></video>`;
+        } else {
+          container.innerHTML = `
+            <div style="padding:18px; text-align:center; color:#ffffff;">
+              ${item.thumbDataUrl ? `<img src="${item.thumbDataUrl}" style="max-height:220px; border-radius:12px; margin-bottom:10px;" />` : ""}
+              <div style="font-size:13px; opacity:0.9;">Video recorded on another device${item.videoUrl ? " — tap Open Link below to watch." : " (local clip on recording phone)."}</div>
+            </div>`;
+        }
+        if (item.videoUrl) {
+          extLink.href = item.videoUrl;
+          extLink.style.display = "inline-flex";
+        }
+      } else {
+        const src = item.mediaDataUrl || item.thumbDataUrl || "";
+        container.innerHTML = `<img src="${src}" style="width:100%; max-height:56vh; object-fit:contain;" />`;
+      }
+
+      document.getElementById("mediaViewerModal").classList.add("open");
+    }
+
+    function closeMediaModal(ev) {
+      if (ev && ev.target !== document.getElementById("mediaViewerModal")) return;
+      document.getElementById("lightboxMediaContainer").innerHTML = "";
+      document.getElementById("mediaViewerModal").classList.remove("open");
+    }
+
+    async function shareCurrentLightboxMedia() {
+      if (!currentLightboxItem) return;
+      try {
+        let shareFile = null;
+        if (currentLightboxItem.kind === "video") {
+          const rec = await getBlobFromIDB(currentLightboxItem.id);
+          if (rec?.blob) {
+            shareFile = new File([rec.blob], rec.fileName || "team-vegu-video.mp4", { type: rec.type || "video/mp4" });
+          }
+        } else if (currentLightboxItem.mediaDataUrl) {
+          const res = await fetch(currentLightboxItem.mediaDataUrl);
+          const blob = await res.blob();
+          shareFile = new File([blob], "team-vegu-photo.jpg", { type: "image/jpeg" });
+        }
+
+        if (navigator.share) {
+          if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+            await navigator.share({
+              title: currentLightboxItem.title || "Team VeGu Media",
+              text: `${currentLightboxItem.title} (${currentLightboxItem.author})`,
+              files: [shareFile]
+            });
+            return;
+          }
+          await navigator.share({
+            title: currentLightboxItem.title || "Team VeGu Media",
+            text: `${currentLightboxItem.title} — ${currentLightboxItem.videoUrl || "Shared from Team VeGu Hub"}`
+          });
+          return;
+        }
+      } catch (e) {
+        if (String(e?.name) === "AbortError") return;
+      }
+      showToast("Use your phone's share menu or copy link.");
+    }
+
+    async function deleteCurrentLightboxMedia() {
+      if (!currentLightboxItem) return;
+      if (!confirm("Remove this item from the Media Vault?")) return;
+      const id = currentLightboxItem.id;
+      appState.mediaGallery = (appState.mediaGallery || []).filter(m => m.id !== id);
+      await deleteBlobFromIDB(id);
+      saveLocalState(true);
+      closeMediaModal();
+      renderMediaGallery();
+      showToast("Removed from Media Vault.");
+    }
+
+    // ==================== POCKET VISUAL CARDS & GOALS ====================
+    function renderPocketVisuals() {
+      const grid = document.getElementById("pocketVisualGrid");
+      if (!grid) return;
+      const custom = (appState.customVisuals || []).map(v => ({
+        id: v.id,
+        label: v.label || "CARD",
+        cue: v.cue || "Custom Visual Card",
+        emoji: v.emoji || "📷",
+        photoDataUrl: v.photoDataUrl || "",
+        border: "#1270da"
+      }));
+      const all = [...custom, ...DEFAULT_POCKET_VISUALS];
+      grid.innerHTML = all.map((c, idx) => `
+        <div class="pocket-card" style="border-color:${c.border || '#0f172a'};" onclick="openVisualModal(${idx})">
+          ${c.photoDataUrl ? `<img src="${c.photoDataUrl}" alt="${escapeHtml(c.label)}" />` : `<div class="p-emoji">${c.emoji}</div>`}
+          <div class="p-label">${escapeHtml(c.label)}</div>
+          <div class="p-sub">${escapeHtml(c.cue)}</div>
+        </div>
+      `).join("");
+      window._pocketCardsCache = all;
+    }
+
+    function openVisualModal(idx) {
+      const card = (window._pocketCardsCache || [])[idx];
+      if (!card) return;
+      currentVisualCard = card;
+      document.getElementById("fsVisualGraphic").innerHTML = card.photoDataUrl
+        ? `<img src="${card.photoDataUrl}" alt="${escapeHtml(card.label)}" />`
+        : `<div class="big-emoji">${card.emoji}</div>`;
+      document.getElementById("fsVisualWord").textContent = card.label;
+      document.getElementById("fsVisualCue").textContent = card.cue;
+      document.getElementById("visualCardModal").classList.add("open");
+      haptic(20);
+    }
+
+    function closeVisualModal(ev) {
+      if (ev && ev.target !== document.getElementById("visualCardModal")) return;
+      document.getElementById("visualCardModal").classList.remove("open");
+    }
+
+    function speakCurrentVisual() {
+      if (!currentVisualCard || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(currentVisualCard.label.toLowerCase());
+      u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderMobileGoals() {
+      const list = document.getElementById("mobileGoalsList");
+      const badge = document.getElementById("goalCountBadge");
+      if (!list) return;
+      const goals = getAllGoals();
+      badge.textContent = `${goals.length} Goals`;
+      list.innerHTML = goals.map(g => {
+        const logs = (appState.sessionHistory || []).filter(h => h.goalId === g.id);
+        const latestPct = logs.length ? logs[0].pct : (g.baselinePct || 0);
+        const target = g.targetPct || 80;
+        return `
+          <div class="goal-row">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+              <strong style="font-size:13px;">${escapeHtml(g.id)} · ${escapeHtml(g.shortName)}</strong>
+              <span class="badge ${latestPct >= target ? 'badge-green' : 'badge-blue'}">${latestPct}% / ${target}%</span>
+            </div>
+            <div class="goal-bar-track"><div class="goal-bar-fill" style="width:${Math.min(100, Math.max(4, latestPct))}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==================== TEAM FEED ====================
+    function renderMobileFeed() {
+      const box = document.getElementById("mobileFeedList");
+      if (!box) return;
+      const msgs = (appState.messages || []).slice(0, 35);
+      if (!msgs.length) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-weight:700;">No team messages yet.</div>`;
+        return;
+      }
+      box.innerHTML = msgs.map(m => {
+        const cls = (m.tag || "").includes("Win") ? "win" : ((m.tag || "").includes("Behavior") ? "alert" : "");
+        const mediaHtml = m.mediaDataUrl
+          ? `<img class="feed-media-img" src="${m.mediaDataUrl}" onclick="${m.mediaId ? `openMediaLightbox('${m.mediaId}')` : ''}" />`
+          : "";
+        return `
+          <div class="feed-item ${cls}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <div>
+                <span class="badge badge-blue">${escapeHtml(m.tag || "Update")}</span>
+                <strong style="font-size:13px; margin-left:5px;">${escapeHtml(m.author || "Team")}</strong>
+              </div>
+              <span style="font-size:11px; color:var(--muted);">${escapeHtml(m.date || "")}</span>
+            </div>
+            <div style="font-size:14.5px; font-weight:900; margin-bottom:3px;">${escapeHtml(m.subject || "")}</div>
+            <div style="font-size:13px; color:#334155; white-space:pre-wrap; line-height:1.4;">${escapeHtml(m.body || "")}</div>
+            ${mediaHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function postMobileFeedMessage() {
+      if (currentUser?.permission === "readonly") return;
+      const tag = document.getElementById("feedTagSelect").value;
+      const to = document.getElementById("feedToSelect").value;
+      const subject = document.getElementById("feedSubjectInput").value.trim() || `${tag} Update from ${activePerson}`;
+      const body = document.getElementById("feedBodyInput").value.trim();
+      const notify = document.getElementById("feedNotifyCheck").checked;
+      if (!body) { showToast("Please type a message first."); return; }
+
+      appState.messages.unshift({
+        id: "m-" + Date.now(),
+        date: new Date().toLocaleString([], { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }),
+        author: activePerson,
+        to,
+        tag,
+        subject,
+        body,
+        emailed: notify
+      });
+      document.getElementById("feedSubjectInput").value = "";
+      document.getElementById("feedBodyInput").value = "";
+      saveLocalState(true);
+      renderMobileFeed();
+      haptic(25);
+      showToast("💬 Posted to Team Feed!");
+      if (notify) triggerMobileNotify(subject, body, tag);
+    }
+
+    async function triggerMobileNotify(subject, message, tag) {
+      const recipients = (appState.notifyEmails || "").split(",").map(s => s.trim()).filter(Boolean);
+      const webhookUrl = appState.notifyWebhook || "";
+      try {
+        await fetch(apiUrl("/api/notify"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ recipients, subject, message, sender: activePerson, tag, webhookUrl })
+        });
+      } catch (e) {}
+    }
+
+    // ==================== SETTINGS & STORAGE ====================
+    function saveMobileSettings() {
+      const urlVal = document.getElementById("settingsHubUrlInput").value.trim().replace(/\/+$/, "");
+      if (urlVal && /^https?:\/\//i.test(urlVal)) {
+        localStorage.setItem(HUB_URL_KEY, urlVal);
+      }
+      const keyVal = document.getElementById("settingsGeminiKeyInput").value.trim();
+      if (keyVal) localStorage.setItem(GEMINI_LOCAL_KEY, keyVal);
+      else localStorage.removeItem(GEMINI_LOCAL_KEY);
+      showToast("💾 Phone settings saved!");
+      syncFromCloud(true);
+    }
+
+    async function refreshStorageStats() {
+      const stats = await getIDBStats();
+      const photos = (appState.mediaGallery || []).filter(m => m.kind === "photo").length;
+      const videos = (appState.mediaGallery || []).filter(m => m.kind === "video").length;
+      const el = document.getElementById("storageStatsText");
+      if (el) {
+        el.innerHTML = `
+          <div><b>Hub Server:</b> ${escapeHtml(getHubBaseUrl())}</div>
+          <div><b>Synced Gallery:</b> ${photos} photo(s) · ${videos} video entry(s)</div>
+          <div><b>On-Device Video Vault:</b> ${stats.count} full video(s) (${stats.mb} MB stored on phone)</div>
+        `;
+      }
+    }
+
+    function openDesktopHub() {
+      const target = isStandaloneApp() ? getHubBaseUrl() : "/";
+      window.open(target, "_blank");
+    }
+
+    // ==================== IMAGE / VIDEO HELPERS ====================
+    function compressImageFile(file, maxDim = 960, quality = 0.76) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const out = await compressDataUrl(e.target.result, maxDim, quality);
+          resolve(out);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressDataUrl(dataUrl, maxDim = 960, quality = 0.76) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function extractVideoInfo(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement("video");
+        video.preload = "metadata";
+        video.muted = true;
+        video.playsInline = true;
+        let done = false;
+        const finish = (thumbDataUrl, durationSec) => {
+          if (done) return;
+          done = true;
+          URL.revokeObjectURL(url);
+          resolve({ thumbDataUrl, durationSec });
+        };
+        video.onloadeddata = () => {
+          video.currentTime = Math.min(0.6, (video.duration || 1) / 3);
+        };
+        video.onseeked = () => {
+          try {
+            const w = Math.min(480, video.videoWidth || 480);
+            const h = Math.round((w * (video.videoHeight || 270)) / (video.videoWidth || 480));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(video, 0, 0, w, h);
+            finish(canvas.toDataURL("image/jpeg", 0.7), video.duration || 0);
+          } catch (e) {
+            finish("", video.duration || 0);
+          }
+        };
+        video.onerror = () => finish("", 0);
+        setTimeout(() => finish("", video.duration || 0), 3500);
+        video.src = url;
+      });
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || "").split(",")[1] || "");
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==================== BOOT ====================
+    window.addEventListener("DOMContentLoaded", async () => {
+      loadLocalState();
+      renderLoginRolePills();
+
+      // Auto-expand Hub URL field inside native Android APK so user can confirm/edit it on first launch
+      if (isStandaloneApp()) {
+        document.getElementById("serverConfigFields").style.display = "block";
+        document.getElementById("loginHubUrlInput").value = getHubBaseUrl();
+      }
+
+      // Register PWA service worker when hosted over HTTPS
+      if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+
+      // Restore persistent mobile session if enabled
+      try {
+        const savedSess = JSON.parse(localStorage.getItem(MOBILE_SESSION_KEY) || "null");
+        if (savedSess && savedSess.roleKey) {
+          const acc = (appState.accounts || DEFAULT_ACCOUNTS).find(a => a.roleKey === savedSess.roleKey && a.active !== false);
+          if (acc) {
+            applyMobileLogin(acc, false);
+            if (savedSess.activePerson && (acc.members || []).includes(savedSess.activePerson)) {
+              activePerson = savedSess.activePerson;
+              document.getElementById("mobilePersonSelect").value = activePerson;
+              updateTopBar();
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Pull latest cloud state (syncs accounts, goals, messages, media)
+      await syncFromCloud(false);
+    });
+  </script>
+</body>
+</html>
