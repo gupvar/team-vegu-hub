@@ -465,6 +465,24 @@
       background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 9px;
       padding: 7px 9px; font-size: 11.5px; color: #134e4a; line-height: 1.45;
     }
+    /* VISUAL STORYBOARDS (PARENT SIDE · CAROL GRAY 10.2) */
+    .sb-hero {
+      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #0d9488 100%);
+      color: #fff; border-radius: 20px; padding: 18px 20px; margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .sb-panel-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 8px 0; }
+    .sb-panel-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0; }
+    .sb-panel-card {
+      border: 2.5px solid #7c3aed; border-radius: 16px; padding: 12px 12px 10px;
+      background: #fff; position: relative; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 5px;
+    }
+    .sb-step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 99px; background: #7c3aed; color: #fff;
+      font-size: 12px; font-weight: 900;
+    }
 
     #printPackHost { display: none; }
 
@@ -631,6 +649,9 @@
       </button>
       <button class="nav-tab" onclick="switchTab('studio')" id="tab-studio">
         ✨ AI Worksheet Creator &amp; PDFs <span class="badge-pill-sm" id="savedWsCountBadge">0</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('storyboards')" id="tab-storyboards" style="display:none;">
+        📖 Visual Storyboards <span class="badge-pill-sm" id="savedSbCountBadge">1</span>
       </button>
       <button class="nav-tab" onclick="switchTab('messages')" id="tab-messages">
         💬 Messages, History &amp; Alerts <span class="badge-pill-sm" id="historyCountBadge">0</span>
@@ -1157,6 +1178,136 @@
           <a href="Vedant_Module0_Baseline_Worksheets.pdf" target="_blank" class="btn-outline" style="justify-content:center; border-color:#7c3aed; color:#5b21b6; background:#faf5ff;">⭐ 5. IEP Module 0 (6p)</a>
           <a href="Vedant_Provider_Progress_Report_Sample.pdf" target="_blank" class="btn-outline" style="justify-content:center; border-color:#db2777; color:#9d174d; background:#fdf2f8;">📊 6. 3-RBT Report (2p)</a>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2B (PARENTS ONLY): VISUAL STORYBOARDS / SOCIAL STORIES STUDIO ================= -->
+    <section class="view-panel" id="panel-storyboards">
+      <div class="sb-hero no-print">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="tag-pill" style="background:#fef08a; color:#713f12;">📖 PARENTS ONLY · SPECIAL ED VISUAL SOCIAL STORYBOARDS (CAROL GRAY 10.2)</span>
+            <h2 style="font-size:21px; font-weight:900; margin-top:5px;">Create Calming 1-Page or Multi-Page Visual Storyboards for VeGu</h2>
+            <p style="font-size:12.5px; color:#e9d5ff; margin-top:3px;">
+              Built using Special Ed preschool best practices: <strong>one soothing first-person sentence per panel</strong>, zero "bossy" commands, sequential visual steps, real photo uploads of VeGu's own spaces, and exact <strong>US Letter 1-Page or Multi-Page PDF export</strong>!
+            </p>
+          </div>
+          <span class="tag-pill" style="background:rgba(255,255,255,0.18); color:#fff;">Read Proactively When VeGu Is Calm 🟢</span>
+        </div>
+
+        <div class="ai-prompt-chips" style="margin-top:11px;">
+          <button type="button" class="ai-chip" onclick="useStoryboardPreset('Waiting calmly for lunch or a favorite toy using my 60-second star wait mat and asking for Help or Break')">🍽️ Waiting for Lunch (60s)</button>
+          <button type="button" class="ai-chip" onclick="useStoryboardPreset('Washing my hands calmly step-by-step with water, soap, bubbles, rinse, and dry towel')">🧼 Washing Hands Routine</button>
+          <button type="button" class="ai-chip" onclick="useStoryboardPreset('Going to get a haircut calmly: sitting in the chair, wearing a cape, hearing clippers buzz, and getting a dinosaur reward')">✂️ Getting a Haircut</button>
+          <button type="button" class="ai-chip" onclick="useStoryboardPreset('Visiting the doctor or dentist calmly: waiting room, listening to my heart, opening wide, and earning a sticker')">🩺 Doctor / Dentist Visit</button>
+          <button type="button" class="ai-chip" onclick="useStoryboardPreset('Going to the grocery store calmly: riding in the cart, helping pick apples, waiting at checkout, and going home')">🛒 Grocery Store Trip</button>
+          <button type="button" class="ai-chip" onclick="useStoryboardPreset('Bedtime routine calmly: putting toys away, brushing upper and lower teeth, putting on pajamas, reading a book, and sleeping')">🛏️ Bedtime &amp; Brushing Teeth</button>
+          <button type="button" class="ai-chip" onclick="useStoryboardPreset('Leaving the park or playground calmly when playtime is all done: one last slide, waving bye-bye, walking to the car')">🚗 Leaving the Park Calmly</button>
+          <button type="button" class="ai-chip" onclick="useStoryboardPreset('Sharing toys and taking turns with friends: saying My Turn and Your Turn, waiting patiently, and playing together happily')">🤝 Sharing &amp; Turn-Taking</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 230px 195px; gap:10px; align-items:stretch; margin-top:10px;">
+          <input type="text" id="sbSituationInput" class="form-input" style="background:#fff; color:#0f172a; border:none;" placeholder="Describe ANY everyday situation (e.g., 'Flying on an airplane', 'Loud birthday song', 'Putting on Velcro shoes')..." />
+          <select id="sbLayoutSelect" class="form-input" style="background:#fff; color:#0f172a; border:none; font-size:12px;">
+            <option value="4">📄 1 Page · 4 Large Panels (2×2)</option>
+            <option value="6" selected>📄 1 Page · 6 Panels (3×2 Strip)</option>
+            <option value="8">📚 2 Pages · 8 Panels (Mini Book)</option>
+            <option value="12">📚 3 Pages · 12 Panels (Full Book)</option>
+          </select>
+          <button type="button" class="btn-primary" id="btnGenerateStoryboard" style="background:#facc15; color:#713f12; justify-content:center; font-weight:900; font-size:13.5px;" onclick="generateStoryboardWithAI()">
+            ✨ Build Storyboard
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-layout">
+        <!-- Left Controls -->
+        <div class="studio-controls no-print">
+          <span class="tag-pill tag-purple">STORYBOARD CONTROLS (PARENTS)</span>
+          <h3 style="font-size:16px; font-weight:900; margin:5px 0 10px;">📖 Customize, Add Photos &amp; Print</h3>
+
+          <div class="form-group">
+            <label>Illustration Style</label>
+            <select id="sbArtStyleSelect" class="form-input" onchange="renderStoryboardCanvas()">
+              <option value="openmoji_color" selected>🎨 Picture-Book Vectors (Color)</option>
+              <option value="openmoji_bw">🖍️ Coloring Book Line-Art (B&amp;W)</option>
+              <option value="twemoji">✨ Flat Color Vectors</option>
+              <option value="native">📱 Offline System Icons</option>
+            </select>
+          </div>
+
+          <input type="file" id="sbPanelPhotoInput" accept="image/*" style="display:none;" onchange="handleSbPhotoSelected(event)" />
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label>Carol Gray Tags</label>
+              <select id="sbShowTypeSelect" class="form-input" onchange="renderStoryboardCanvas()">
+                <option value="on" selected>✅ Show Type</option>
+                <option value="off">Clean (Hide)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>"I Did It!" Box</label>
+              <select id="sbShowCheckSelect" class="form-input" onchange="renderStoryboardCanvas()">
+                <option value="on" selected>✅ Velcro / Check</option>
+                <option value="off">Hidden</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label>Print Dots (🟢 ●)</label>
+              <select id="sbShowDotsSelect" class="form-input" onchange="renderStoryboardCanvas()">
+                <option value="on" selected>✅ On</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Panels Per Page</label>
+              <select id="sbPerPageSelect" class="form-input" onchange="renderStoryboardCanvas()">
+                <option value="6" selected>6 / Page (3×2)</option>
+                <option value="4">4 / Page (2×2)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:11px; padding:9px 10px; font-size:11px; color:#134e4a; margin:8px 0;">
+            <strong>💡 Special Ed Tip:</strong> Tap <strong>📷</strong> on any panel to upload a real photo of <strong>VeGu’s own sink, car seat, bed, or dinosaur</strong> — real photos boost preschool recognition the fastest!
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+            <button type="button" class="btn-primary" style="width:100%; justify-content:center; background:#7c3aed;" onclick="addStoryboardPanel()">
+              ➕ Add Another Panel
+            </button>
+            <button type="button" class="btn-primary" style="width:100%; justify-content:center; background:#16a34a;" onclick="saveCurrentStoryboardToLibrary()">
+              💾 Save Storyboard to Library
+            </button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+              <button type="button" class="btn-primary" id="btnDownloadSbPdf" style="justify-content:center; background:#0f766e; font-size:12px;" onclick="downloadStoryboardPDF()">
+                ⬇️ Download PDF
+              </button>
+              <button type="button" class="btn-primary" style="justify-content:center; font-size:12px;" onclick="printStoryboardPages()">
+                🖨️ Print (Letter)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Multi-Page Storyboard Preview -->
+        <div id="sbLiveCanvasPages" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </div>
+
+      <!-- Saved Parent Storyboard Library -->
+      <div class="card-box no-print" style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span class="tag-pill tag-purple">PARENT STORYBOARD LIBRARY</span>
+            <h3 style="font-size:17px; font-weight:900; margin-top:3px;">📚 Saved Visual Social Stories (Reload, Edit Photos &amp; Print Anytime)</h3>
+          </div>
+          <span style="font-size:12px; color:var(--muted); font-weight:700;" id="savedSbSummaryLabel">1 saved storyboard</span>
+        </div>
+        <div id="savedStoryboardsGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px;"></div>
       </div>
     </section>
 
@@ -2053,6 +2204,24 @@
       }
     ];
 
+    const DEFAULT_STORYBOARD = {
+      id: "sb-default-1",
+      createdAt: "12/03/2026",
+      createdBy: "VaGu (Parent)",
+      title: "Waiting Calmly for Lunch & Preferred Toys",
+      subtitleTag: "VISUAL SOCIAL STORY · EVERYDAY ROUTINE",
+      whenToRead: "Read together calmly 10 minutes before lunch or playtime transitions (never during a meltdown).",
+      copingCue: "I can count my 6 stars or say 'Help please' / 'Break please'!",
+      panels: [
+        { step: 1, type: "Descriptive", headline: "PLAYTIME IS FUN", sentence: "I love playing with my dinosaurs and yellow cars.", icon: "🦖", photoIdea: "Photo of VeGu's favorite dinosaur & toy car" },
+        { step: 2, type: "Descriptive", headline: "TIME FOR LUNCH", sentence: "Sometimes it is time to pause toys and eat lunch.", icon: "🍽️", photoIdea: "Photo of VeGu's kitchen table & plate" },
+        { step: 3, type: "Perspective", headline: "WAITING FEELS BIG", sentence: "Waiting can feel hard when I really want my toy.", icon: "⏱️", photoIdea: "Photo of the 60s Visual Star Wait Mat" },
+        { step: 4, type: "Directive", headline: "I CAN USE WORDS", sentence: "I can keep calm hands and say 'Wait' or 'Break please'.", icon: "🙋‍♂️", photoIdea: "Photo of VeGu tapping his FCT card calmly" },
+        { step: 5, type: "Directive", headline: "COUNT MY STARS", sentence: "I can count 6 stars on my wait mat while I wait.", icon: "⭐", photoIdea: "Photo of VeGu's star reward bar" },
+        { step: 6, type: "Affirmative", headline: "PROUD & READY!", sentence: "Everyone smiles when I wait calmly. My toys will be right here after lunch!", icon: "😊", photoIdea: "Happy photo of VeGu smiling at the table" }
+      ]
+    };
+
     const DEFAULT_NOTIFICATIONS = [
       {
         id: "ntf-1", targetRole: "all", type: "worksheet",
@@ -2074,6 +2243,8 @@
       currentSeries: [JSON.parse(JSON.stringify(DEFAULT_WORKSHEET))],
       activeSeriesIdx: 0,
       savedWorksheets: [JSON.parse(JSON.stringify(DEFAULT_WORKSHEET))],
+      currentStoryboard: JSON.parse(JSON.stringify(DEFAULT_STORYBOARD)),
+      savedStoryboards: [JSON.parse(JSON.stringify(DEFAULT_STORYBOARD))],
       customGoals: JSON.parse(JSON.stringify(DEFAULT_CUSTOM_GOALS)),
       assignments: JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS)),
       notifications: JSON.parse(JSON.stringify(DEFAULT_NOTIFICATIONS)),
@@ -2100,6 +2271,8 @@
         try { appState = Object.assign(appState, JSON.parse(saved)); } catch (e) {}
       }
       if (!Array.isArray(appState.customGoals)) appState.customGoals = JSON.parse(JSON.stringify(DEFAULT_CUSTOM_GOALS));
+      if (!appState.currentStoryboard) appState.currentStoryboard = JSON.parse(JSON.stringify(DEFAULT_STORYBOARD));
+      if (!Array.isArray(appState.savedStoryboards)) appState.savedStoryboards = [JSON.parse(JSON.stringify(DEFAULT_STORYBOARD))];
       if (!Array.isArray(appState.assignments)) appState.assignments = JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS));
       if (!Array.isArray(appState.notifications)) appState.notifications = JSON.parse(JSON.stringify(DEFAULT_NOTIFICATIONS));
       if (!appState.notifyPrefsByRole) appState.notifyPrefsByRole = JSON.parse(JSON.stringify(DEFAULT_NOTIFY_PREFS));
@@ -2166,6 +2339,8 @@
       document.getElementById("activeRoleBadge").textContent = acc.roleTitle;
       document.body.classList.toggle("is-readonly", acc.permission === "readonly");
       document.getElementById("tab-admin").style.display = acc.roleKey === "admin" ? "inline-flex" : "none";
+      const sbTab = document.getElementById("tab-storyboards");
+      if (sbTab) sbTab.style.display = acc.roleKey === "admin" ? "inline-flex" : "none";
 
       const sel = document.getElementById("activePersonSelect");
       sel.innerHTML = acc.members.map(m => `<option value="${m}">${m}</option>`).join("");
@@ -2216,6 +2391,8 @@
       renderWorksheetComments();
       renderSheetPaperTracker();
       renderSavedWorksheetsHistory();
+      renderStoryboardCanvas();
+      renderSavedStoryboards();
       renderMessagesAndHistory();
       render16WeekPlan();
       renderRevisionHistory();
@@ -4854,6 +5031,492 @@ Provide 6 cards per worksheet. Do NOT output raw SVG markup — choose the singl
       appState.savedWorksheets.splice(idx, 1);
       saveState(true);
       renderSavedWorksheetsHistory();
+    }
+
+    // ==================== TAB 2B (PARENTS ONLY): VISUAL STORYBOARDS / SOCIAL STORIES STUDIO ====================
+    let pendingSbPhotoIdx = -1;
+
+    function useStoryboardPreset(text) {
+      document.getElementById("sbSituationInput").value = text;
+    }
+
+    function buildSmartFallbackStoryboard(situation, panelCount = 6) {
+      const lower = (situation || "").toLowerCase();
+      if (lower.includes("haircut")) {
+        return {
+          title: "Getting a Calm Haircut",
+          subtitleTag: "VISUAL SOCIAL STORY · SELF-CARE",
+          whenToRead: "Read together the night before and morning of VeGu's haircut while calm.",
+          copingCue: "I can hold my dinosaur toy and ask for a 10-second break!",
+          panels: [
+            { step: 1, type: "Descriptive", headline: "MY HAIR GROWS", sentence: "My hair grows longer and sometimes it is time for a haircut.", icon: "✂️", photoIdea: "Photo of the barber shop or hair salon" },
+            { step: 2, type: "Descriptive", headline: "SIT IN THE CHAIR", sentence: "I will sit in a big chair and wear a soft cape.", icon: "🪑", photoIdea: "Photo of the salon chair & cape" },
+            { step: 3, type: "Perspective", headline: "SOFT SOUNDS", sentence: "The scissors snip softly and the clippers make a gentle buzz.", icon: "🔊", photoIdea: "Photo of toy headphones or chewy tool" },
+            { step: 4, type: "Directive", headline: "I CAN STAY CALM", sentence: "I can hold my favorite dinosaur and keep my head still.", icon: "🦖", photoIdea: "Photo of VeGu holding his favorite toy" },
+            { step: 5, type: "Directive", headline: "ASK FOR A BREAK", sentence: "If my ears feel tickly, I can say 'Break please!'", icon: "⏸️", photoIdea: "Photo of VeGu's Break FCT card" },
+            { step: 6, type: "Affirmative", headline: "ALL DONE & PROUD!", sentence: "Soon the haircut is all done and I look awesome!", icon: "⭐", photoIdea: "Smiling photo of VeGu after his haircut" }
+          ].slice(0, panelCount)
+        };
+      }
+      if (lower.includes("wash") || lower.includes("hand")) {
+        return {
+          title: "Washing My Hands Step-by-Step",
+          subtitleTag: "VISUAL SOCIAL STORY · SELF-CARE",
+          whenToRead: "Read calmly before meals or hang laminated right beside the bathroom sink.",
+          copingCue: "Water -> Soap -> Scrub -> Rinse -> Dry -> Clean Hands!",
+          panels: [
+            { step: 1, type: "Descriptive", headline: "TIME TO WASH", sentence: "Before eating or after play, it is time to wash my hands.", icon: "🚰", photoIdea: "Photo of VeGu's bathroom sink" },
+            { step: 2, type: "Directive", headline: "WET & SOAP", sentence: "I can turn on the warm water and get one pump of soap.", icon: "🧼", photoIdea: "Photo of VeGu's soap pump" },
+            { step: 3, type: "Directive", headline: "BUBBLE SCRUB", sentence: "I can rub my hands together to make lots of bubbles!", icon: "🫧", photoIdea: "Photo of soapy bubbles on hands" },
+            { step: 4, type: "Descriptive", headline: "RINSE CLEAN", sentence: "The water washes all the soap bubbles down the drain.", icon: "💦", photoIdea: "Photo of hands rinsing under water" },
+            { step: 5, type: "Directive", headline: "DRY WITH TOWEL", sentence: "I can dry my hands on the soft towel and turn off water.", icon: "🧻", photoIdea: "Photo of VeGu's hand towel" },
+            { step: 6, type: "Affirmative", headline: "CLEAN & READY!", sentence: "My hands are clean and ready for fun play and snacks!", icon: "😊", photoIdea: "Happy photo of VeGu showing clean hands" }
+          ].slice(0, panelCount)
+        };
+      }
+      const basePanels = [
+        { step: 1, type: "Descriptive", headline: "SOMETHING NEW", sentence: `Sometimes it is time for: ${situation.slice(0, 46)}.`, icon: "🌟", photoIdea: "Photo of the real place or room" },
+        { step: 2, type: "Descriptive", headline: "WHAT HAPPENS FIRST", sentence: "VaGu or ShGu will show me what happens step by step.", icon: "👀", photoIdea: "Photo of parent showing visual schedule" },
+        { step: 3, type: "Perspective", headline: "MY BODY IS SAFE", sentence: "It is okay if a routine feels new — my body is safe.", icon: "❤️", photoIdea: "Photo of VeGu's favorite comfort toy" },
+        { step: 4, type: "Directive", headline: "I CAN TRY STEP 1", sentence: "I can take a calm breath and try one little step.", icon: "🟢", photoIdea: "Photo of VeGu starting the activity" },
+        { step: 5, type: "Directive", headline: "I CAN USE WORDS", sentence: "If I need help, I can say 'Help please' or 'Break please'.", icon: "🙋‍♂️", photoIdea: "Photo of VeGu's Help/Break visual card" },
+        { step: 6, type: "Affirmative", headline: "ALL DONE & PROUD!", sentence: "When I finish, everyone smiles and I earn my reward!", icon: "🎉", photoIdea: "Happy photo of VeGu celebrating!" }
+      ];
+      while (basePanels.length < panelCount) {
+        const n = basePanels.length + 1;
+        basePanels.splice(basePanels.length - 1, 0, {
+          step: n, type: "Descriptive", headline: `NEXT STEP ${n}`, sentence: "I can follow the picture and stay calm with my family.", icon: "⭐", photoIdea: "Add real photo from home"
+        });
+      }
+      return {
+        title: situation.length > 52 ? situation.slice(0, 52) + "..." : (situation || "VeGu's Everyday Story"),
+        subtitleTag: "VISUAL SOCIAL STORY · CAROL GRAY 10.2",
+        whenToRead: "Read together when VeGu is calm and relaxed before the activity begins.",
+        copingCue: "I can say 'Help please' or 'Break please' anytime!",
+        panels: basePanels.slice(0, panelCount).map((p, idx) => ({ ...p, step: idx + 1 }))
+      };
+    }
+
+    async function generateStoryboardWithAI() {
+      const situation = (document.getElementById("sbSituationInput").value || "").trim();
+      if (!situation) {
+        showToast("Type an everyday situation or tap one of the quick Special Ed presets!");
+        return;
+      }
+      const panelCount = parseInt(document.getElementById("sbLayoutSelect").value, 10) || 6;
+      const perPageSel = document.getElementById("sbPerPageSelect");
+      if (perPageSel) perPageSel.value = (panelCount === 6) ? "6" : "4";
+
+      const btn = document.getElementById("btnGenerateStoryboard");
+      const localKey = getActiveLocalGeminiKey();
+      btn.disabled = true;
+      btn.textContent = "⏳ Writing Storyboard...";
+
+      try {
+        let generated = null;
+        let usedModel = "";
+
+        if (window.location.protocol !== "file:") {
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (localKey) headers["x-gemini-key"] = localKey;
+            const res = await fetch("/api/generate-storyboard", {
+              method: "POST", headers,
+              body: JSON.stringify({ situation, panelCount })
+            });
+            const data = await res.json();
+            if (res.ok && data.storyboard) {
+              generated = data.storyboard;
+              usedModel = data.model || "gemini";
+            }
+          } catch (e) {}
+        }
+
+        if (!generated && localKey) {
+          const promptTxt = `You are a pediatric Autism Specialist designing a Carol Gray 10.2 Visual Social Story Storyboard for 4-year-old VeGu.
+Rules: First-person ("I") or "VeGu" only (never full names). English only. No bossy/negative words (no "don't", "stop", "must"). Ratio: >=2-5 Descriptive/Perspective/Affirmative panels per 1 Directive ("I can...") panel. ONE short simple sentence per panel (5-10 words). Do NOT output raw SVG — choose 1 exact Unicode emoji per panel.
+Return ONLY valid JSON:
+{"title":"...","subtitleTag":"VISUAL SOCIAL STORY · ROUTINE","whenToRead":"...","copingCue":"...","panels":[{"step":1,"type":"Descriptive | Perspective | Directive | Affirmative","headline":"2-3 WORDS","sentence":"One short soothing sentence.","icon":"🚗","photoIdea":"Suggested real photo parents can take"}]}
+Provide EXACTLY ${panelCount} panels for this situation: ${situation}`;
+
+          const models = [...new Set([(window.TEAM_VEGU_LOCAL_CONFIG && window.TEAM_VEGU_LOCAL_CONFIG.geminiModel) || "gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-flash-lite-latest"])];
+          for (const m of models) {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(localKey)}`, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: promptTxt }] }], generationConfig: { temperature: 0.55, responseMimeType: "application/json" } })
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok) {
+              const parts = d?.candidates?.[0]?.content?.parts || [];
+              const tp = parts.find(p => typeof p.text === "string" && !p.thought) || parts.find(p => typeof p.text === "string");
+              generated = JSON.parse((tp ? tp.text : "").replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+              usedModel = m;
+              break;
+            }
+          }
+        }
+
+        if (!generated) {
+          generated = buildSmartFallbackStoryboard(situation, panelCount);
+          showToast("⚡ Built storyboard with Smart Offline Special-Ed Builder!");
+        } else {
+          showToast(`📖 Created ${panelCount}-panel Carol Gray Storyboard (${usedModel})!`);
+        }
+
+        appState.currentStoryboard = {
+          id: "sb-" + Date.now(),
+          createdAt: new Date().toLocaleDateString(),
+          createdBy: activePerson,
+          ...generated
+        };
+        renderStoryboardCanvas();
+      } catch (err) {
+        console.error(err);
+        appState.currentStoryboard = { id: "sb-" + Date.now(), createdAt: new Date().toLocaleDateString(), createdBy: activePerson, ...buildSmartFallbackStoryboard(situation, panelCount) };
+        renderStoryboardCanvas();
+        showToast("Built storyboard with Offline Fallback.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Build Storyboard";
+      }
+    }
+
+    function updateSbField(field, el) {
+      if (!appState.currentStoryboard) return;
+      appState.currentStoryboard[field] = (el.innerText || "").replace(/\s+/g, " ").trim();
+      showToast("✏️ Updated storyboard text!");
+    }
+
+    function updateSbPanelField(panelIdx, field, el) {
+      const panels = (appState.currentStoryboard && appState.currentStoryboard.panels) || [];
+      if (!panels[panelIdx]) return;
+      panels[panelIdx][field] = (el.innerText || "").replace(/\s+/g, " ").trim();
+      showToast(`✏️ Updated Panel ${panelIdx + 1}!`);
+    }
+
+    function changeSbPanelIcon(panelIdx) {
+      const panels = (appState.currentStoryboard && appState.currentStoryboard.panels) || [];
+      if (!panels[panelIdx]) return;
+      const input = prompt("Type a simple word (car, dino, soap, scissors, doctor, bed, apple, happy, star) OR paste any emoji:", panels[panelIdx].icon || "⭐");
+      if (input === null || !input.trim()) return;
+      const norm = input.trim().toLowerCase().replace(/[^a-z]/g, "");
+      panels[panelIdx].icon = QUICK_ICON_MAP[norm] || input.trim();
+      delete panels[panelIdx].photoDataUrl;
+      renderStoryboardCanvas();
+    }
+
+    function triggerSbPhotoUpload(panelIdx) {
+      pendingSbPhotoIdx = panelIdx;
+      const inp = document.getElementById("sbPanelPhotoInput");
+      if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function clearSbPhoto(panelIdx) {
+      const panels = (appState.currentStoryboard && appState.currentStoryboard.panels) || [];
+      if (panels[panelIdx]) { delete panels[panelIdx].photoDataUrl; renderStoryboardCanvas(); }
+    }
+
+    function handleSbPhotoSelected(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file || pendingSbPhotoIdx < 0) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 280;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const panels = (appState.currentStoryboard && appState.currentStoryboard.panels) || [];
+          if (panels[pendingSbPhotoIdx]) {
+            panels[pendingSbPhotoIdx].photoDataUrl = c.toDataURL("image/jpeg", 0.85);
+            renderStoryboardCanvas();
+            showToast("📷 Added real photo to Storyboard Panel!");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addStoryboardPanel() {
+      if (!appState.currentStoryboard) appState.currentStoryboard = JSON.parse(JSON.stringify(DEFAULT_STORYBOARD));
+      const panels = appState.currentStoryboard.panels || [];
+      panels.push({
+        step: panels.length + 1,
+        type: "Descriptive",
+        headline: `STEP ${panels.length + 1}`,
+        sentence: "Click here to write one short, calming sentence for VeGu.",
+        icon: "⭐",
+        photoIdea: "Upload a real photo from home"
+      });
+      appState.currentStoryboard.panels = panels;
+      renderStoryboardCanvas();
+      showToast("➕ Added new storyboard panel!");
+    }
+
+    function removeStoryboardPanel(idx) {
+      const panels = (appState.currentStoryboard && appState.currentStoryboard.panels) || [];
+      if (panels.length <= 2) { showToast("Keep at least 2 panels in a storyboard."); return; }
+      panels.splice(idx, 1);
+      panels.forEach((p, i) => p.step = i + 1);
+      renderStoryboardCanvas();
+    }
+
+    function getStoryboardChunks() {
+      const sb = appState.currentStoryboard || DEFAULT_STORYBOARD;
+      const panels = sb.panels || [];
+      const perPage = parseInt(document.getElementById("sbPerPageSelect")?.value, 10) || 6;
+      const chunks = [];
+      for (let i = 0; i < panels.length; i += perPage) {
+        chunks.push({ startIndex: i, items: panels.slice(i, i + perPage), perPage });
+      }
+      return chunks.length ? chunks : [{ startIndex: 0, items: panels, perPage }];
+    }
+
+    function buildStoryboardPageInnerHtml(sb, chunk, pageNum, totalPages, isPrint = false) {
+      const artStyle = document.getElementById("sbArtStyleSelect")?.value || "openmoji_color";
+      const showType = (document.getElementById("sbShowTypeSelect")?.value || "on") === "on";
+      const showCheck = (document.getElementById("sbShowCheckSelect")?.value || "on") === "on";
+      const showDots = (document.getElementById("sbShowDotsSelect")?.value || "on") === "on";
+      const gridCls = chunk.perPage === 4 ? "sb-panel-grid-2" : "sb-panel-grid-3";
+      const imgSize = chunk.perPage === 4 ? 92 : 76;
+      const ceAttr = (fn) => isPrint ? "" : `class="editable-ws-text" contenteditable="true" onblur="${fn}"`;
+
+      const typeColors = {
+        Descriptive: { bg: "#dbeafe", fg: "#1d4ed8", bd: "#2563eb" },
+        Perspective: { bg: "#fef3c7", fg: "#b45309", bd: "#d97706" },
+        Directive: { bg: "#ccfbf1", fg: "#0f766e", bd: "#0d9488" },
+        Affirmative: { bg: "#dcfce7", fg: "#15803d", bd: "#16a34a" }
+      };
+
+      const renderPanelArt = (p, globalIdx) => {
+        const controls = !isPrint ? `
+          <div class="no-print" style="position:absolute; top:6px; left:7px; display:flex; gap:3px; z-index:2;">
+            <button type="button" title="Swap icon" onclick="changeSbPanelIcon(${globalIdx})" style="border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer;">😀</button>
+            <button type="button" title="Upload real photo of VeGu / home" onclick="triggerSbPhotoUpload(${globalIdx})" style="border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer;">📷</button>
+            ${p.photoDataUrl ? `<button type="button" title="Remove photo" onclick="clearSbPhoto(${globalIdx})" style="border:1px solid #fca5a5; background:#fef2f2; border-radius:6px; font-size:10px; padding:1px 4px; cursor:pointer; color:#dc2626;">✕</button>` : ""}
+          </div>
+          <button type="button" class="no-print" title="Remove panel" onclick="removeStoryboardPanel(${globalIdx})" style="position:absolute; top:6px; right:7px; border:1px solid #fecaca; background:#fff; border-radius:6px; font-size:9px; padding:1px 4px; cursor:pointer; color:#dc2626; z-index:2;">🗑️</button>
+        ` : "";
+        if (p.photoDataUrl) {
+          return `${controls}<div style="height:${imgSize + 6}px; display:flex; align-items:center; justify-content:center;"><img src="${p.photoDataUrl}" style="max-height:${imgSize}px; max-width:94%; border-radius:10px; object-fit:contain; border:1.5px solid #cbd5e1;" /></div>`;
+        }
+        const emoji = (p.icon || "⭐").trim();
+        if (artStyle === "native") {
+          return `${controls}<div style="font-size:${Math.round(imgSize * 0.72)}px; line-height:1.1; margin:4px 0;">${emoji}</div>`;
+        }
+        const urls = getArtUrlsForEmoji(emoji, artStyle);
+        return `${controls}<div style="height:${imgSize + 4}px; display:flex; align-items:center; justify-content:center;"><img crossorigin="anonymous" src="${urls[0]}" data-fallbacks="${urls.slice(1).join('|')}" data-emoji="${emoji}" onerror="handleArtImgError(this)" style="width:${imgSize}px; height:${imgSize}px; object-fit:contain;" /></div>`;
+      };
+
+      const panelsHtml = chunk.items.map((p, localIdx) => {
+        const gIdx = chunk.startIndex + localIdx;
+        const tc = typeColors[p.type] || typeColors.Descriptive;
+        const wc = Math.min(5, Math.max(2, (p.sentence || "").split(/\s+/).filter(Boolean).length > 5 ? 4 : 3));
+        return `
+          <div class="sb-panel-card" style="border-color:${tc.bd}; padding-top:${isPrint ? '10px' : '24px'};">
+            <div style="display:flex; align-items:center; justify-content:center; gap:6px; width:100%;">
+              <span class="sb-step-num" style="background:${tc.bd};">${gIdx + 1}</span>
+              <span ${ceAttr(`updateSbPanelField(${gIdx}, 'headline', this)`)} style="font-size:11.5px; font-weight:900; color:${tc.fg}; text-transform:uppercase;">${escapeHtmlAttr(p.headline || ('STEP ' + (gIdx + 1)))}</span>
+              ${showType ? `<span style="background:${tc.bg}; color:${tc.fg}; font-size:8.5px; font-weight:800; padding:1px 6px; border-radius:99px;">${escapeHtmlAttr(p.type || 'Descriptive')}</span>` : ''}
+            </div>
+            ${renderPanelArt(p, gIdx)}
+            <div ${ceAttr(`updateSbPanelField(${gIdx}, 'sentence', this)`)} style="font-size:${chunk.perPage === 4 ? '14.5px' : '12.5px'}; font-weight:800; color:#0f172a; line-height:1.35; padding:2px 4px;">
+              ${escapeHtmlAttr(p.sentence)}
+            </div>
+            ${showDots ? `<div style="letter-spacing:3px; font-size:11px;"><span style="color:#16a34a;">🟢</span>${" <span style='color:#2563eb;'>●</span>".repeat(wc - 1)}</div>` : ''}
+            ${(!isPrint && p.photoIdea && !p.photoDataUrl) ? `<div class="no-print" style="font-size:9.5px; color:#64748b; background:#f8fafc; border-radius:6px; padding:2px 6px;">📷 Tip: ${escapeHtmlAttr(p.photoIdea)}</div>` : ''}
+            ${showCheck ? `<div style="width:100%; border-top:1.5px dashed #cbd5e1; padding-top:4px; margin-top:2px; font-size:10.5px; font-weight:900; color:#15803d;">☐ I Did It! ⭐</div>` : ''}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div>
+          <div class="ws-live-header" style="border-color:#7c3aed; margin-bottom:8px; padding:8px 14px;">
+            <div>
+              <span class="tag-pill tag-purple ${isPrint ? '' : 'editable-ws-text'}" ${isPrint ? '' : `contenteditable="true" onblur="updateSbField('subtitleTag', this)"`}>${escapeHtmlAttr(sb.subtitleTag || 'VISUAL SOCIAL STORY')}</span>
+              <span class="tag-pill tag-teal" style="margin-left:4px;">📖 PAGE ${pageNum} OF ${totalPages}</span>
+              <h2 ${ceAttr("updateSbField('title', this)")} style="font-size:18px; font-weight:900; margin-top:3px; color:#0f172a;">${escapeHtmlAttr(sb.title)}</h2>
+            </div>
+            <div style="text-align:right; font-size:10.5px; color:#5b21b6; font-weight:800; max-width:340px;">
+              🟢 When to Read: <span ${ceAttr("updateSbField('whenToRead', this)")}>${escapeHtmlAttr(sb.whenToRead || 'Read calmly before the routine begins.')}</span>
+            </div>
+          </div>
+          <div class="${gridCls}">${panelsHtml}</div>
+        </div>
+        <div class="ws-live-footer" style="border-color:#7c3aed; background:#faf5ff; margin-top:8px; padding:6px 14px;">
+          <span style="font-size:11px; color:#5b21b6;">💬 <strong>Calm Phrase for VeGu:</strong> <span ${ceAttr("updateSbField('copingCue', this)")}>${escapeHtmlAttr(sb.copingCue || "I can say 'Help please' or 'Break please'!")}</span></span>
+          <strong style="font-size:11px; color:#6d28d9;">Team VeGu · Page ${pageNum}/${totalPages}</strong>
+        </div>
+      `;
+    }
+
+    function renderStoryboardCanvas() {
+      const host = document.getElementById("sbLiveCanvasPages");
+      if (!host) return;
+      const sb = appState.currentStoryboard || DEFAULT_STORYBOARD;
+      const chunks = getStoryboardChunks();
+      host.innerHTML = chunks.map((ch, idx) => `
+        <div class="printable-canvas theme-color" style="border-color:#7c3aed;">
+          ${idx === 0 ? `<div class="no-print" style="background:#faf5ff; border:1px dashed #c084fc; border-radius:9px; padding:5px 10px; margin-bottom:8px; font-size:11.5px; color:#6d28d9; font-weight:700;">✏️ <strong>Click any sentence or headline to edit directly!</strong> Tap <strong>📷</strong> to upload real photos of VeGu’s home/toys or <strong>😀</strong> to swap icons.</div>` : ''}
+          ${buildStoryboardPageInnerHtml(sb, ch, idx + 1, chunks.length, false)}
+        </div>
+      `).join("");
+    }
+
+    function saveCurrentStoryboardToLibrary() {
+      const copy = JSON.parse(JSON.stringify(appState.currentStoryboard || DEFAULT_STORYBOARD));
+      copy.id = "sb-" + Date.now();
+      copy.createdAt = new Date().toLocaleDateString();
+      copy.createdBy = activePerson;
+      if (!Array.isArray(appState.savedStoryboards)) appState.savedStoryboards = [];
+      appState.savedStoryboards.unshift(copy);
+      saveState(true);
+      renderSavedStoryboards();
+      showToast(`💾 Saved "${copy.title}" to your Parent Storyboard Library!`);
+    }
+
+    function renderSavedStoryboards() {
+      const grid = document.getElementById("savedStoryboardsGrid");
+      const badge = document.getElementById("savedSbCountBadge");
+      const lbl = document.getElementById("savedSbSummaryLabel");
+      const list = appState.savedStoryboards || [];
+      if (badge) badge.textContent = list.length;
+      if (lbl) lbl.textContent = `${list.length} saved storyboard(s)`;
+      if (!grid) return;
+      grid.innerHTML = list.map((sb, idx) => `
+        <div class="saved-ws-item">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag-pill tag-purple" style="font-size:9.5px;">📖 ${(sb.panels || []).length} Panels</span>
+              <span style="font-size:10.5px; color:var(--muted);">${sb.createdAt || ''}</span>
+            </div>
+            <div style="font-size:13.5px; font-weight:900; margin-top:5px;">${sb.title}</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">By ${sb.createdBy || 'VaGu (Parent)'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-primary" style="flex:1; justify-content:center; padding:5px 9px; font-size:11.5px; background:#7c3aed;" onclick="loadSavedStoryboard(${idx})">📂 Open &amp; Print</button>
+            <button type="button" class="btn-outline" style="padding:5px 8px; font-size:11.5px; color:var(--danger);" onclick="deleteSavedStoryboard(${idx})">🗑️</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadSavedStoryboard(idx) {
+      appState.currentStoryboard = JSON.parse(JSON.stringify(appState.savedStoryboards[idx]));
+      renderStoryboardCanvas();
+      window.scrollTo({ top: 200, behavior: "smooth" });
+      showToast(`📖 Loaded "${appState.currentStoryboard.title}"!`);
+    }
+
+    function deleteSavedStoryboard(idx) {
+      if (!confirm("Delete this storyboard from your Parent Library?")) return;
+      appState.savedStoryboards.splice(idx, 1);
+      saveState(true);
+      renderSavedStoryboards();
+    }
+
+    async function printStoryboardPages() {
+      const sb = appState.currentStoryboard || DEFAULT_STORYBOARD;
+      const chunks = getStoryboardChunks();
+      const host = document.getElementById("printPackHost");
+      host.style.display = "block";
+      host.style.position = "fixed"; host.style.left = "0"; host.style.top = "0"; host.style.width = "1008px"; host.style.opacity = "0.01"; host.style.zIndex = "-1";
+      host.innerHTML = chunks.map((ch, idx) => `
+        <div class="pack-print-page" style="width:1008px; height:736px; overflow:hidden; box-sizing:border-box; display:flex; align-items:flex-start; justify-content:center; background:#fff;">
+          <div class="printable-canvas theme-color print-fit-inner" style="width:1008px; min-height:0; padding:11px 14px; box-shadow:none; border-color:#7c3aed;">${buildStoryboardPageInnerHtml(sb, ch, idx + 1, chunks.length, true)}</div>
+        </div>
+      `).join("");
+      await waitForImagesIn(host);
+      host.querySelectorAll(".pack-print-page").forEach(pg => fitSinglePageNode(pg, 724));
+      host.style.position = ""; host.style.left = ""; host.style.top = ""; host.style.width = ""; host.style.opacity = ""; host.style.zIndex = ""; host.style.display = "";
+      document.body.classList.add("printing-pack");
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => { document.body.classList.remove("printing-pack"); host.innerHTML = ""; }, 600);
+      }, 220);
+    }
+
+    async function downloadStoryboardPDF() {
+      const sb = appState.currentStoryboard || DEFAULT_STORYBOARD;
+      const chunks = getStoryboardChunks();
+      const safeName = (sb.title || "VeGu_Storyboard").replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "").slice(0, 48);
+      const filename = `Team_VeGu_Storyboard_${safeName}${chunks.length > 1 ? '_' + chunks.length + 'Pages' : ''}.pdf`;
+
+      if (typeof window.html2pdf !== "function") {
+        showToast("Offline fallback: In Print popup, pick 'Save as PDF' (US Letter Landscape)!");
+        printStoryboardPages();
+        return;
+      }
+
+      const btn = document.getElementById("btnDownloadSbPdf");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Building PDF..."; }
+
+      const overlay = document.createElement("div");
+      overlay.className = "no-print";
+      overlay.style.cssText = "position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; display:flex; align-items:center; justify-content:center; color:#fff; font-family:inherit;";
+      overlay.innerHTML = `<div style="background:#0f172a; border:2px solid #c084fc; border-radius:16px; padding:18px 26px; text-align:center;"><div style="font-size:22px; margin-bottom:6px;">📖</div><div id="sbPdfProg" style="font-size:14px; font-weight:800;">Building Storyboard PDF (Page 1 of ${chunks.length})...</div></div>`;
+      document.body.appendChild(overlay);
+
+      const stage = document.createElement("div");
+      stage.className = "no-print";
+      stage.style.cssText = "position:fixed; left:0; top:0; width:1008px; height:736px; background:#fff; z-index:9998; overflow:hidden; pointer-events:none;";
+      document.body.appendChild(stage);
+
+      try {
+        let pdfDoc = null;
+        for (let i = 0; i < chunks.length; i++) {
+          const pr = document.getElementById("sbPdfProg");
+          if (pr) pr.textContent = `Building Storyboard PDF (Page ${i + 1} of ${chunks.length})...`;
+          stage.innerHTML = `
+            <div class="pack-print-page" style="width:1008px; height:736px; overflow:hidden; box-sizing:border-box; display:flex; align-items:flex-start; justify-content:center; background:#fff;">
+              <div class="printable-canvas theme-color print-fit-inner" style="width:1008px; min-height:0; padding:11px 14px; box-shadow:none; border-color:#7c3aed;">${buildStoryboardPageInnerHtml(sb, chunks[i], i + 1, chunks.length, true)}</div>
+            </div>
+          `;
+          await inlineRemoteSvgsForCapture(stage);
+          fitSinglePageNode(stage.querySelector(".pack-print-page"), 724);
+          await new Promise(r => setTimeout(r, 120));
+
+          const worker = window.html2pdf()
+            .set({
+              margin: 0,
+              image: { type: "jpeg", quality: 0.96 },
+              html2canvas: { scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0, x: 0, y: 0, width: 1008, height: 736, windowWidth: 1008, windowHeight: 736, logging: false },
+              jsPDF: { unit: "in", format: "letter", orientation: "landscape" }
+            })
+            .from(stage.querySelector(".pack-print-page"));
+
+          const canvas = await worker.toCanvas().get("canvas");
+          const imgData = canvas.toDataURL("image/jpeg", 0.96);
+
+          if (i === 0) {
+            pdfDoc = await worker.toPdf().get("pdf");
+            pdfDoc.setFillColor(255, 255, 255);
+            pdfDoc.rect(0, 0, 11, 8.5, "F");
+            pdfDoc.addImage(imgData, "JPEG", 0.25, 0.35, 10.5, 7.66);
+          } else {
+            pdfDoc.addPage("letter", "landscape");
+            pdfDoc.setFillColor(255, 255, 255);
+            pdfDoc.rect(0, 0, 11, 8.5, "F");
+            pdfDoc.addImage(imgData, "JPEG", 0.25, 0.35, 10.5, 7.66);
+          }
+        }
+        if (pdfDoc) {
+          pdfDoc.save(filename);
+          showToast(`✅ Downloaded ${filename} (${chunks.length} US Letter page${chunks.length > 1 ? 's' : ''})!`);
+        }
+      } catch (err) {
+        console.warn("Storyboard PDF fallback:", err);
+        printStoryboardPages();
+      } finally {
+        stage.remove();
+        overlay.remove();
+        if (btn) { btn.disabled = false; btn.textContent = "⬇️ Download PDF"; }
+      }
     }
 
     // ==================== TAB 3: MESSAGES, EMAIL NOTIFICATIONS & FULL SESSION HISTORY ====================
