@@ -1186,7 +1186,7 @@
       <div class="sb-hero no-print">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
           <div>
-            <span class="tag-pill" style="background:#fef08a; color:#713f12;">📖 PARENTS ONLY · SPECIAL ED VISUAL SOCIAL STORYBOARDS (CAROL GRAY 10.2)</span>
+            <span class="tag-pill" style="background:#fef08a; color:#713f12;">📖 PARENTS &amp; ABA TEAM · SPECIAL ED VISUAL SOCIAL STORYBOARDS (CAROL GRAY 10.2)</span>
             <h2 style="font-size:21px; font-weight:900; margin-top:5px;">Create Calming 1-Page or Multi-Page Visual Storyboards for VeGu</h2>
             <p style="font-size:12.5px; color:#e9d5ff; margin-top:3px;">
               Built using Special Ed preschool best practices: <strong>one soothing first-person sentence per panel</strong>, zero "bossy" commands, sequential visual steps, real photo uploads of VeGu's own spaces, and exact <strong>US Letter 1-Page or Multi-Page PDF export</strong>!
@@ -1223,7 +1223,7 @@
       <div class="studio-layout">
         <!-- Left Controls -->
         <div class="studio-controls no-print">
-          <span class="tag-pill tag-purple">STORYBOARD CONTROLS (PARENTS)</span>
+          <span class="tag-pill tag-purple">STORYBOARD CONTROLS (PARENTS &amp; ABA)</span>
           <h3 style="font-size:16px; font-weight:900; margin:5px 0 10px;">📖 Customize, Add Photos &amp; Print</h3>
 
           <div class="form-group">
@@ -1277,11 +1277,14 @@
           </div>
 
           <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-            <button type="button" class="btn-primary" style="width:100%; justify-content:center; background:#7c3aed;" onclick="addStoryboardPanel()">
+            <button type="button" class="btn-primary edit-only" style="width:100%; justify-content:center; background:#7c3aed;" onclick="addStoryboardPanel()">
               ➕ Add Another Panel
             </button>
-            <button type="button" class="btn-primary" style="width:100%; justify-content:center; background:#16a34a;" onclick="saveCurrentStoryboardToLibrary()">
-              💾 Save Storyboard to Library
+            <button type="button" class="btn-primary edit-only" style="width:100%; justify-content:center; background:#16a34a;" onclick="saveCurrentStoryboardToLibrary(false)">
+              💾 Save Storyboard to Shared Library
+            </button>
+            <button type="button" class="btn-outline edit-only" style="width:100%; justify-content:center; border-color:#7c3aed; color:#6d28d9;" onclick="saveCurrentStoryboardToLibrary(true)">
+              🔔 Save &amp; Notify Parents / ABA Team
             </button>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
               <button type="button" class="btn-primary" id="btnDownloadSbPdf" style="justify-content:center; background:#0f766e; font-size:12px;" onclick="downloadStoryboardPDF()">
@@ -1302,8 +1305,8 @@
       <div class="card-box no-print" style="margin-top:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
           <div>
-            <span class="tag-pill tag-purple">PARENT STORYBOARD LIBRARY</span>
-            <h3 style="font-size:17px; font-weight:900; margin-top:3px;">📚 Saved Visual Social Stories (Reload, Edit Photos &amp; Print Anytime)</h3>
+            <span class="tag-pill tag-purple">SHARED TEAM STORYBOARD LIBRARY</span>
+            <h3 style="font-size:17px; font-weight:900; margin-top:3px;">📚 Saved Visual Social Stories (Shared Across Parents &amp; ABA Team)</h3>
           </div>
           <span style="font-size:12px; color:var(--muted); font-weight:700;" id="savedSbSummaryLabel">1 saved storyboard</span>
         </div>
@@ -2340,7 +2343,7 @@
       document.body.classList.toggle("is-readonly", acc.permission === "readonly");
       document.getElementById("tab-admin").style.display = acc.roleKey === "admin" ? "inline-flex" : "none";
       const sbTab = document.getElementById("tab-storyboards");
-      if (sbTab) sbTab.style.display = acc.roleKey === "admin" ? "inline-flex" : "none";
+      if (sbTab) sbTab.style.display = ["admin", "aba", "clinic"].includes(acc.roleKey) ? "inline-flex" : "none";
 
       const sel = document.getElementById("activePersonSelect");
       sel.innerHTML = acc.members.map(m => `<option value="${m}">${m}</option>`).join("");
@@ -5368,7 +5371,8 @@ Provide EXACTLY ${panelCount} panels for this situation: ${situation}`;
       `).join("");
     }
 
-    function saveCurrentStoryboardToLibrary() {
+    async function saveCurrentStoryboardToLibrary(alsoNotify = false) {
+      if (currentUser && currentUser.permission === "readonly") return;
       const copy = JSON.parse(JSON.stringify(appState.currentStoryboard || DEFAULT_STORYBOARD));
       copy.id = "sb-" + Date.now();
       copy.createdAt = new Date().toLocaleDateString();
@@ -5377,7 +5381,19 @@ Provide EXACTLY ${panelCount} panels for this situation: ${situation}`;
       appState.savedStoryboards.unshift(copy);
       saveState(true);
       renderSavedStoryboards();
-      showToast(`💾 Saved "${copy.title}" to your Parent Storyboard Library!`);
+      if (alsoNotify) {
+        await pushTeamNotification({
+          targetRole: "all",
+          type: "worksheet",
+          title: `📖 New Visual Storyboard Shared: ${copy.title}`,
+          body: `Created by ${activePerson} (${(copy.panels || []).length} panels). Open 📖 Visual Storyboards to read, add photos, or print!`,
+          actionTab: "storyboards",
+          alsoExternal: true
+        });
+        showToast(`🔔 Saved "${copy.title}" & notified Parents and ABA Team!`);
+      } else {
+        showToast(`💾 Saved "${copy.title}" to the Shared Storyboard Library!`);
+      }
     }
 
     function renderSavedStoryboards() {
